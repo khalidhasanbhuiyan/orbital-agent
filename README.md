@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" width="120" alt="orbital-agent logo"></p>
+
 # Orbital Agent
 
 **A small floating AI assistant for your Windows laptop.** Orbital lives as a
