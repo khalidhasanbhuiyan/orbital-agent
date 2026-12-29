@@ -120,7 +120,7 @@ truthfully which brain is active. Orbital never silently switches brains.
 |---|---|
 | **Orbital Brain** | Built-in offline brain (v6, ~1.1 GB GGUF). Fast everyday commands, fully offline, no API key. |
 | **Local LLM** | A real open LLM (GGUF) running inside Orbital — see below. Offline, smarter answers and actions. |
-| **Muse** | One-click connect + Configure. Any-type file upload; Muse answers and acts as Orbital. |
+| **Muse** | One-click connect + Configure. Any-type file upload; Muse answers and acts as Orbital — and understands all languages. |
 | **Codex / Claude Code** | Subscription brain options — plan-only, read-only. |
 | **OpenRouter** | Free-model picker for connected online brains. |
 | **Other AI** | Connect other providers with your own secure keys. |
@@ -133,7 +133,7 @@ truthfully which brain is active. Orbital never silently switches brains.
 3. Tap **Copy** and paste the details to Muse in chat.
 
 Then Muse can see and control the computer through Orbital, and questions
-you ask in Orbital are answered by Muse in Orbital's personality. If
+you ask in Orbital are answered by Muse in Orbital's personality. With Muse connected, Orbital understands all languages — speak or type in any language, not only English and Bangla. If
 something fails, Orbital says what stage failed in plain language, with
 **Retry** and **Diagnostics**.
 
