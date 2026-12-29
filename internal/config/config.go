@@ -14,7 +14,7 @@ import (
 )
 
 const AppName = "OrbitalAgent"
-const Version = "7.28.19"
+const Version = "7.28.20"
 
 // DefaultRelayURL is the permanent relay endpoint baked in at build
 // time, e.g.:
