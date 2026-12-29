@@ -1,3 +1,19 @@
+// Liquid Glass theme: Auto (system) / Light / Dark, like the Orbital app
+(function(){var modes=['auto','light','dark'],labels={auto:'◐ Auto',light:'☀ Light',dark:'🌙 Dark'};
+var saved='auto';try{saved=localStorage.getItem('orbital-theme')||'auto';}catch(e){}
+if(modes.indexOf(saved)<0)saved='auto';
+var mq=matchMedia('(prefers-color-scheme: light)');
+function apply(){var resolved=saved==='auto'?(mq.matches?'light':'dark'):saved;
+document.documentElement.setAttribute('data-theme',resolved);
+var b=document.getElementById('themeBtn');if(b)b.textContent=labels[saved];}
+var header=document.querySelector('.site-header');
+if(header){var btn=document.createElement('button');btn.id='themeBtn';btn.className='theme-btn';
+btn.setAttribute('aria-label','Theme: auto, light or dark');btn.textContent=labels[saved];
+btn.addEventListener('click',function(){saved=modes[(modes.indexOf(saved)+1)%3];
+try{localStorage.setItem('orbital-theme',saved);}catch(e){}apply();});
+header.appendChild(btn);}
+if(mq.addEventListener)mq.addEventListener('change',apply);
+apply();})();
 // Mobile menu
 var menuBtn=document.getElementById('menuBtn'),mainNav=document.getElementById('mainNav');
 if(menuBtn){menuBtn.addEventListener('click',function(){var o=mainNav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o);});}
