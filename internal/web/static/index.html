@@ -12,7 +12,10 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="big">
-  <div id="bootBanner" style="background:#212121;color:#fff;padding:14px;font-family:Segoe UI,sans-serif" data-i18n="boot_loading">Orbital is loading...</div>
+  <div id="bootBanner" class="boot-splash" role="status" aria-label="Orbital">
+    <div class="boot-logo" aria-hidden="true"><span class="boot-ring"></span><span class="boot-orb"></span><span class="boot-dot"></span></div>
+    <div class="boot-word">Orbital</div>
+  </div>
   <main class="shell" id="shell">
     <!-- big-window sidebar (visible only in big mode; every
          entry wired to an existing handler, no dead buttons) -->
