@@ -63,6 +63,7 @@ func TestV58BrainSelector(t *testing.T) {
 	if got := a.store.Get().BrainSelection; got != "muse" {
 		t.Fatalf("persisted BrainSelection %q", got)
 	}
+	markMuseConnectedForTest(a)
 	out = post("/api/chat", `{"text":"notepad kholo"}`)
 	if out["engine"] != "muse-bridge" || a.museQueueLen() != 1 {
 		t.Fatalf("muse chat queue: %v q=%d", out, a.museQueueLen())
@@ -87,6 +88,7 @@ func TestV58BrainSelector(t *testing.T) {
 		t.Fatalf("orbital select: %v", out)
 	}
 	// Muse status: waiting vs connected by recent MCP call.
+	a.bridgeEndpointFn = nil
 	a.museLastCall.Store(time.Now().UnixNano())
 	if _, connected := a.museBridgeState(); connected {
 		t.Fatal("tunnel not ready: must not claim Muse connected")
