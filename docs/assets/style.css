@@ -455,3 +455,4 @@ li{margin:6px 0}
 .table-wrap td:last-child{padding-top:10px}
 .table-wrap td:last-child .btn{display:flex;justify-content:center;width:100%;padding:12px}}
 [data-theme="light"] .menu-btn{color:#14202e;border-color:rgba(20,32,46,.25)}
+.brand-orb-img{width:40px;height:40px;flex:none;display:block}
