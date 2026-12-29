@@ -20,11 +20,12 @@ func TestV7282MuseProofNoIdleExpiry(t *testing.T) {
 	a, _ := testApp(t)
 	a.museLastCall.Store(time.Now().Add(-2 * time.Hour).UnixNano())
 	a.museConnectedGen.Store(a.tokenGen.Load())
-	if !a.museProofCurrent() {
-		t.Fatal("idle paired Muse must stay connected while transport ready")
+	if a.museProofCurrent() {
+		t.Fatal("stale Muse call must not claim live connected")
 	}
-	if !a.museConnectedNow(true) {
-		t.Fatal("connectStatus and selector must share the proof rule")
+	a.museLastCall.Store(time.Now().UnixNano())
+	if !a.museProofCurrent() || !a.museConnectedNow(true) {
+		t.Fatal("recent Muse call must count as connected")
 	}
 	a.clearMuseConnected()
 	if a.museProofCurrent() || a.museConnectedNow(true) {
