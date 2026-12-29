@@ -9,7 +9,7 @@ import (
 )
 
 func TestV7288ApprovalLeavesImmediatelyNoFlickerFocus(t *testing.T) {
-	if config.Version != "7.28.19" {
+	if config.Version != "7.28.21" {
 		t.Fatalf("version %q", config.Version)
 	}
 	b, err := os.ReadFile("internal/web/static/app.js")
