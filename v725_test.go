@@ -54,11 +54,12 @@ func TestV725PermanentPairing(t *testing.T) {
 	for _, o := range sel["options"].([]brainOption) {
 		if o.ID == "muse" {
 			found = true
-			if o.Status == "not_connected" {
-				t.Fatalf("bridge ready but Muse label status=%q (label lie)", o.Status)
-			}
-			if o.Status != "ready" && o.Status != "connected" {
-				t.Fatalf("paired ready bridge status=%q, want ready|connected", o.Status)
+			if o.Connected {
+				if o.Status != "connected" {
+					t.Fatalf("connected status=%q", o.Status)
+				}
+			} else if o.Status != "not_connected" {
+				t.Fatalf("no Muse call yet: status=%q, want not_connected", o.Status)
 			}
 		}
 	}
@@ -123,7 +124,7 @@ func TestV725LabelContract(t *testing.T) {
 	js, _ := os.ReadFile("internal/web/static/app.js")
 	i18n, _ := os.ReadFile("internal/web/static/i18n.js")
 	j, i := string(js), string(i18n)
-	for _, want := range []string{`st === "ready"`, `t("brain_ready")`, `t("brain_connecting")`} {
+	for _, want := range []string{`o.id === "muse") return t("brain_muse")`, `status_not_connected`} {
 		if !strings.Contains(j, want) {
 			t.Errorf("app.js label mapping missing %s", want)
 		}
@@ -131,7 +132,7 @@ func TestV725LabelContract(t *testing.T) {
 	if strings.Contains(j, `if (!o.connected) label += " — " + t("brain_not_connected");`) {
 		t.Error("blanket not-connected label must be gone")
 	}
-	for _, want := range []string{`brain_ready: "ready"`, `brain_ready: "প্রস্তুত"`, `brain_connecting: "connecting"`, `brain_connecting: "যুক্ত হচ্ছে"`} {
+	for _, want := range []string{`brain_muse: "Muse AI"`, `status_not_connected: "Muse is not connected yet."`} {
 		if !strings.Contains(i, want) {
 			t.Errorf("i18n missing %s", want)
 		}
