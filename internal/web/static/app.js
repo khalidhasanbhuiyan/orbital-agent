@@ -26,7 +26,7 @@
     },
     mode: "expanded", // orb | pill | ask | expanded | big (v7.23 big chat window)
     live: false,
-    connectState: "stopped", connectCopied: false, connectHint: false,
+    connectState: "stopped", connectCopied: false, connectHint: false, musePaired: false,
  museConnected: false, maximized: false, // connected strip-hide + titlebar state
     voiceReady: false,
     recording: false,
@@ -749,7 +749,7 @@
       : "status_short_" + p;
     $("statusLine").textContent = t(labelKey);
     const detailKeys = [
-      "status_live_on", "status_live_off", "status_connected",
+      "status_live_on", "status_live_off", "status_connected", "status_not_connected",
       "status_stopped", "status_error", "status_voice_downloading",
       "status_speaking", "status_transcribing", "status_paused",
       "status_heard", "status_live_listening", "status_live_speaking",
@@ -3300,11 +3300,11 @@
   function renderConnectState() {
     const s = state.connectState;
     const sig = [s, state.lang, state.connectStageEn, state.connectStageBn,
-      state.museConnected ? 1 : 0, state.connectHint ? 1 : 0].join("|");
+      state.museConnected ? 1 : 0, state.connectHint ? 1 : 0, state.musePaired ? 1 : 0].join("|");
     if (sig === connectRenderSig) return;
     connectRenderSig = sig;
  // Stage persists with error+Retry; never disappears silently.
-    $("connectState").textContent = s === "ready" ? t("state_ready")
+    $("connectState").textContent = state.museConnected ? t("state_ready")
       : s === "connecting" ? t("connect_connecting") : "";
     $("btnConnect").classList.toggle("active", s === "ready" || s === "connecting");
     $("btnConnectCopy").disabled = s !== "ready";
@@ -3315,8 +3315,8 @@
  // once Muse really connected (verified + call under
  // this token generation) the Copy/Diagnostics strip hides;
  // Disconnect stays reachable in the Brain panel.
-    const showStrip = (s === "ready" && !state.museConnected) ||
-      s === "connecting" || s === "failed" || state.connectHint;
+    const showStrip = (s === "ready" && !state.museConnected && !state.musePaired) ||
+      s === "connecting" || s === "failed" || (state.connectHint && !state.musePaired);
     if (strip) strip.classList.toggle("hidden", !showStrip);
     $("btnConnect").classList.toggle("ready", s === "ready");
     $("connectMessage").textContent = (state.connectHint && s !== "ready" && s !== "connecting" ? t("brain_muse_prompt") : "") ||
@@ -3330,9 +3330,15 @@
     const c = unwrapConnect(data);
     const prevConnectState = state.connectState;
     const prevMuseConnected = state.museConnected;
+    if (c && typeof c.paired === "boolean") state.musePaired = c.paired;
     if (c && typeof c.museConnected === "boolean") {
       state.museConnected = c.museConnected && c.state === "ready";
-      if (state.museConnected) state.connectHint = false;
+      if (state.museConnected) {
+        state.connectHint = false;
+        if (!state.busy && !state.stopped) setStatus("status_connected", "idle");
+      } else if (state.statusKey === "status_connected") {
+        setStatus("status_not_connected", "idle");
+      }
     }
     if (c && c.state && c.state !== state.connectState) {
       if (c.state === "ready" || c.state === "connecting") state.connectCopied = false;
@@ -3380,7 +3386,7 @@
         connectPollFails = 0;
         if (state.connectState === "ready") {
           refreshBrainSelector();
-          setStatus("status_connected", "idle");
+          setStatus(state.museConnected ? "status_connected" : "status_not_connected", "idle");
           if (state.museConnected) stopConnectPolling();
  // else: slow poll continues until Muse calls
         } else if (CONNECT_TERMINAL.indexOf(state.connectState) !== -1) {
@@ -3446,7 +3452,7 @@
     if (state.connectState === "needs_download") {
       await connectConsentFlow(c.sizeMb);
     } else if (state.connectState === "ready") {
-      setStatus("status_connected", "idle");
+      setStatus(state.museConnected ? "status_connected" : "status_not_connected", "idle");
  pollConnect(); // slow-poll until Muse actually calls
     } else if (state.connectState === "failed") {
       setStatus("status_error", "idle");
@@ -3534,7 +3540,7 @@
     }
     applyConnectStatus(d);
     state.connectState = "stopped"; state.connectCopied = false;
-    state.connectHint = false; state.museConnected = false;
+    state.connectHint = false; state.museConnected = false; state.musePaired = false;
     connectRenderSig = ""; renderConnectState();
     refreshBrainSelector();
     setStatus("status_ready", "idle");
@@ -3706,6 +3712,7 @@
     return String(m || "").split("/").pop().replace(/[-_]+/g, " ").trim();
   }
   function brainOptionLabel(o) {
+    if (o && o.id === "muse") return t("brain_muse");
     let label = brainDisplayName(o, false);
     if (o.model && o.id !== "orbital" && o.id !== "muse") label += " · " + prettyModel(o.model);
     if (isUnrestrictedModel(o.model)) label += " · \uD83D\uDD13 " + t("model_unrestricted");
@@ -6085,7 +6092,7 @@
  // server pillMode decides (Windows big, Mac pill); no pill flash
     setStatus("status_loading", "thinking");
     try {
-      let data=null,lastErr=null; for(let i=0;i<6;i++){try{data=await api("/api/bootstrap","GET",null,timeoutSignal(5000));break;}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,700*(i+1)));}} if(!data) throw lastErr||new Error("bootstrap"); const bb=$("bootBanner"); if(bb) bb.remove();
+      let data=null,lastErr=null; for(let i=0;i<6;i++){try{data=await api("/api/bootstrap","GET",null,timeoutSignal(5000));break;}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,700*(i+1)));}} if(!data) throw lastErr||new Error("bootstrap"); const bb=$("bootBanner"); if(bb){const wait=Math.max(0,650-performance.now()); setTimeout(()=>{bb.classList.add("boot-done"); setTimeout(()=>bb.remove(),300);},wait);}
       if (data.csrf) state.csrf = String(data.csrf);
       state.platform = data.platform || ""; // before pillMode (big gate)
       if (typeof data.stopSeq === "number") seenStopSeq = data.stopSeq;
@@ -6158,7 +6165,7 @@
     }
   }
 
-  window.addEventListener("error",()=>{const bb=$("bootBanner"); if(bb){bb.textContent=t("boot_error");}}); if (document.readyState === "loading") {
+  window.addEventListener("error",()=>{const bb=$("bootBanner"); if(bb && !bb.classList.contains("boot-done")){bb.innerHTML=""; bb.textContent=t("boot_error");}}); if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {
     boot();
