@@ -14,7 +14,7 @@ import (
 )
 
 const AppName = "OrbitalAgent"
-const Version = "7.28.17"
+const Version = "7.28.18"
 
 // DefaultRelayURL is the permanent relay endpoint baked in at build
 // time, e.g.:
@@ -132,9 +132,10 @@ func generateToken(nBytes int) string {
 func GenerateToken() string { return generateToken(24) }
 
 type Store struct {
-	mu   sync.RWMutex
-	path string
-	cfg  Config
+	mu      sync.RWMutex
+	path    string
+	cfg     Config
+	loadErr error // unreadable config: Update must not overwrite it
 }
 
 func ConfigDir() string {
@@ -189,7 +190,9 @@ func NewStoreAt(dir string) *Store {
 		path: filepath.Join(dir, "config.json"),
 		cfg:  Default(),
 	}
-	_ = s.Load()
+	if err := s.Load(); err != nil {
+		s.loadErr = err
+	}
 	return s
 }
 
@@ -356,6 +359,14 @@ func (s *Store) Load() error {
 		if _, ok := rawKeys["brainSelection"]; !ok {
 			cfg.BrainSelection = ""
 		}
+		// Pre-pairing configs: a saved token / Muse brain / enabled
+		// bridge means the user already connected once. Infer paired
+		// so update+reboot reconnects instead of disconnecting.
+		if _, ok := rawKeys["musePaired"]; !ok &&
+			(cfg.MuseToken != "" || cfg.MuseEnabled ||
+				cfg.BrainSelection == "muse" || cfg.AIActiveProvider == "muse") {
+			cfg.MusePaired = true
+		}
 	}
 	validateV3(&cfg)
 	s.cfg = cfg
@@ -382,6 +393,14 @@ func (s *Store) Get() Config {
 func (s *Store) Update(fn func(*Config)) (Config, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.loadErr != nil {
+		// Corrupt config was quarantined and defaults saved by Load;
+		// only a still-unreadable file blocks writes.
+		if _, err := os.Stat(s.path); err != nil {
+			return cloneConfig(s.cfg), s.loadErr
+		}
+		s.loadErr = nil
+	}
 	before := cloneConfig(s.cfg)
 	fn(&s.cfg)
 	if s.cfg.Language != "bn" {
