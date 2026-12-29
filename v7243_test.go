@@ -13,7 +13,7 @@ import (
 
 // v7.28.1 Arena recommendation pass.
 func TestV7243ArenaPass(t *testing.T) {
-	if config.Version != "7.28.13" {
+	if config.Version != "7.28.14" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	if system.MaxNumberedElements != 20 || ui.MaxOverlayItems != 20 || fastcmd.MaxNumber != 20 {

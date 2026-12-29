@@ -284,7 +284,17 @@
     }
     if (!fromServer) lastLocalModeAt = Date.now();
     const changed = state.mode !== mode;
+    const prevMode = state.mode;
     state.mode = mode;
+    if (changed && document.body.classList) {
+      document.body.setAttribute("data-from-mode", prevMode || "");
+      document.body.classList.remove("morphing");
+      void document.body.offsetWidth; // restart water-drop morph
+      document.body.classList.add("morphing");
+      clearTimeout(setMode._morphTimer);
+      setMode._morphTimer = setTimeout(() =>
+        document.body.classList.remove("morphing"), 420);
+    }
     if (mode === "pill" || mode === "big") prevSurfacedMode = mode;
     document.body.setAttribute("data-mode", mode);
     // v7.1: ask = pill + Ask Orbital box ONLY; expanded = full panel.
@@ -379,6 +389,32 @@
   // entry that opened the panel stays active (Brain Update and
   // Learned included); a panel opened by its own summary falls
   // back to that panel's main entry.
+  function syncNavThumb(el) {
+    const side = $("bigSidebar"); if (!side) return;
+    let thumb = side.querySelector(".nav-thumb");
+    if (!thumb) {
+      thumb = document.createElement("span");
+      thumb.className = "nav-thumb no-anim";
+      thumb.setAttribute("aria-hidden", "true");
+      side.insertBefore(thumb, side.firstChild);
+      side.classList.add("has-nav-thumb");
+      side.addEventListener("pointerover", (ev) => {
+        const b = ev.target.closest &&
+          ev.target.closest(".nav-btn,.nav-recent,.nav-profile");
+        if (b) syncNavThumb(b);
+      });
+      side.addEventListener("pointerleave", () => renderNav());
+    }
+    if (!el || !el.offsetWidth) { thumb.style.opacity = "0"; return; }
+    const sr = side.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const scale = side.offsetWidth ? sr.width / side.offsetWidth : 1;
+    thumb.style.width = (r.width / scale) + "px";
+    thumb.style.height = (r.height / scale) + "px";
+    thumb.style.transform = "translate(" + ((r.left - sr.left) / scale) + "px," +
+      ((r.top - sr.top) / scale + side.scrollTop) + "px)";
+    thumb.style.opacity = "1";
+    requestAnimationFrame(() => thumb.classList.remove("no-anim"));
+  }
   function renderNav() {
     const side = $("bigSidebar");
     if (!side || !side.querySelectorAll) return;
@@ -404,6 +440,7 @@
       if (on) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
+    syncNavThumb($(active));
     const nv = $("navVoice"), nlv = $("navLiveVoice");
     if (nv) nv.setAttribute("aria-pressed",
       state.recording && !state.liveVoice ? "true" : "false");

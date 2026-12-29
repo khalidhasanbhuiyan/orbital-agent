@@ -12,7 +12,7 @@ import (
 // Info.plist, build script explicit universal targets, runtime
 // helper+shell compile targets, README. No 12.x claim remains.
 func TestMacMinimum14Honest(t *testing.T) {
-	if config.Version != "7.28.13" {
+	if config.Version != "7.28.14" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	checks := map[string][]string{

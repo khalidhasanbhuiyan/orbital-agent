@@ -288,3 +288,21 @@ func ClampToVirtual(vx, vy, vw, vh, winW, winH, x, y int) (int, int) {
 	}
 	return clamp(x, vx, vx+max(0, vw-winW)), clamp(y, vy, vy+max(0, vh-winH))
 }
+
+// EaseOutCubic: native window morph progress (v7.28.14). Fast start,
+// gentle settle — the window grows like a water drop, never jumps.
+func EaseOutCubic(t float64) float64 {
+	if t <= 0 {
+		return 0
+	}
+	if t >= 1 {
+		return 1
+	}
+	u := 1 - t
+	return 1 - u*u*u
+}
+
+// LerpInt interpolates a rect coordinate at eased progress t.
+func LerpInt(a, b int, t float64) int {
+	return a + int(float64(b-a)*EaseOutCubic(t)+0.5)
+}

@@ -1400,3 +1400,39 @@ html[data-theme="normal"][data-color="light"] .pill {
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
 }
+
+/* ===== v7.28.14 smooth Liquid Glass morph =====
+   Water-drop/gel motion: transform, opacity, radius only.
+   No blur-radius animation, no idle loop, no layout animation. */
+:root{--mo-morph:380ms;--ease-gel:cubic-bezier(.22,1.28,.36,1);--ease-water:cubic-bezier(.22,1,.36,1)}
+body.morphing .shell{animation:water-drop var(--mo-morph) var(--ease-water)}
+body.morphing .pill,body.morphing .expanded{animation:glass-morph var(--mo-morph) var(--ease-water)}
+body.morphing .big-sidebar{animation:menu-morph var(--mo-morph) var(--ease-water);transform-origin:left center}
+body.morphing .text-row{animation:composer-morph var(--mo-morph) var(--ease-gel);transform-origin:center bottom}
+body.morphing .waveform,body.morphing .status-row,body.morphing .interim{animation:voice-morph var(--mo-morph) var(--ease-water)}
+@keyframes water-drop{0%{transform:scale(.965,1.025);border-radius:34px}55%{transform:scale(1.008,.994);border-radius:24px}100%{transform:scale(1);border-radius:0}}
+@keyframes glass-morph{0%{opacity:.55;transform:scale(.97,1.02);border-radius:42px}60%{opacity:1;transform:scale(1.006,.996);border-radius:28px}100%{opacity:1;transform:scale(1)}}
+@keyframes menu-morph{0%{opacity:.4;transform:translateX(-14px) scaleX(.94);border-radius:0 34px 34px 0}100%{opacity:1;transform:none;border-radius:0}}
+@keyframes composer-morph{0%{opacity:.5;transform:translateY(12px) scale(.96,1.04);border-radius:40px}100%{opacity:1;transform:none;border-radius:28px}}
+@keyframes voice-morph{0%{opacity:0;transform:translateY(5px) scale(.96)}100%{opacity:1;transform:none}}
+/* Menu/panel morph from its control edge */
+body[data-mode="big"] #settingsBox[open],body[data-mode="big"] #brainPanelBox[open],body[data-mode="big"] #updatesPanelBox[open]{animation:panel-morph var(--mo-panel) var(--ease-water);transform-origin:left top}
+@keyframes panel-morph{0%{opacity:0;transform:translateX(-10px) scale(.985);border-radius:30px}100%{opacity:1;transform:none}}
+.notify-card:not(.hidden),.nav-profile-pop:not(.hidden),.palette:not(.hidden){animation:menu-pop var(--mo-pop) var(--ease-gel)}
+@keyframes menu-pop{0%{opacity:0;transform:scale(.92,1.04);border-radius:34px}100%{opacity:1;transform:scale(1);border-radius:16px}}
+.palette:not(.hidden){animation-name:palette-morph}
+@keyframes palette-morph{0%{opacity:0;transform:translateX(-50%) scale(.94,1.03);border-radius:34px}100%{opacity:1;transform:translateX(-50%) scale(1);border-radius:18px}}
+/* Sidebar sliding glass highlight (one thumb follows active/hover) */
+body[data-mode="big"] .big-sidebar{position:relative}
+.nav-thumb{position:absolute;left:0;top:0;z-index:0;border-radius:14px;pointer-events:none;opacity:0;background:linear-gradient(120deg,var(--glass-glow,rgba(94,234,212,.18)),var(--surface-3));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.16);transition:transform var(--mo-morph) var(--ease-gel),width var(--mo-morph) var(--ease-water),height var(--mo-morph) var(--ease-water),opacity var(--mo-fast) var(--ease-out)}
+.nav-thumb.no-anim{transition:none}
+.big-sidebar.has-nav-thumb .nav-btn,.big-sidebar.has-nav-thumb .nav-recent,.big-sidebar.has-nav-thumb .nav-profile{position:relative;z-index:1}
+.big-sidebar.has-nav-thumb .nav-btn.active,.big-sidebar.has-nav-thumb .nav-profile.active{background:transparent}
+html[data-theme="glass"] .nav-btn:hover,html[data-theme="glass"] .nav-recent:hover{transform:none}
+/* Gel press: squash in, spring back; never covers controls */
+button,.nav-btn,.nav-recent,.suggest-chip,.palette-item,.notify-item{transition:transform var(--mo-base) var(--ease-gel),background-color var(--mo-fast) var(--ease-out),color var(--mo-fast) var(--ease-out),box-shadow var(--mo-fast) var(--ease-out)}
+button:active:not(:disabled),.suggest-chip:active,.palette-item:active,.notify-item:active{transform:scale(.955,1.025)}
+.icon-btn:active,.nav-icon-btn:active,.orb-btn:active{transform:scale(.9,1.06)}
+@media(prefers-reduced-motion:reduce){body.morphing .shell,body.morphing .pill,body.morphing .expanded,body.morphing .big-sidebar,body.morphing .text-row,body.morphing .waveform,body.morphing .status-row,body.morphing .interim,.nav-thumb{animation:none!important;transition:none!important}}
+body[data-reduced-motion="true"] .nav-thumb{transition:none!important}
+@media(forced-colors:active){.nav-thumb{background:Highlight;box-shadow:none}}

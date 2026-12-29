@@ -18,7 +18,7 @@ import (
 // contract (button/state/barge-in/all-brain spoken paths), and a
 // barged-in provider plan never executes.
 func TestV715LiveVoiceRouteAndStop(t *testing.T) {
-	if config.Version != "7.28.13" {
+	if config.Version != "7.28.14" {
 		t.Fatalf("version %q", config.Version)
 	}
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())

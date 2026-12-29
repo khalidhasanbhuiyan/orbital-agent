@@ -12,7 +12,7 @@ import (
 
 // v7.28.12: Opensky 4 approved + manual GUI priority.
 func TestV7289Version(t *testing.T) {
-	if config.Version != "7.28.13" {
+	if config.Version != "7.28.14" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	if numbersTTL != 20*time.Second {

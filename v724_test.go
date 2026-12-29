@@ -8,7 +8,7 @@ import (
 )
 
 func TestV724FastPath(t *testing.T) {
-	if config.Version != "7.28.13" {
+	if config.Version != "7.28.14" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	if _, ok := fastcmd.Parse("show numbers"); !ok {

@@ -1425,6 +1425,13 @@ func (m *Manager) applyWindowMode(hwnd uintptr, state PillState) {
 		swpNoMove|swpNoSize|swpNoActivate|swpFrameChanged)
 }
 
+func absInt(v int) int {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
 func (m *Manager) placeWindow(hwnd uintptr, state PillState, keepCentre bool) bool {
 	m.mu.Lock()
 	maximized := m.maximized
@@ -1475,6 +1482,26 @@ func (m *Manager) placeWindow(hwnd uintptr, state PillState, keepCentre bool) bo
 			x, y = ClampToVirtual(metric(smXVirtual), metric(smYVirtual),
 				metric(smCXVirtual), metric(smCYVirtual), w, h,
 				int(r.Right)-w, int(r.Top))
+		}
+	}
+	// v7.28.14 eased window morph: interpolate the native rect in
+	// ~160ms (10 steps) instead of a jump. Aborts if state moved on;
+	// final exact placement + band verify below still owns truth.
+	if r0, ok := m.pillRect(); ok {
+		sx, sy := int(r0.Left), int(r0.Top)
+		sw0, sh0 := int(r0.Right-r0.Left), int(r0.Bottom-r0.Top)
+		if sw0 > 0 && (absInt(x-sx)+absInt(y-sy)+absInt(w-sw0)+absInt(h-sh0) > 24) {
+			for i := 1; i < 10; i++ {
+				if m.pill.State() != state {
+					break
+				}
+				t := float64(i) / 10
+				procSetWindowPos.Call(hwnd, zOrderForState(state),
+					uintptr(int64(LerpInt(sx, x, t))), uintptr(int64(LerpInt(sy, y, t))),
+					uintptr(int64(LerpInt(sw0, w, t))), uintptr(int64(LerpInt(sh0, h, t))),
+					swpNoActivate|swpFrameChanged|swpShowWindow)
+				time.Sleep(16 * time.Millisecond)
+			}
 		}
 	}
 	for attempt := 0; attempt < 2; attempt++ {
