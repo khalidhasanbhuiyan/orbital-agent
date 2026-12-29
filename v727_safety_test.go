@@ -56,6 +56,7 @@ func TestWaitPausesInflightAndQueuesMuse(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("wait must cancel in-flight context")
 	}
+	markMuseConnectedForTest(a)
 	out = auditPost(t, h, cookie, csrf, "/api/chat", `{"text":"open notepad"}`)
 	if out["pendingMuseId"] == "" || a.museQueueLen() != 1 {
 		t.Fatalf("paused Muse command must queue, not drop: %v len=%d", out, a.museQueueLen())
