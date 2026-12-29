@@ -522,3 +522,7 @@ transition:background-color var(--motion-panel) var(--ease-out),color var(--moti
 
 /* audit loop: lightweight, no permanent will-change */
 .btn,.cursor-glow{will-change:auto}
+
+/* Menu open: background scroll lock */
+body.menu-open{overflow:hidden}
+.main-nav.open{max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain}

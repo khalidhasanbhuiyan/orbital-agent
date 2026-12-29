@@ -16,10 +16,10 @@ if(mq.addEventListener)mq.addEventListener('change',apply);
 apply();})();
 // Mobile menu
 var menuBtn=document.getElementById('menuBtn'),mainNav=document.getElementById('mainNav');
-if(menuBtn&&mainNav){function closeMenu(){mainNav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}
-menuBtn.addEventListener('click',function(e){e.stopPropagation();var o=mainNav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o);});
+if(menuBtn&&mainNav){function closeMenu(){mainNav.classList.remove('open');document.body.classList.remove('menu-open');menuBtn.setAttribute('aria-expanded','false');}
+menuBtn.addEventListener('click',function(e){e.stopPropagation();var o=mainNav.classList.toggle('open');document.body.classList.toggle('menu-open',o);menuBtn.setAttribute('aria-expanded',o);});
 document.addEventListener('click',function(e){if(mainNav.classList.contains('open')&&!mainNav.contains(e.target))closeMenu();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mainNav.classList.contains('open')){closeMenu();menuBtn.focus();}});}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mainNav.classList.contains('open')){closeMenu();menuBtn.focus();}});mainNav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',closeMenu);});}
 // Download panel: hidden until click, animated options, Esc/outside closes
 document.querySelectorAll('.dl-wrap').forEach(function(wrap){
   var btn=wrap.querySelector('.dl-toggle'),panel=wrap.querySelector('.dl-panel');if(!btn||!panel)return;
