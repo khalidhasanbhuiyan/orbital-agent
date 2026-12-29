@@ -16,7 +16,10 @@ if(mq.addEventListener)mq.addEventListener('change',apply);
 apply();})();
 // Mobile menu
 var menuBtn=document.getElementById('menuBtn'),mainNav=document.getElementById('mainNav');
-if(menuBtn&&mainNav){menuBtn.addEventListener('click',function(){var o=mainNav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o);});}
+if(menuBtn&&mainNav){function closeMenu(){mainNav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}
+menuBtn.addEventListener('click',function(e){e.stopPropagation();var o=mainNav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o);});
+document.addEventListener('click',function(e){if(mainNav.classList.contains('open')&&!mainNav.contains(e.target))closeMenu();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mainNav.classList.contains('open')){closeMenu();menuBtn.focus();}});}
 // Download panel: hidden until click, animated options, Esc/outside closes
 document.querySelectorAll('.dl-wrap').forEach(function(wrap){
   var btn=wrap.querySelector('.dl-toggle'),panel=wrap.querySelector('.dl-panel');if(!btn||!panel)return;
@@ -25,7 +28,7 @@ document.querySelectorAll('.dl-wrap').forEach(function(wrap){
     if(panel.hidden){panel.hidden=false;panel.setAttribute('aria-hidden','false');btn.setAttribute('aria-expanded','true');}
     else close();});
   document.addEventListener('click',function(e){if(!panel.hidden&&!wrap.contains(e.target))close();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){close();btn.focus();}});
 });
 // Scroll reveal (fallback: everything visible if observer unsupported)
 var reveals=document.querySelectorAll('.reveal');
@@ -33,7 +36,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 reveals.forEach(function(el){io.observe(el);});}else{reveals.forEach(function(el){el.classList.add('in');});}
 // Static/cache fallback: never leave reveal/download dependent on observer timing
 setTimeout(function(){document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});},350);
-// Orb expressions: cute -> joy -> thinking -> lazy -> wink, click to change
+// Orb expressions: cute -> joy -> listening -> thinking -> speaking -> sleepy -> success, click to change
 (function(){var stage=document.querySelector('.orb-stage[data-expr]');if(!stage)return;
 var exprs=['cute','joy','listening','thinking','speaking','sleepy','success'],i=0,timer=null,visible=true;
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

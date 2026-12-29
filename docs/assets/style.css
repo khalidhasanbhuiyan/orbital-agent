@@ -519,3 +519,6 @@ transition:background-color var(--motion-panel) var(--ease-out),color var(--moti
 .theme-btn{transition:transform var(--motion-pop) var(--ease-pop),background-color var(--motion-base) var(--ease-out),color var(--motion-base) var(--ease-out)}
 .brand-orb-img{transition:transform var(--motion-pop) var(--ease-pop)}
 .expr{transition:opacity var(--motion-base) var(--ease-out)}
+
+/* audit loop: lightweight, no permanent will-change */
+.btn,.cursor-glow{will-change:auto}
