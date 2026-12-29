@@ -63,8 +63,8 @@ func TestV67MuseQueuePersistsUntilReply(t *testing.T) {
 	}
 }
 
-// Muse selected: ALL chat (question too) queues with a waiting
-// placeholder id, no provider signature, voice flag carried.
+// Muse selected but not connected: direct refusal, no queue,
+// no Waiting placeholder.
 func TestV67MuseChatPlaceholder(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	a, h := testApp(t)
@@ -85,24 +85,14 @@ func TestV67MuseChatPlaceholder(t *testing.T) {
 	}
 	post("/api/brain/select", `{"brain":"muse"}`)
 	out := post("/api/chat", `{"text":"what can you do Muse?","voice":true}`)
-	if out["engine"] != "muse-bridge" || out["pendingMuseId"] == "" || out["pendingMuseId"] == nil {
-		t.Fatalf("placeholder: %v", out)
+	if out["pendingMuseId"] != nil && out["pendingMuseId"] != "" {
+		t.Fatalf("disconnected must not queue: %v", out)
 	}
-	if out["provider"] != nil && out["provider"] != "" {
-		t.Fatalf("placeholder must not be signed final: %v", out)
+	if a.museQueueLen() != 0 {
+		t.Fatalf("pending=%d want 0", a.museQueueLen())
 	}
-	if a.museQueueLen() != 1 {
-		t.Fatalf("pending=%d want 1", a.museQueueLen())
-	}
-	info := a.musePendingInfo()
-	if len(info) != 1 || info[0]["state"] != "waiting" {
-		t.Fatalf("pending info %v", info)
-	}
-	// Voice entry: reply speaks even if Muse forgets speak=true.
-	_ = a.nextMuseCommand()
-	a.pushMuseReply("answer", false, "")
-	replies := a.drainMuseReplies()
-	if len(replies) != 1 || !replies[0].Speak {
-		t.Fatalf("voice reply must speak: %+v", replies)
+	reply, _ := out["reply"].(string)
+	if !strings.Contains(reply, "not connected") || !strings.Contains(reply, "no reply will come") {
+		t.Fatalf("direct refusal missing: %v", out)
 	}
 }
