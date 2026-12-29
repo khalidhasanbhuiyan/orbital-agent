@@ -11,7 +11,7 @@ import (
 
 // smooth Liquid Glass morph.
 func TestV72815Morph(t *testing.T) {
-	if config.Version != "7.28.19" {
+	if config.Version != "7.28.21" {
 		t.Fatalf("version %q", config.Version)
 	}
 	css, _ := os.ReadFile("internal/web/static/style.css")
