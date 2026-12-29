@@ -64,3 +64,20 @@ else if(y<=80){header.classList.remove('header-hide');anchor=y;}
 else if(d>24){header.classList.add('header-hide');anchor=y;}
 else if(d<-24){header.classList.remove('header-hide');anchor=y;}
 tick=false;});},{passive:true});})();
+
+// Smooth FAQ details open/close (audit fix)
+document.querySelectorAll('details.faq').forEach(function(d){
+  var sum=d.querySelector('summary'); if(!sum||!d.animate) return;
+  sum.addEventListener('click',function(e){
+    e.preventDefault();
+    var start=d.offsetHeight;
+    if(!d.open){
+      d.open=true;
+      var end=d.offsetHeight;
+      d.animate([{height:start+'px',opacity:.6},{height:end+'px',opacity:1}],{duration:650,easing:'cubic-bezier(.45,.05,.25,1)'});
+    }else{
+      var a=d.animate([{height:start+'px',opacity:1},{height:sum.offsetHeight+28+'px',opacity:.6}],{duration:550,easing:'cubic-bezier(.45,.05,.25,1)',fill:'both'});
+      a.onfinish=function(){d.open=false;a.cancel();};
+    }
+  });
+});

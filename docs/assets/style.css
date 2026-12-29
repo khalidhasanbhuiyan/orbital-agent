@@ -554,3 +554,8 @@ a,button,.card,.stat,.dl-opt,.shot-card,.faq,.btn,.chip,.tag,img,.brand-orb-img,
 .reveal{transition:opacity .9s var(--smooth),transform .9s var(--smooth)}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+details.faq{overflow:hidden}
+details.faq summary{cursor:pointer;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+body{animation:pageIn .8s var(--smooth)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
