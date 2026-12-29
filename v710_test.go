@@ -11,7 +11,7 @@ import (
 // cute living orb + full regression guard: activities present,
 // efficiency caps, no square, success/error hooks, relay fallback.
 func TestV710CuteOrb(t *testing.T) {
-	if config.Version != "7.28.19" {
+	if config.Version != "7.28.21" {
 		t.Fatalf("version %q", config.Version)
 	}
 	orb, err := os.ReadFile("internal/web/static/orb.js")
