@@ -444,3 +444,13 @@ li{margin:6px 0}
  h1{font-size:31px}
  .btn-big{font-size:17px;padding:14px 12px}
 }
+@media(max-width:760px){.table-wrap{overflow:visible}.table-wrap table{min-width:0;width:100%}
+.table-wrap thead{display:none}.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%}
+.table-wrap tr{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:14px;margin:0 0 12px}
+.table-wrap td{border:0;padding:4px 0}
+.table-wrap td:first-child{font-size:18px;font-weight:700;padding-bottom:8px}
+.table-wrap td:nth-child(2)::before{content:"Size: ";color:var(--muted)}
+.table-wrap td:nth-child(3)::before{content:"RAM needed: ";color:var(--muted)}
+.table-wrap td:nth-child(4)::before{content:"License: ";color:var(--muted)}
+.table-wrap td:last-child{padding-top:10px}
+.table-wrap td:last-child .btn{display:flex;justify-content:center;width:100%;padding:12px}}
