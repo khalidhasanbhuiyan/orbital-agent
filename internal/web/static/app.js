@@ -1344,6 +1344,45 @@
     renderAttachments();
   }
 
+
+ // File Muse sent back (generated song/image/video/doc): playable
+ // in chat + download. Same store/preview routes as attachments.
+  function renderReplyFiles(div, files) {
+    if (!div || !Array.isArray(files) || !files.length) return;
+    files.forEach((f) => {
+      if (!f || !f.id) return;
+      const box = document.createElement("div");
+      box.className = "reply-file";
+      const src = "/api/files/" + encodeURIComponent(f.id) + "/preview";
+      if (f.kind === "audio") {
+        const au = document.createElement("audio");
+        au.controls = true; au.preload = "metadata"; au.src = src;
+        box.appendChild(au);
+      } else if (f.kind === "video") {
+        const vd = document.createElement("video");
+        vd.controls = true; vd.preload = "metadata"; vd.playsInline = true; vd.src = src;
+        box.appendChild(vd);
+      } else if (f.kind === "image") {
+        const im = document.createElement("img");
+        im.src = src; im.alt = f.name || "";
+        box.appendChild(im);
+      }
+      const row = document.createElement("div");
+      row.className = "reply-file-row";
+      const label = document.createElement("span");
+      label.textContent = [f.name || "", fmtSize(f.size)].filter(Boolean).join(" \u00b7 ");
+      label.title = label.textContent;
+      const dl = document.createElement("a");
+      dl.href = "/api/files/" + encodeURIComponent(f.id) + "/download";
+      dl.setAttribute("download", f.name || "");
+      dl.textContent = t("download");
+      row.appendChild(label); row.appendChild(dl);
+      box.appendChild(row);
+      const acts = div.querySelector(".msg-actions");
+      if (acts) div.insertBefore(box, acts); else div.appendChild(box);
+    });
+  }
+
  // ---------- doctor (Settings self-check) ----------
   let doctorData = null;
   let doctorLoading = false;
@@ -1428,11 +1467,13 @@
     if (!el) return;
     const words = String(text || "").split(/(\s+)/);
     let i = 0, shown = "";
-    el.textContent = "";
+    let span = el.querySelector(".msg-text");
+    if (!span) { span = document.createElement("span"); span.className = "msg-text"; el.prepend(span); }
+    span.textContent = "";
     const step = () => {
       const n = Math.min(words.length, i + 6);
       shown = words.slice(0, n).join("");
-      el.textContent = shown;
+      span.textContent = shown;
       i = n;
       const stream = $("chatStream");
       if (stream) stream.scrollTop = stream.scrollHeight;
@@ -1445,7 +1486,10 @@
     const stream = $("chatStream");
     const div = document.createElement("div");
     div.className = "msg " + (who === "user" ? "user" : "orbital");
-    div.textContent = String(text == null ? "" : text);
+    const textSpan = document.createElement("span");
+    textSpan.className = "msg-text";
+    textSpan.textContent = String(text == null ? "" : text);
+    div.appendChild(textSpan);
  // Labelled message actions (big/expanded): Copy + Read aloud
  // for Orbital, Edit (= re-run) for own messages.
     const raw = String(text == null ? "" : text);
@@ -5129,7 +5173,10 @@
       const msgs = (data && data.messages) || [];
       storedRecents = msgs.filter((m) => m.who === "user").map((m) => m.text);
       if ($("chatStream").children.length === 0) {
-        msgs.slice(-60).forEach((m) => appendMessage(m.text, m.who === "user" ? "user" : "orbital"));
+        msgs.slice(-60).forEach((m) => {
+          const d = appendMessage(m.text, m.who === "user" ? "user" : "orbital");
+          renderReplyFiles(d, m.files);
+        });
       }
       renderRecents();
     } catch (e) { /* history is best-effort */ }
@@ -6005,13 +6052,15 @@
         }
         if (Array.isArray(data.museReplies)) {
           data.museReplies.forEach((r) => {
-            if (!r || !r.text) return;
+            if (!r || (!r.text && !(r.files && r.files.length))) return;
             if (r.commandId) {
               delete museWaiting[r.commandId];
               delete queueClearedIds[r.commandId];
               renderQueueStatus();
             }
-            streamReveal(appendMessage("", "orbital"), r.text); // live streaming text, not sudden block
+            const replyDiv = appendMessage("", "orbital");
+            streamReveal(replyDiv, r.text || "");
+            renderReplyFiles(replyDiv, r.files);
             if (r.commandId && r.commandId === liveWaitingMuseId) {
               liveWaitingMuseId = "";
             }

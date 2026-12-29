@@ -10,7 +10,7 @@ import (
 
 // remaining Mac shell safety fixes from Safin static audit.
 func TestMacShellSafety72111(t *testing.T) {
-	if config.Version != "7.28.20" {
+	if config.Version != "7.28.21" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	b, err := os.ReadFile("macos/OrbitalShell.swift")

@@ -92,6 +92,13 @@ func (a *app) registerFileRoutes(mux *http.ServeMux) {
 			writeJSON(w, map[string]any{"ok": true})
 			return
 		}
+		if len(parts) > 1 && parts[1] == "download" {
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Header().Set("Content-Disposition", "attachment; filename=\""+strings.ReplaceAll(m.Name, "\"", "_")+"\"")
+			http.ServeFile(w, r, m.Path)
+			return
+		}
 		if len(parts) > 1 && parts[1] == "preview" {
 			w.Header().Set("X-Content-Type-Options", "nosniff")
 			w.Header().Set("Content-Security-Policy", "sandbox; default-src 'none'")

@@ -12,6 +12,7 @@ import (
 
 	"orbital-agent/internal/config"
 	"orbital-agent/internal/system"
+	"orbital-agent/internal/uploads"
 )
 
 // persistent Muse command queue.
@@ -191,7 +192,7 @@ func (a *app) nextMuseCommand() string {
 	}
 	e.PickedAt = now.UnixNano()
 	a.saveMuseQueueLocked()
-	return e.Text + "\n[Orbital action instruction: if this is an instruction, actually execute it with desktop tools (open/type/click/hotkey/observe) and verify the result — do not only say you will do it. Any calculation: compute it exactly. Then orbital_reply with the result.]\n[orbital-command-id: " + e.ID + "]"
+	return e.Text + "\n[Orbital action instruction: if this is an instruction, actually execute it with desktop tools (open/type/click/hotkey/observe) and verify the result — do not only say you will do it. Any calculation: compute it exactly. If the user asks you to make/generate a song, image, video or document, send the actual file back with orbital_send_file (256 KB base64 chunks) before replying; text/lyrics alone do not count. Then orbital_reply with the result.]\n[orbital-command-id: " + e.ID + "]"
 }
 
 // museQueueLen counts unanswered commands (waiting + picked).
@@ -225,15 +226,32 @@ func (a *app) musePendingInfo() []map[string]any {
 }
 
 type museReply struct {
-	Text      string `json:"text"`
-	Speak     bool   `json:"speak"`
-	CommandID string `json:"commandId,omitempty"`
+	Text      string         `json:"text"`
+	Speak     bool           `json:"speak"`
+	CommandID string         `json:"commandId,omitempty"`
+	Files     []uploads.Meta `json:"files,omitempty"`
 }
 
 // pushMuseReply (v6.1, v6.7 id-matched): Muse answers a queued
 // question as Orbital; the answered entry finally leaves the queue.
 // Without an id, the oldest picked (else oldest) entry is cleared.
 func (a *app) pushMuseReply(text string, speak bool, commandID string) {
+	a.pushMuseReplyFiles(text, speak, commandID, nil)
+}
+
+// pushMuseFileReply shows a file Muse sent back. It does not clear
+// the queued command: the text orbital_reply that follows does.
+func (a *app) pushMuseFileReply(caption, commandID string, files []uploads.Meta) {
+	a.museMu.Lock()
+	a.museReplies = append(a.museReplies, museReply{Text: caption, CommandID: commandID, Files: files})
+	if len(a.museReplies) > 20 {
+		a.museReplies = a.museReplies[len(a.museReplies)-20:]
+	}
+	a.museMu.Unlock()
+	appendChatHistoryFiles("orbital", caption, files)
+}
+
+func (a *app) pushMuseReplyFiles(text string, speak bool, commandID string, files []uploads.Meta) {
 	a.museMu.Lock()
 	defer a.museMu.Unlock()
 	a.loadMuseQueueLocked()
@@ -264,7 +282,7 @@ func (a *app) pushMuseReply(text string, speak bool, commandID string) {
 		a.museQueue = append(a.museQueue[:idx], a.museQueue[idx+1:]...)
 		a.saveMuseQueueLocked()
 	}
-	a.museReplies = append(a.museReplies, museReply{Text: text, Speak: speak, CommandID: commandID})
+	a.museReplies = append(a.museReplies, museReply{Text: text, Speak: speak, CommandID: commandID, Files: files})
 	appendChatHistory("orbital", text)
 	if len(a.museReplies) > 20 {
 		a.museReplies = a.museReplies[len(a.museReplies)-20:]

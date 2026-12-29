@@ -605,7 +605,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.Unmarshal(req.Params, &peek)
 		toolName = peek.Name
 		pausedOK := toolName == "desktop_ping" || toolName == "desktop_status" ||
-			toolName == "orbital_next_command" || toolName == "orbital_reply" || toolName == "orbital_send_file" ||
+			toolName == "orbital_next_command" || toolName == "orbital_reply" ||
 			toolName == "approval_status" || toolName == "orbital_verify"
 		if s.IsStopped != nil && s.IsStopped() && !pausedOK {
 			s.clearFrames() // Stop clears cached screenshots, however it was pressed
@@ -688,7 +688,7 @@ func (s *Server) callTool(raw json.RawMessage, safeMode bool) (any, *rpcError) {
 		msg, err := s.SendFileChunk(FileChunk{
 			Name: argStr("name"), Size: int64(size), SHA256: argStr("sha256"),
 			Part: argInt("part", -1), Parts: argInt("parts", 0), Data: raw,
-			Caption: argStr("caption"), CommandID: argStr("commandId"),
+			Caption: system.TruncateUTF8(argStr("caption"), 4000), CommandID: argStr("commandId"),
 		})
 		if err != nil {
 			return textContent("orbital_send_file: " + err.Error()), nil

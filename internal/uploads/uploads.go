@@ -65,6 +65,14 @@ func cleanName(n string) string {
 }
 func kind(name, typ string) string {
 	e := strings.ToLower(filepath.Ext(name))
+	switch e {
+	case ".mp3", ".m4a", ".aac", ".flac", ".opus", ".ogg", ".wav":
+		return "audio"
+	case ".mp4", ".mov", ".webm", ".mkv":
+		return "video"
+	case ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".heic":
+		return "image"
+	}
 	switch {
 	case strings.HasPrefix(typ, "image/"):
 		return "image"
