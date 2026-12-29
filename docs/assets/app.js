@@ -33,3 +33,18 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 reveals.forEach(function(el){io.observe(el);});}else{reveals.forEach(function(el){el.classList.add('in');});}
 // Static/cache fallback: never leave reveal/download dependent on observer timing
 setTimeout(function(){document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});},350);
+// Orb expressions: cute -> joy -> thinking -> lazy -> wink, click to change
+(function(){var stage=document.querySelector('.orb-stage[data-expr]');if(!stage)return;
+var exprs=['cute','joy','thinking','lazy','wink'],i=0,timer=null,visible=true;
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(n){i=(n+exprs.length)%exprs.length;stage.setAttribute('data-expr',exprs[i]);
+stage.setAttribute('aria-label','Orbital orb, '+exprs[i]+' expression. Activate to change expression');}
+function start(){if(reduced||timer||!visible)return;timer=setInterval(function(){show(i+1);},3400);}
+function stop(){if(timer){clearInterval(timer);timer=null;}}
+stage.addEventListener('click',function(){show(i+1);stop();start();});
+stage.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i+1);}});
+stage.addEventListener('mouseenter',stop);stage.addEventListener('mouseleave',start);
+stage.addEventListener('focus',stop);stage.addEventListener('blur',start);
+if('IntersectionObserver' in window){new IntersectionObserver(function(en){visible=en[0].isIntersecting;if(visible)start();else stop();}).observe(stage);}
+document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});
+start();})();
