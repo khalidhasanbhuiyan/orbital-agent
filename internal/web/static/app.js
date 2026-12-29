@@ -405,7 +405,7 @@
       });
       side.addEventListener("pointerleave", () => renderNav());
     }
-    if (!el || !el.offsetWidth || el.id === "btnUpdateIcon" ||
+    if (!el || !el.offsetWidth ||
         el.classList.contains("nav-recent")) { thumb.style.opacity = "0"; return; }
     const key = el.id + ":" + el.offsetTop + ":" + el.offsetWidth;
     if (thumb.dataset.key === key && thumb.style.opacity === "1") return;
@@ -438,7 +438,7 @@
     const ns = $("navSettings"); if (ns) ns.setAttribute("aria-expanded", settingsOpen ? "true" : "false");
     const nu = $("btnUpdateIcon"); if (nu) nu.setAttribute("aria-expanded", updatesOpen ? "true" : "false");
     const nb = $("navBrain"); if (nb) nb.setAttribute("aria-expanded", brainOpen ? "true" : "false");
-    side.querySelectorAll(".nav-btn, .nav-profile").forEach((b) => {
+    side.querySelectorAll(".nav-btn, .nav-profile, .nav-icon-btn").forEach((b) => {
       const on = b.id === active;
       b.classList.toggle("active", on);
       if (on) b.setAttribute("aria-current", "page");
