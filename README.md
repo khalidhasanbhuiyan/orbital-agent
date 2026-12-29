@@ -10,9 +10,9 @@ connected AI brains, and local voice that works without internet.
 🌐 **Website:** https://khalidhasanbhuiyan.github.io/orbital-agent/
 ⬇️ **Latest release:** https://github.com/khalidhasanbhuiyan/orbital-agent/releases/latest
 
-![The floating pill](screenshots/orbital-pill.svg)
+![The floating pill](screenshots/orbital-pill.png)
 
-*Interface previews in the current Liquid Glass style; sample chat/model
+*Screenshots rendered from the app's actual Liquid Glass UI; sample
 entries are illustrative.*
 
 ## Download
@@ -55,8 +55,8 @@ shrinks to a tiny corner orb.
 - **✕** — hides Orbital (it keeps running quietly; reopen from the tray or
   `Ctrl+Shift+Space`).
 
-![Ask box](screenshots/orbital-ask.svg)
-![Listening](screenshots/orbital-listening.svg)
+![Ask box](screenshots/orbital-ask.png)
+![Listening](screenshots/orbital-listening.png)
 
 ### Voice: wake word or manual
 
@@ -101,7 +101,7 @@ commands** for everyday actions.
 
 ### The full panel
 
-![Full panel](screenshots/orbital-panel.svg)
+![Full panel](screenshots/orbital-panel.png)
 
 - ChatGPT-like **Recents sidebar** (compact mode available), auto-grow
   composer, **streaming replies** with percentage progress.
@@ -189,7 +189,7 @@ space. Models survive uninstall/reinstall/app updates — Orbital
 auto-detects and loads the selected model, so **no redownload** after
 reinstalling.
 
-![Local LLM settings](screenshots/orbital-settings-llm.svg)
+![Settings panel](screenshots/orbital-settings-llm.png)
 
 ### Supported models
 
