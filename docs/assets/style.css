@@ -508,3 +508,6 @@ footer a:hover{transform:translateY(-1px)}
 @keyframes speakMouth{from{transform:scaleY(.65)}to{transform:scaleY(1.15)}}
 .orb-stage[data-expr="thinking"] .orb-svg{filter:sepia(.35) hue-rotate(-18deg) saturate(1.2)}
 @media(prefers-reduced-motion:reduce){.orb-stage .speak-mouth{animation:none!important}}
+
+html:not(.anim-ready) *,html:not(.anim-ready) *::before,html:not(.anim-ready) *::after{transition:none!important}
+.card,.btn,.dl-opt,.shot-card img{will-change:transform}

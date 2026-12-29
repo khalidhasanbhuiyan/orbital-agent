@@ -48,3 +48,5 @@ stage.addEventListener('focus',stop);stage.addEventListener('blur',start);
 if('IntersectionObserver' in window){new IntersectionObserver(function(en){visible=en[0].isIntersecting;if(visible)start();else stop();}).observe(stage);}
 document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});
 start();})();
+
+requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('anim-ready');});});
