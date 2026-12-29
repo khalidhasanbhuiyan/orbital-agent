@@ -133,8 +133,9 @@ type app struct {
 	// results on disconnect/stop/token rotation.
 	tokenGen       atomic.Uint64 // bumped on every pairing-token rotation
 	connectGen     atomic.Uint64 // bumped per fresh Connect attempt/disconnect/stop
-	connectConsent atomic.Bool   // download consent of the current attempt
-	relaySkip      atomic.Bool   // relay already failed this attempt: tunnel phase, keep URL for next Connect
+	connectConsent atomic.Bool
+	pairingFresh   atomic.Bool // Connect pressed this run: first token mint allowed   // download consent of the current attempt
+	relaySkip      atomic.Bool // relay already failed this attempt: tunnel phase, keep URL for next Connect
 	verifyMu       sync.Mutex
 	verifyKey      string         // endpoint + token generation
 	verifyState    string         // verifying|verified|failed|degraded (for verifyKey)
@@ -435,6 +436,7 @@ locked:
 		go a.autoCheckUpdates()
 	}
 	go a.autoReconnectMuse() // permanent pairing survives restart/update
+	go a.museReconnectWatchdog()
 	if !*noWindow {
 		go a.launchWindow()
 	}
@@ -564,18 +566,44 @@ func (a *app) museToken() string {
 	if a.creds == nil {
 		a.creds = credstore.NewMemory()
 	}
-	if tok, ok := a.creds.Get("muse:pairing-token"); ok && tok != "" {
+	if ge, ok := a.creds.(interface {
+		GetErr(string) (string, bool, error)
+	}); ok {
+		tok, found, err := ge.GetErr("muse:pairing-token")
+		if err != nil {
+			// Saved pairing unreadable: never silently mint a new
+			// room Muse does not know. Empty token fails closed;
+			// explicit Disconnect is the re-pair path.
+			log.Printf("pairing token unreadable; not rotating")
+			return a.tokenCache
+		}
+		if found && tok != "" {
+			a.tokenCache = tok
+			return tok
+		}
+	} else if tok, ok := a.creds.Get("muse:pairing-token"); ok && tok != "" {
 		a.tokenCache = tok
 		return tok
 	}
 	if a.tokenCache != "" {
 		return a.tokenCache
 	}
-	if legacy := a.store.Get().MuseToken; legacy != "" {
-		_ = a.creds.Set("muse:pairing-token", legacy)
-		_, _ = a.store.Update(func(c *config.Config) { c.MuseToken = "" })
-		a.tokenCache = legacy
-		return legacy
+	if a.store != nil {
+		if legacy := a.store.Get().MuseToken; legacy != "" {
+			if err := a.creds.Set("muse:pairing-token", legacy); err == nil {
+				if back, ok := a.creds.Get("muse:pairing-token"); ok && back == legacy {
+					_, _ = a.store.Update(func(c *config.Config) { c.MuseToken = "" })
+				}
+			}
+			a.tokenCache = legacy
+			return legacy
+		}
+		if a.store.Get().MusePaired && !a.pairingFresh.Load() {
+			// Paired but token missing/unreadable: fail closed
+			// instead of rotating into a room Muse never heard of.
+			log.Printf("paired but pairing token missing; not rotating")
+			return ""
+		}
 	}
 	return a.rotateMuseTokenLocked()
 }
@@ -630,8 +658,10 @@ func (a *app) refreshMuseEnabled() {
 		return
 	}
 	tunnelState, relayState := a.bridgeStates()
-	enabled := !system.IsStopped() &&
-		(tunnelState == "ready" || relayState == "ready" || relayState == "connecting")
+	// Pause stops work, not the connection: MCP's stopped gate
+	// refuses actions/capture but keeps ping/status/queue/reply.
+	_ = system.IsStopped()
+	enabled := tunnelState == "ready" || relayState == "ready" || relayState == "connecting"
 	_, _ = a.store.Update(func(c *config.Config) { c.MuseEnabled = enabled })
 }
 
@@ -659,7 +689,14 @@ func (a *app) relayURL() string {
 
 // setMusePaired persists the permanent-pairing intent.
 func (a *app) setMusePaired(v bool) {
+	was := a.store != nil && a.store.Get().MusePaired
 	_, _ = a.store.Update(func(c *config.Config) { c.MusePaired = v })
+	if v && !was {
+		a.pairingFresh.Store(true)
+	}
+	if !v {
+		a.pairingFresh.Store(false)
+	}
 }
 
 // autoReconnectMuse: paired users reconnect on startup with
@@ -667,7 +704,7 @@ func (a *app) setMusePaired(v bool) {
 // Relay loop backs off with jitter forever; tunnel fallback may join
 // but never stops the relay (see relayFallback).
 func (a *app) autoReconnectMuse() {
-	if a.store == nil || !a.store.Get().MusePaired || system.IsStopped() {
+	if a.store == nil || !a.store.Get().MusePaired {
 		return
 	}
 	a.connectMu.Lock()
@@ -686,6 +723,18 @@ func (a *app) autoReconnectMuse() {
 	if a.tunnel != nil {
 		_ = a.tunnel.Start(false) // helper present only; never downloads unasked
 		a.refreshMuseEnabled()
+	}
+}
+
+// museReconnectWatchdog: paired means keep trying until explicit
+// Disconnect — network return, helper appearing, dead relay URL
+// fixed, or a boot-time failure must not strand the pairing.
+func (a *app) museReconnectWatchdog() {
+	for {
+		time.Sleep(30 * time.Second)
+		if a.store != nil && a.store.Get().MusePaired {
+			a.autoReconnectMuse()
+		}
 	}
 }
 
@@ -789,6 +838,14 @@ func (a *app) clearMuseConnected() {
 // the current token generation.
 func (a *app) museConnectedNow(verified bool) bool {
 	return verified && a.museProofCurrent()
+}
+
+func lastMuseCallAgeSec(a *app) int64 {
+	last := a.museLastCall.Load()
+	if last <= 0 {
+		return -1
+	}
+	return int64(time.Since(time.Unix(0, last)).Seconds())
 }
 
 // ensureVerification returns verifying|verified|failed for this
@@ -1207,6 +1264,7 @@ func (a *app) connectStatus() map[string]any {
 	st["paired"] = a.store != nil && a.store.Get().MusePaired
 	endpoint, provider, transportReady := a.currentBridgeEndpoint()
 	if transportReady {
+		st["museConnected"] = a.museProofCurrent()
 		st["transportState"] = "ready"
 		if provider == "relay" {
 			st["provider"] = "relay"
@@ -1227,8 +1285,13 @@ func (a *app) connectStatus() map[string]any {
 			st["verified"], st["bridgeVerified"] = verified, verified
 			st["verifyState"] = vs
 			st["museConnected"] = a.museConnectedNow(verified)
-			st["stage"] = "Paused — still connected. Press Resume to continue."
-			st["stageBn"] = "থামানো আছে — সংযোগ আছে। চালিয়ে যেতে আবার চালু করুন চাপুন।"
+			if st["museConnected"] == true {
+				st["stage"] = "Paused — still connected. Press Resume to continue."
+				st["stageBn"] = "থামানো আছে — সংযোগ আছে। চালিয়ে যেতে আবার চালু করুন চাপুন।"
+			} else {
+				st["stage"] = "Paused — Muse is not connected yet. Press Resume to continue."
+				st["stageBn"] = "থামানো আছে — Muse এখনো সংযুক্ত নয়। চালিয়ে যেতে আবার চালু করুন চাপুন।"
+			}
 			st["message"], st["messageBn"] = st["stage"], st["stageBn"]
 			return st
 		}
@@ -1246,12 +1309,15 @@ func (a *app) connectStatus() map[string]any {
 			// Strip hides only when Muse really called under THIS
 			// token generation (JS checks museConnected).
 			st["museConnected"] = a.museConnectedNow(true)
-			if provider == "relay" {
-				st["stage"] = "Ready — Muse can connect. (Relay)"
-				st["stageBn"] = "প্রস্তুত — Muse যুক্ত হতে পারবে। (রিলে)"
+			if st["museConnected"] == true {
+				st["stage"] = "Muse is connected."
+				st["stageBn"] = "Muse সংযুক্ত আছে।"
+			} else if a.store != nil && a.store.Get().MusePaired {
+				st["stage"] = "Paired — waiting for Muse to reconnect."
+				st["stageBn"] = "যুক্ত আছে — Muse আবার সংযুক্ত হওয়ার অপেক্ষা।"
 			} else {
-				st["stage"] = "Ready — Muse can connect."
-				st["stageBn"] = "প্রস্তুত — Muse যুক্ত হতে পারবে।"
+				st["stage"] = "Not connected to Muse yet — copy the connect details and paste them to Muse."
+				st["stageBn"] = "Muse এখনো সংযুক্ত নয় — কানেক্টের তথ্য কপি করে Muse-এ পেস্ট করুন।"
 			}
 			st["message"], st["messageBn"] = st["stage"], st["stageBn"]
 		case "degraded":
@@ -1324,7 +1390,9 @@ func (a *app) rotateMuseTokenLocked() string {
 		return a.tokenCache
 	}
 	tok := hex.EncodeToString(b)
-	_ = a.creds.Set("muse:pairing-token", tok)
+	if err := a.creds.Set("muse:pairing-token", tok); err != nil {
+		log.Printf("pairing token save failed")
+	}
 	a.tokenCache = tok
 	a.tokenGen.Add(1) // new token generation: old verification is void
 	a.clearMuseConnected()
@@ -2116,7 +2184,9 @@ func (a *app) routes(mux *http.ServeMux) {
 			"permissionScreen": st["permissionScreen"], "permissionAccessibility": st["permissionAccessibility"],
 			"bundlePath": st["bundlePath"], "inApplications": st["inApplications"], "signing": st["signing"],
 			"museEnabled": a.store.Get().MuseEnabled, "stopped": system.IsStopped(),
-			"diagLog": lines}) // URL/token never included
+			"paired": st["paired"], "museConnected": st["museConnected"],
+			"lastMuseCallAgeSec": lastMuseCallAgeSec(a),
+			"diagLog":            lines}) // URL/token never included
 	})
 	a.registerFileRoutes(mux)
 	mux.HandleFunc("/api/bootstrap", func(w http.ResponseWriter, r *http.Request) {
@@ -3042,6 +3112,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		a.connectGen.Add(1) // pending relay-fallback timers are stale now
 		a.relaySkip.Store(false)
 		a.clearMuseConnected()
+		a.clearMuseQueue()
 		a.clearVerification()
 		if a.tunnel != nil {
 			a.tunnel.Stop()
