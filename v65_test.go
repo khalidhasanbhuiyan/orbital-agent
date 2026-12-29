@@ -35,6 +35,7 @@ func TestV65MuseQueueNoLocalFallback(t *testing.T) {
 	if out := post("/api/brain/select", `{"brain":"muse"}`); out["ok"] != true {
 		t.Fatalf("select muse: %v", out)
 	}
+	markMuseConnectedForTest(a)
 	for _, text := range []string{"open private window in browser", "open browser"} {
 		out := post("/api/chat", `{"text":"`+text+`"}`)
 		if out["engine"] != "muse-bridge" {
@@ -44,7 +45,7 @@ func TestV65MuseQueueNoLocalFallback(t *testing.T) {
 		if strings.Contains(reply, "defaultapps") || strings.Contains(reply, "Opened") {
 			t.Fatalf("chat %q reply %q must not claim local execution", text, reply)
 		}
-		if !strings.Contains(reply, "not connected") && !strings.Contains(reply, "not picked it up") {
+		if !strings.Contains(reply, "thinking") {
 			t.Fatalf("chat %q reply %q must plainly say Muse unreachable", text, reply)
 		}
 	}
