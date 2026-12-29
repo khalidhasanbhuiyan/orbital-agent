@@ -147,7 +147,7 @@ func v77Setup(t *testing.T, mode string) (*app, http.Handler, string, string, *v
 }
 
 func TestV77RelayURLPrecedenceAndVersion(t *testing.T) {
-	if config.Version != "7.28.19" {
+	if config.Version != "7.28.20" {
 		t.Fatalf("version %q, want 7.23.3", config.Version)
 	}
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
