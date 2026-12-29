@@ -642,7 +642,7 @@ func Apply() (string, error) {
 	if err != nil {
 		return fail(err)
 	}
-	// Unpredictable temp name in the exe dir (v7.0 audit S6): the old
+	// Unpredictable temp name in the exe dir: the old
 	// fixed exePath+".new" with O_TRUNC followed a pre-planted symlink
 	// and let a local attacker swap the verified file before rename.
 	out, err := os.CreateTemp(filepath.Dir(exePath), ".orbital-update-*.tmp")

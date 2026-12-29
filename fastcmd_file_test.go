@@ -13,7 +13,7 @@ import (
 
 // Sensitive fastcmd type: approval step carries Text (not Target),
 // so ValidateStep/ExecuteStep type the exact approved text.
-func TestAuditFastcmdTypeTextField(t *testing.T) {
+func TestFastcmdTypeTextField(t *testing.T) {
 	cfg := config.Config{Language: "en"}
 	resp := approvalReply(cfg, "type", "password: hunter2", "Type sensitive text")
 	if resp.PendingConfirm == nil || resp.PendingConfirm.Text != "password: hunter2" || resp.PendingConfirm.Target != "" {
@@ -27,7 +27,7 @@ func TestAuditFastcmdTypeTextField(t *testing.T) {
 // Ask-every-time and DualCheck gate fast commands; workflow delete
 // always approves; double/right click guard flags unidentified
 // targets under DualCheck.
-func TestAuditFastcmdGate(t *testing.T) {
+func TestFastcmdGate(t *testing.T) {
 	a := &app{approvals: security.NewApprovals()}
 	ask := config.Config{Language: "en", SafetyLevel: "ask", SafeMode: true}
 	for _, cmd := range []fastcmd.Cmd{
@@ -63,7 +63,7 @@ func TestAuditFastcmdGate(t *testing.T) {
 
 // Workflow failure reports done/failed/remaining; a step needing
 // approval notes the remaining steps.
-func TestAuditWorkflowFailureRemaining(t *testing.T) {
+func TestWorkflowFailureRemaining(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	a := &app{approvals: security.NewApprovals(), eng: brain.New()}
 	cfg := config.Config{Language: "en", DualCheck: true}
@@ -104,7 +104,7 @@ func auditAppWithFile(t *testing.T, name, kind string) (*app, []uploads.Meta) {
 
 // File delete/open: question and modes block, delete always
 // approves, program open approves, approval closure deletes.
-func TestAuditFileDeleteOpen(t *testing.T) {
+func TestFileDeleteOpen(t *testing.T) {
 	a, ms := auditAppWithFile(t, "notes.txt", "text")
 	cfg := config.Config{Language: "en"}
 	if resp, _ := a.fileBrainReply("should I delete this file?", ms, cfg); resp.NeedsApproval ||

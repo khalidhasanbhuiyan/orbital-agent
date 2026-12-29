@@ -14,14 +14,14 @@
 //
 // Parse is pure: no I/O, no state. Two commands need caller state and
 // say so in their Kind:
-//   - KindScrollMore ("a little more"): Amount is the step size; the
-//     caller applies the direction of the last successful scroll, and
-//     only within a short window (Opensky uses 15s, single use, cleared
-//     by any intervening command or Stop). With no live direction the
-//     caller must drop it, never guess.
-//   - KindClickNumber: Amount is the overlay number; the caller must
-//     have a live numbers overlay (see docs/OPENSKY-ADOPTION.md) and
-//     must re-verify the control before clicking.
+// - KindScrollMore ("a little more"): Amount is the step size; the
+// caller applies the direction of the last successful scroll, and
+// only within a short window (Opensky uses 15s, single use, cleared
+// by any intervening command or Stop). With no live direction the
+// caller must drop it, never guess.
+// - KindClickNumber: Amount is the overlay number; the caller must
+// have a live numbers overlay (see docs/OPENSKY-ADOPTION.md) and
+// must re-verify the control before clicking.
 package fastcmd
 
 import (
@@ -88,9 +88,7 @@ const (
 	ScrollLarge   = 1200
 	// ScrollMax caps an explicit numeric amount ("scroll down 400").
 	ScrollMax = 3000
-	// MaxNumber caps the numbers overlay at 20 (Arena audit; Opensky
-	// allows 48, but more than 20 badges are unreadable and crowd
-	// each other out). Matches system.MaxNumberedElements and
+	// MaxNumber caps the numbers overlay at 20. Matches system.MaxNumberedElements and
 	// ui.MaxOverlayItems.
 	MaxNumber = 20
 	// MaxWorkflowSteps bounds a saved workflow. Opensky caps a model

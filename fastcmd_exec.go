@@ -7,7 +7,7 @@ package main
 // the selected Brain unchanged. Fast path only when Orbital brain is
 // selected (exclusive-brain rule: a selected connected brain acts alone).
 //
-// Security audit: fast commands pass the same dispatch gate as brain
+// fast commands pass the same dispatch gate as brain
 // plans and MCP (security.DispatchGate) — Ask-every-time, DualCheck,
 // Safe Mode, guide/read-only/stop all apply here too. Approvals are
 // server-bound closures that re-check modes at execution and, inside
@@ -30,7 +30,7 @@ import (
 
 // numbersTTL is the single lifetime of a numbers snapshot: the
 // overlay duration, the spoken reply and the click-number expiry
-// all derive from it so they can never disagree (Arena audit).
+// all derive from it so they can never disagree.
 const numbersTTL = 20 * time.Second // Opensky expiry; overlay+reply+click all derive from this
 
 var fastState struct {

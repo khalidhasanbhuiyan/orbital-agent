@@ -165,7 +165,7 @@ func (a *app) syncLearningBatch() (int, string) {
 	// Consent recheck inside the lock, immediately before the POST:
 	// a revoke that landed while this batch was being built (or
 	// while it waited for the lock) must stop the send, and the
-	// queued rows are purged with it (Arena audit).
+	// queued rows are purged with it.
 	if !a.learningConsentEffective() {
 		a.purgeLearningShare()
 		return 0, "consent_off"

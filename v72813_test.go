@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// v7.28.13 P0 animation: motion tokens, waveform RMS fix,
+// v7.28.13 animation: motion tokens, waveform RMS fix,
 // segmented sliding thumb, toast/popover/dialog motion, theme
 // crossfade. Dead orbit-cute/orb-breathe CSS removed.
 func TestV72813P0Animation(t *testing.T) {

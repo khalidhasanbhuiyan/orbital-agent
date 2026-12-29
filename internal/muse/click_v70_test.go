@@ -8,7 +8,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v7.0 audit S3: a benign caller label must not downgrade a click in
+// a benign caller label must not downgrade a click in
 // a risky/sensitive window; the label can only raise the tier.
 func TestV70ClickLabelCannotDowngrade(t *testing.T) {
 	store := config.NewStoreAt(t.TempDir())

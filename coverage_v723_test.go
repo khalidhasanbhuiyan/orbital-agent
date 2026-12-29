@@ -6,7 +6,7 @@ import (
 	"orbital-agent/internal/brain"
 )
 
-// Coverage P0-3 at plan level: provider click_at with risky label
+// at plan level: provider click_at with risky label
 // survives mapping and tiers Tier 3; named click is dropped (counted
 // as partial by caller), never blind-executed.
 func TestCoverageProviderClickTierAndDrops(t *testing.T) {

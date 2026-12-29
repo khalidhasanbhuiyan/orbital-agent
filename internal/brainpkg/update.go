@@ -181,7 +181,7 @@ func compareSemver(a, b string) int {
 	return 0
 }
 
-// httpsClient refuses non-HTTPS redirects (v7.0 audit S6): the brain
+// httpsClient refuses non-HTTPS redirects: the brain
 // manifest/asset URLs are https://github.com, but Go's default client
 // would happily follow a redirect down to plain http. Test seams
 // (httptest http servers) are the only exception.
@@ -414,7 +414,7 @@ func (m *Manager) ApplyBrainUpdate() (BrainUpdateStatus, error) {
 	if resp.StatusCode != 200 {
 		return BrainUpdateStatus{}, fmt.Errorf("brain download HTTP %d", resp.StatusCode)
 	}
-	// Unpredictable temp name (v7.0 audit S6): no fixed-name symlink
+	// Unpredictable temp name: no fixed-name symlink
 	// follow / post-verify swap target.
 	f, err := os.CreateTemp(m.brainDir(), ".orbital-brain-*.orbitalbrain")
 	if err != nil {

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// v7.0 routing audit R1/R2/R6: questions and negations never
+// questions and negations never
 // execute open/close; explicit imperative + anchored polite do.
 func TestV70QuestionNeverCloses(t *testing.T) {
 	for _, q := range []string{

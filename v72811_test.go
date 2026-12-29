@@ -8,7 +8,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v7.28.12 audit: Muse Configure flow, light theme, compact sidebar.
+// Muse Configure flow, light theme, compact sidebar.
 func TestV72811Audit(t *testing.T) {
 	if config.Version != "7.28.15" {
 		t.Fatalf("version %q", config.Version)

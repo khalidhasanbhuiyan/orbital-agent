@@ -5,10 +5,10 @@ import (
 	"testing"
 )
 
-// Security audit: open is default-deny for script/admin/unknown
+// open is default-deny for script/admin/unknown
 // extensions, trailing-dot spellings, bare shell/admin names,
 // .cpl/.msc variants and the startup folder.
-func TestAuditOpenDefaultDeny(t *testing.T) {
+func TestOpenDefaultDeny(t *testing.T) {
 	tier3 := []string{
 		"evil.exe.", "evil.bat.", "evil.ps1", "evil.vbs", "evil.js",
 		"evil.wsf", "evil.hta", "evil.jar", "evil.lnk", "evil.url",
@@ -48,7 +48,7 @@ func TestAuditOpenDefaultDeny(t *testing.T) {
 
 // Approval cards describe the canonical action+target, never a
 // benign model label alone, and tier cannot be understated.
-func TestAuditCanonicalApprovalDescription(t *testing.T) {
+func TestCanonicalApprovalDescription(t *testing.T) {
 	a := NewApprovals()
 	id := a.CreateForAction("shell", "Open notes", "shutdown /s", 1, func() (string, error) { return "", nil })
 	pend := a.Pending()
@@ -71,7 +71,7 @@ func TestAuditCanonicalApprovalDescription(t *testing.T) {
 }
 
 // Ask-every-time + DualCheck policy and the single dispatch gate.
-func TestAuditPolicyAndDispatchGate(t *testing.T) {
+func TestPolicyAndDispatchGate(t *testing.T) {
 	ask := ApprovalPolicy{SafeMode: true, AskEveryTime: true}
 	if ask.NeedsApproval("open", "notepad", 1, false, false) {
 		t.Fatal("ordinary open must never ask, any mode (v7.28.3 user rule)")

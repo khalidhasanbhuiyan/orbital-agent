@@ -562,7 +562,7 @@ func TestPillToggleSyncSequence(t *testing.T) {
 	}
 }
 
-// Audit #3: mic gated while speaking + cooldown; echo transcript rejected.
+// mic gated while speaking + cooldown; echo transcript rejected.
 func TestVoiceGateEcho(t *testing.T) {
 	g := NewVoiceGate()
 	now := time.Now()

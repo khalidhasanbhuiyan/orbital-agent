@@ -1,5 +1,5 @@
 // Package relay: Orbital outbound WSS relay client + deployable relay
-// server (v4.8, Arena audit winner). Orbital dials OUT to a stable
+// server (v4.8). Orbital dials OUT to a stable
 // relay URL; Muse POSTs MCP JSON-RPC to the relay; relay forwards over
 // the WebSocket; Orbital executes locally and replies. No inbound
 // tunnel, no quick-tunnel 429, no SSH provider roulette.

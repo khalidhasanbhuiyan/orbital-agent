@@ -4,22 +4,22 @@ package ui
 
 // Windows implementation: stdlib syscall + unsafe only, zero new deps.
 //
-//   - Hidden host window owns the message loop (dedicated OS thread),
-//     Ctrl+Shift+Space global hotkey, and the tray icon + right-click menu
-//     (Show / Hide, Settings, Quit).
-//   - Full-screen layered click-through overlay draws circle/arrow/note/
-//     label/number badges/blue triangular own-pointer with GDI. It is
-//     WS_EX_TRANSPARENT (clicks pass through), topmost, never activates,
-//     and always shows in capture/share.
-//   - The Edge app window is restyled into the floating pill: frameless
-//     (WS_POPUP), always-on-top, tool-window (no taskbar button),
-//     visible in capture/share, docked top-center, draggable via MovePill
-//     with top-zone snapping, resizable per PillState.
-//   - Esc-Esc emergency stop via a low-level keyboard hook that ONLY
-//     compares the virtual-key code against VK_ESCAPE: no other key is
-//     read, recorded, logged, or swallowed (CallNextHookEx always runs),
-//     and presses are ignored while the user is typing in Orbital
-//     (SetTyping). The hook is removed on Close.
+// - Hidden host window owns the message loop (dedicated OS thread),
+// Ctrl+Shift+Space global hotkey, and the tray icon + right-click menu
+// (Show / Hide, Settings, Quit).
+// - Full-screen layered click-through overlay draws circle/arrow/note/
+// label/number badges/blue triangular own-pointer with GDI. It is
+// WS_EX_TRANSPARENT (clicks pass through), topmost, never activates,
+// and always shows in capture/share.
+// - The Edge app window is restyled into the floating pill: frameless
+// (WS_POPUP), always-on-top, tool-window (no taskbar button),
+// visible in capture/share, docked top-center, draggable via MovePill
+// with top-zone snapping, resizable per PillState.
+// - Esc-Esc emergency stop via a low-level keyboard hook that ONLY
+// compares the virtual-key code against VK_ESCAPE: no other key is
+// read, recorded, logged, or swallowed (CallNextHookEx always runs),
+// and presses are ignored while the user is typing in Orbital
+// (SetTyping). The hook is removed on Close.
 
 import (
 	"errors"

@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Audit #6: background private windows must be selected for masking, not
+// background private windows must be selected for masking, not
 // only the foreground one.
 func TestPrivateRectsIncludesBackground(t *testing.T) {
 	wins := []WindowRect{

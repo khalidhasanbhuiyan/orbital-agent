@@ -28,13 +28,13 @@ const uiaTimeout = 5 * time.Second
 // bounds, and prints them as one compressed JSON array.
 //
 // Notes:
-//   - If the foreground window belongs to Orbital itself, it prints []
-//     so Orbital never targets its own UI; the caller refocuses the
-//     target app or falls back to vision. (The pill is a browser child
-//     process, so callers must still avoid matching while Orbital's
-//     pill is foreground.)
-//   - Disabled elements are skipped: a number badge on a greyed-out
-//     button would promise a click that does nothing.
+// - If the foreground window belongs to Orbital itself, it prints []
+// so Orbital never targets its own UI; the caller refocuses the
+// target app or falls back to vision. (The pill is a browser child
+// process, so callers must still avoid matching while Orbital's
+// pill is foreground.)
+// - Disabled elements are skipped: a number badge on a greyed-out
+// button would promise a click that does nothing.
 const uiaScript = `
 $ErrorActionPreference = 'Stop'
 try {

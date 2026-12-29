@@ -3,16 +3,16 @@ package brainpkg
 // Brain v6 (gguf-llm format): a ~1.1 GB GGUF language-model brain
 // delivered through the same one-click Brain Update channel.
 // Safety invariants, same as the legacy package path:
-//   - format-aware size cap (2 GiB gguf only; legacy stays 64 MiB)
-//   - resumable Range download into a .part file outside the
-//     install folder (config/brains), kept across failures
-//   - disk-space check before downloading
-//   - SHA-256 verified (streamed + final re-hash of the exact file
-//     renamed into place); a failed hash never replaces the
-//     working brain
-//   - atomic rename into place; the previous (v5) brain package is
-//     left untouched, so rollback is instant and reversible
-//   - GGUF magic checked before activation
+// - format-aware size cap (2 GiB gguf only; legacy stays 64 MiB)
+// - resumable Range download into a .part file outside the
+// install folder (config/brains), kept across failures
+// - disk-space check before downloading
+// - SHA-256 verified (streamed + final re-hash of the exact file
+// renamed into place); a failed hash never replaces the
+// working brain
+// - atomic rename into place; the previous (v5) brain package is
+// left untouched, so rollback is instant and reversible
+// - GGUF magic checked before activation
 
 import (
 	"crypto/sha256"

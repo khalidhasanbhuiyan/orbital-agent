@@ -13,9 +13,9 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// Arena audit: a consent revoke landing while a sync batch waits
+// a consent revoke landing while a sync batch waits
 // for the sync lock must stop the POST and purge the queue.
-func TestArenaLearningRevokeDuringSync(t *testing.T) {
+func TestLearningRevokeDuringSync(t *testing.T) {
 	a, _ := testApp(t)
 	_, _ = a.store.Update(func(c *config.Config) {
 		c.LearningShareConsent = true
@@ -59,8 +59,8 @@ func TestArenaLearningRevokeDuringSync(t *testing.T) {
 	}
 }
 
-// Arena audit: config-handler revoke purges the share queue.
-func TestArenaConfigRevokePurgesLearningQueue(t *testing.T) {
+// config-handler revoke purges the share queue.
+func TestConfigRevokePurgesLearningQueue(t *testing.T) {
 	a, h := testApp(t)
 	cookie, csrf := login(t, a, h)
 	post := func(body string) {
@@ -98,9 +98,9 @@ func TestArenaConfigRevokePurgesLearningQueue(t *testing.T) {
 	}
 }
 
-// Arena audit: no learning record/share while a password field is
+// no learning record/share while a password field is
 // focused.
-func TestArenaRecordLearningSuppressedOnPasswordFocus(t *testing.T) {
+func TestRecordLearningSuppressedOnPasswordFocus(t *testing.T) {
 	a, _ := testApp(t)
 	_, _ = a.store.Update(func(c *config.Config) {
 		c.LearningShareConsent = true
@@ -126,10 +126,10 @@ func TestArenaRecordLearningSuppressedOnPasswordFocus(t *testing.T) {
 	a.shareStore().Clear()
 }
 
-// Arena audit: dispatch is gated, carries monotonic ID + honest
+// dispatch is gated, carries monotonic ID + honest
 // outcome; stopAll bumps the gate generation and clears the muse
 // queue.
-func TestArenaDispatchGateAndStopAll(t *testing.T) {
+func TestDispatchGateAndStopAll(t *testing.T) {
 	a, _ := testApp(t)
 	res := a.dispatch("click", "ok", func() system.ActionResult {
 		return system.ActionResult{OK: true, Action: "click", Message: "clicked"}

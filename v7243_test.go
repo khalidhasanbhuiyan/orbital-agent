@@ -11,8 +11,8 @@ import (
 	"orbital-agent/internal/ui"
 )
 
-// v7.28.1 Arena recommendation pass.
-func TestV7243ArenaPass(t *testing.T) {
+// v7.28.1 .
+func TestV7243Pass(t *testing.T) {
 	if config.Version != "7.28.15" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}

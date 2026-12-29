@@ -1,18 +1,18 @@
 // Package aiconnect is Orbital's AI Connect: legitimate provider logins
 // only. No cookie/password scraping, no ToS bypass.
 //
-//   - OpenRouter: account login via OAuth PKCE (no client registration).
-//   - Hugging Face: direct access-token paste (recommended, no
-//     client_id) or OAuth PKCE with a registered app client_id;
-//     router.huggingface.co/v1.
-//   - Google Gemini: OAuth PKCE with the user's own GCP Desktop OAuth
-//     client + project id (quota from that project, NOT a consumer
-//     Gemini subscription login).
-//   - OpenAI / Anthropic: API key only — no general third-party account
-//     login exists for API use (Claude subscription OAuth for third
-//     parties is prohibited; ChatGPT/Codex OAuth is not for this).
-//   - Ollama: local needs no login; cloud uses an API key.
-//   - Muse / generic MCP: existing bridge pairing (token in Orbital).
+// - OpenRouter: account login via OAuth PKCE (no client registration).
+// - Hugging Face: direct access-token paste (recommended, no
+// client_id) or OAuth PKCE with a registered app client_id;
+// router.huggingface.co/v1.
+// - Google Gemini: OAuth PKCE with the user's own GCP Desktop OAuth
+// client + project id (quota from that project, NOT a consumer
+// Gemini subscription login).
+// - OpenAI / Anthropic: API key only — no general third-party account
+// login exists for API use (Claude subscription OAuth for third
+// parties is prohibited; ChatGPT/Codex OAuth is not for this).
+// - Ollama: local needs no login; cloud uses an API key.
+// - Muse / generic MCP: existing bridge pairing (token in Orbital).
 //
 // Secrets go to credstore (Windows DPAPI) and are never echoed to the UI.
 // Remote AI can never approve risky actions: local Confirm stays local.

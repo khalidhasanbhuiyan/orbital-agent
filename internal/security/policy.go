@@ -10,7 +10,7 @@ import (
 // ApprovalPolicy is the single approval rule every surface (local
 // brain plans, Muse MCP, fast commands, file actions, main.go
 // approveOrRun) must apply, so Ask-every-time and DualCheck cannot
-// be bypassed by choosing a different surface (security audit).
+// be bypassed by choosing a different surface.
 type ApprovalPolicy struct {
 	SafeMode     bool // tier>=2 / flagged steps ask
 	AskEveryTime bool // every mutating step asks, Safe Mode or not

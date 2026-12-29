@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// Audit v7.28.2 regressions (voice/orb/window pass).
+// Voice/orb/window regressions.
 
 // Quiet speech (peak between the too-quiet gate and the old fixed
 // 0.01 trim threshold) must not be trimmed down to the silent tail.

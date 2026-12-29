@@ -55,7 +55,7 @@ type SystemStats struct {
 	Timestamp      string  `json:"timestamp"`
 }
 
-// Action outcomes (Arena audit): OK keeps its legacy meaning
+// Action outcomes: OK keeps its legacy meaning
 // ("the action was dispatched / no error"), Outcome says honestly
 // whether success was verified.
 const (

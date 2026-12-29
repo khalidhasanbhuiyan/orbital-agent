@@ -10,15 +10,15 @@ import "strings"
 //
 // Guards here are deterministic and run BEFORE deepMatch/NB/provider
 // routing, in EN / Bangla script / roman Bangla:
-//   - question form never executes an open/action (how/what/why/can
-//     you ...?) — it is answered (provider if selected, else local
-//     knowledge/chat), except a polite explicit request naming a
-//     known app ("can you open notepad?") and read-only questions
-//     (battery/time/date).
-//   - close/bondho verb closes the named app/window, never opens.
-//   - "control" alone is a verb, never Control Panel.
+// - question form never executes an open/action (how/what/why/can
+// you ...?) — it is answered (provider if selected, else local
+// knowledge/chat), except a polite explicit request naming a
+// known app ("can you open notepad?") and read-only questions
+// (battery/time/date).
+// - close/bondho verb closes the named app/window, never opens.
+// - "control" alone is a verb, never Control Panel.
 //
-// v7.0 routing audit: operator precedence in CloseCommandStep let
+// operator precedence in CloseCommandStep let
 // ANY question containing close/bondho/বন্ধ close the app; polite
 // open matched explain/how questions; negation was checked after
 // the close step; app names matched as substrings ("word" in

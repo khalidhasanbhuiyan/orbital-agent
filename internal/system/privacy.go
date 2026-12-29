@@ -86,7 +86,7 @@ type WindowRect struct {
 }
 
 // PrivateRects returns the rects of every private window (bank/WhatsApp/
-// password/Orbital itself) in wins — foreground or BACKGROUND (audit #6).
+// password/Orbital itself) in wins — foreground or BACKGROUND.
 func PrivateRects(wins []WindowRect) []image.Rectangle {
 	var out []image.Rectangle
 	for _, w := range wins {
@@ -369,7 +369,7 @@ func clickGuard(x, y int, button string, allowOwn bool) (bool, string) {
 // clamped to [0, 2s] so a bad value can neither skip the highlight entirely
 // via a negative sleep nor stall the agent.
 // Returns true if the user took over the mouse during the dwell:
-// caller must abort the click (wired UserTookOver, audit).
+// caller must abort the click (wired UserTookOver).
 func HighlightBeforeClickDwell(x, y int, dwell time.Duration) bool {
 	MoveCursor(x, y)
 	MarkAgentCursor(x, y)

@@ -131,7 +131,7 @@ func stageReasonBN(stage string) string {
 	}
 }
 
-// Max update attempts per target version (Arena): after 3 failures
+// Max update attempts per target version: after 3 failures
 // for the same version, stop offering the loop; a newer version
 // resets the count.
 type updateAttempts struct {

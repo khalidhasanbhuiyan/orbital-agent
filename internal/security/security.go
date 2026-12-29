@@ -200,8 +200,7 @@ type Approval struct {
 	Target        string `json:"target,omitempty"`
 	Tier          int    `json:"tier"`
 	// Consequence is the plain-language effect of approving, and
-	// Reversible whether it can be undone (Arena audit: the card
-	// must say what happens, not only name the action).
+	// Reversible whether it can be undone.
 	Consequence string    `json:"consequence,omitempty"`
 	Reversible  bool      `json:"reversible"`
 	CreatedAt   time.Time `json:"-"`
@@ -340,7 +339,7 @@ func (a *Approvals) CreateForAction(action, description, target string, tier int
 	}
 	// Canonical description from action+target, never the model
 	// label alone; tier is floored at the re-classified tier so a
-	// caller cannot understate either (security audit).
+	// caller cannot understate either.
 	description = CanonicalDescription(action, target, description)
 	if knownApprovalActions[strings.ToLower(strings.TrimSpace(action))] {
 		if derived, _ := Classify(action, target); derived > tier {
@@ -530,12 +529,12 @@ var paymentClickRe = regexp.MustCompile(`(?i)\b(pay now|payment|checkout|buy now
 
 // NeedsApprovalFor is the Safe Mode rule, single rule for local
 // UI, brain plans, provider plans and the Muse bridge, chat+voice:
-//   - Safe Mode ON: restricted — tier>=2 and flagged steps ask Allow.
-//   - Safe Mode OFF: unrestricted lawful — ordinary/risky Tier 1-2
-//     actions run with NO Allow (incl. lawful adult search).
-//   - ALWAYS ask, Safe ON or OFF: Tier 3 (shell/admin/destructive/
-//     send/install/lock) and the hard floor
-//     (payment/personal/credentials).
+// - Safe Mode ON: restricted — tier>=2 and flagged steps ask Allow.
+// - Safe Mode OFF: unrestricted lawful — ordinary/risky Tier 1-2
+// actions run with NO Allow (incl. lawful adult search).
+// - ALWAYS ask, Safe ON or OFF: Tier 3 (shell/admin/destructive/
+// send/install/lock) and the hard floor
+// (payment/personal/credentials).
 //
 // floorApprovalRe: the non-toggleable floor + irreversible actions.
 // Safe Mode OFF means NO permission cards for ordinary/risky work
@@ -719,7 +718,7 @@ var deepTools = map[string]bool{
 
 // adminToolsTier3: policy/security/user/task/firewall/certificate
 // consoles, the mmc snap-in host (arbitrary .msc), and disk/computer
-// management — always require approval (v7.0 audit S2).
+// management — always require approval.
 var adminToolsTier3 = map[string]bool{
 	"gpedit.msc": true, "secpol.msc": true, "lusrmgr.msc": true,
 	"taskschd.msc": true, "wf.msc": true, "certmgr.msc": true,
@@ -756,7 +755,7 @@ var shellFolders = map[string]bool{
 }
 
 // OpenAllowlisted reports whether target may open at Tier 1. The FULL
-// target is validated (v7.0 audit S2): a known first token no longer
+// target is validated: a known first token no longer
 // allowlists arbitrary trailing arguments — deep tools must be bare
 // (except the exact control.exe applet form), admin tools are never
 // allowlisted, and protocol targets must match a strict shape.

@@ -605,7 +605,7 @@ body[data-mode="pill"] .connect-strip, body[data-mode="orb"] .connect-strip { di
 /* Recording bar: animation stays SMALL, every button stays visible */
 .pill-row { min-height: 42px; }
 .pill-controls { position: relative; z-index: 2; flex: none; }
-/* v7.5 stable pill: ONE geometry every phase (Arena) */
+/* v7.5 stable pill: ONE geometry every phase */
 .icon-btn { width: 32px; height: 32px; padding: 6px; }
 .orb-btn, .orb-btn canvas { width: 34px; height: 34px; }
 .pill-main { min-width: 72px; height: 42px; display: flex; flex-direction: column; justify-content: center; }
@@ -744,7 +744,7 @@ body[data-mode="pill"] .pill { animation: pill-pop var(--mo-pop) var(--ease-pop)
   body[data-mode="orb"] .orb-btn,
   .waveform span { animation: none; transition: none; }
 }
-/* v7.8 audit fix: status readable in tiny pill (badge/detail live in
+/* status readable in tiny pill (badge/detail live in
    Ask/panel), stop slot takes no space until working/recording,
    orb always visible even before canvas first frame. */
 body[data-mode="pill"] .brain-badge,
@@ -1117,11 +1117,11 @@ body[data-mode="big"]:has(#brainPanelBox[open]) .suggest-chips { display: none !
 /* v7.23.5 bottom-left Settings + Updates group */
 .nav-profile svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-/* v7.24.1 audit: per-item update badges + minimal big UI */
+/* per-item update badges + minimal big UI */
 .nav-badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e5484d;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;text-align:center}
 .nav-badge.hidden{display:none}
 
-/* Arena HUD: Ask is input/state/Stop/Expand/mic only — no brain
+/*  Ask is input/state/Stop/Expand/mic only — no brain
    model picker, no connect strip. Pill/Ask also drop the notify
    bell and minimize/close; Expand reaches the full panel. */
 body[data-mode="ask"] .brain-top,
@@ -1146,7 +1146,7 @@ body[data-mode="ask"] .notify-card { display: none !important; }
 .approval-card.danger #btnApprove { background: var(--accent); color: #fff;
   border-color: transparent; }
 
-/* Audit: sidebar recents scroll instead of clipping; Settings
+/* sidebar recents scroll instead of clipping; Settings
    stays pinned at the bottom however many recents there are. */
 body[data-mode="big"] .big-sidebar > *:not(.nav-recents-group) { flex: none; }
 body[data-mode="big"] .nav-spacer { display: none; }
@@ -1154,26 +1154,26 @@ body[data-mode="big"] .nav-spacer { display: none; }
 #shareWindowRow input::placeholder { color: var(--muted); }
 .attach-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ===== Arena: Shadow-to-Live / uncertainty / Proofline / Privacy Lens ===== */
-.arena-card { margin-top: 10px; padding: 10px 12px; border-radius: 18px;
+/* ===== Task state: Shadow-to-Live / uncertainty / Evidence line / Privacy Lens ===== */
+.taskState-card { margin-top: 10px; padding: 10px 12px; border-radius: 18px;
   border: 1px dashed var(--border); background: var(--surface-2); flex: none; }
-.arena-card.live { border-style: solid; border-color: var(--accent); }
-.arena-card.done { border-style: solid; }
-.arena-card.uncertain { border-color: rgba(245,197,66,.65); }
-.arena-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.arena-phase { font-size: .74rem; font-weight: 800; letter-spacing: .04em;
+.taskState-card.live { border-style: solid; border-color: var(--accent); }
+.taskState-card.done { border-style: solid; }
+.taskState-card.uncertain { border-color: rgba(245,197,66,.65); }
+.taskState-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.taskState-phase { font-size: .74rem; font-weight: 800; letter-spacing: .04em;
   text-transform: uppercase; padding: 3px 10px; border-radius: 999px;
   border: 1px solid var(--border); color: var(--muted); }
-.arena-phase.shadow { color: #f5c542; border-color: rgba(245,197,66,.6); }
-.arena-phase.live { color: #04202b; background: var(--accent-2); border-color: transparent; }
-.arena-phase.done { color: var(--accent-2); border-color: var(--accent); }
-.arena-note { color: var(--muted); font-size: .8rem; }
-.arena-steps { margin: 8px 0 2px; padding-left: 20px; font-size: .88rem; }
-.arena-steps li { padding: 2px 0; color: var(--muted); overflow-wrap: anywhere; }
-.arena-steps li.done { color: var(--text); }
-.arena-steps li.failed { color: #ff9a9d; }
-.arena-line { margin: 6px 0 0; font-size: .84rem; overflow-wrap: anywhere; }
-.arena-label { color: var(--muted); font-weight: 700; }
+.taskState-phase.shadow { color: #f5c542; border-color: rgba(245,197,66,.6); }
+.taskState-phase.live { color: #04202b; background: var(--accent-2); border-color: transparent; }
+.taskState-phase.done { color: var(--accent-2); border-color: var(--accent); }
+.taskState-note { color: var(--muted); font-size: .8rem; }
+.taskState-steps { margin: 8px 0 2px; padding-left: 20px; font-size: .88rem; }
+.taskState-steps li { padding: 2px 0; color: var(--muted); overflow-wrap: anywhere; }
+.taskState-steps li.done { color: var(--text); }
+.taskState-steps li.failed { color: #ff9a9d; }
+.taskState-line { margin: 6px 0 0; font-size: .84rem; overflow-wrap: anywhere; }
+.taskState-label { color: var(--muted); font-weight: 700; }
 .privacy-lens { display: none; }
 body[data-mode="big"] .privacy-lens {
   display: inline-flex; flex: none; align-items: center; gap: 5px;
@@ -1291,7 +1291,7 @@ html[data-theme="glass"] .shell{background:radial-gradient(520px 360px at 8% -5%
 html[data-theme="glass"][data-color="light"] .shell{background:radial-gradient(520px 360px at 8% -5%,rgba(94,234,212,.62),transparent 64%),radial-gradient(620px 420px at 98% 4%,rgba(147,197,253,.72),transparent 66%),radial-gradient(560px 420px at 55% 112%,rgba(216,180,254,.55),transparent 66%),linear-gradient(145deg,rgba(255,255,255,.72),rgba(226,238,250,.88))}
 html[data-theme="glass"] .expanded{background:transparent;box-shadow:none;backdrop-filter:none}
 
-/* ===== v7.28.13 P0 animation: segmented thumb, toast exit,
+/* ===== v7.28.13 animation: segmented thumb, toast exit,
    popover/dialog enter, theme crossfade. Transform/opacity only;
    reduced-motion/transparency/forced-colors handled below. ===== */
 .segmented { position: relative; }
@@ -1376,7 +1376,7 @@ html[data-theme-anim] .switch span, html[data-theme-anim] .badge {
   .segmented.has-thumb .seg-btn.active { color: HighlightText; }
 }
 
-/* Audit fixes: Normal+light pill readable; model picker fits;
+/* Normal+light pill readable; model picker fits;
    orb keyboard focus visible. */
 html[data-theme="normal"][data-color="light"] .pill {
   background: rgba(255,255,255,.92);

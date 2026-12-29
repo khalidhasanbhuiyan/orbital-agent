@@ -17,7 +17,7 @@ func TestV62OneScrollArea(t *testing.T) {
 	// v7.23: 3 mode-scoped panel rules (expanded panel, big chat,
 	// big settings), one visible panel scroller at a time, never
 	// nested. Plus 2 separate surfaces: Ctrl+K palette list and
-	// sidebar Recents (audit: both must scroll, not clip).
+	// sidebar Recents.
 	if n := strings.Count(css, "overflow-y: auto"); n != 6 {
 		t.Fatalf("overflow-y:auto count = %d, want 6 (3 panel + palette + recents + composer)", n)
 	}

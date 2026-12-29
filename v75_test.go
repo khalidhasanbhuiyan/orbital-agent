@@ -15,12 +15,12 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v7.5 audit + connect + learning + multi-step.
+// Connect, learning and multi-step plans.
 func TestV75ConnectStripAskAndNoForceExpand(t *testing.T) {
 	cssB, _ := os.ReadFile("internal/web/static/style.css")
 	jsB, _ := os.ReadFile("internal/web/static/app.js")
 	css, js := string(cssB), string(jsB)
-	// v7.28.1 Arena HUD: ask/pill are HUD only — no model picker or
+	// v7.28.1  ask/pill are HUD only — no model picker or
 	// connect strip there; connect surfaces in expanded/big.
 	if !strings.Contains(css, `body[data-mode="ask"] .connect-strip`) {
 		t.Fatal("connect strip must be hidden in Ask HUD")

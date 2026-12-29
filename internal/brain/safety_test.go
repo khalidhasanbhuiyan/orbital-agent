@@ -9,7 +9,7 @@ import (
 
 // explicitClose bypasses only the tier/Safe rule — never
 // Ask-every-time or DualCheck.
-func TestAuditExplicitCloseAskDual(t *testing.T) {
+func TestExplicitCloseAskDual(t *testing.T) {
 	e := New()
 	now := time.Now().Format(time.RFC3339)
 	closeStep := []PlanStep{{Action: "close_app", Target: "chrome", Label: "Close chrome", LabelBN: "Close chrome", Status: "pending"}}
@@ -34,7 +34,7 @@ func TestAuditExplicitCloseAskDual(t *testing.T) {
 
 // Fallback steps pass Ask/Dual too: a risky fallback becomes the
 // pending approval instead of running or being dropped.
-func TestAuditFallbackAskDual(t *testing.T) {
+func TestFallbackAskDual(t *testing.T) {
 	e := New()
 	now := time.Now().Format(time.RFC3339)
 	steps := []PlanStep{{
@@ -49,7 +49,7 @@ func TestAuditFallbackAskDual(t *testing.T) {
 
 // ExecuteStepChecked re-checks read-only/guide/stop and validity
 // at dispatch, after approval creation.
-func TestAuditExecuteStepCheckedModes(t *testing.T) {
+func TestExecuteStepCheckedModes(t *testing.T) {
 	e := New()
 	step := PlanStep{Action: "open", Target: "notepad", Label: "Open notepad", Status: "pending"}
 	if res := e.ExecuteStepChecked(step, "en", ProcessOptions{ReadOnlyMode: true}); res.OK {
@@ -69,7 +69,7 @@ func TestAuditExecuteStepCheckedModes(t *testing.T) {
 // DualCheck is blind: it sees target + target-lock identity, never
 // the planner label. Unidentified clicks disagree; a locked benign
 // control with a scary label does not; tier2 risky targets do.
-func TestAuditDualCheckBlind(t *testing.T) {
+func TestDualCheckBlind(t *testing.T) {
 	unidentified := PlanStep{Action: "click_at", Target: "0.5,0.5", Label: "Click Play"}
 	if DualCheckStep(unidentified, 1) == "" {
 		t.Fatal("unidentified click must disagree under dual-check")
@@ -94,7 +94,7 @@ func TestAuditDualCheckBlind(t *testing.T) {
 
 // Receipts carry honest uncertainty + undo/replay; unknown is not
 // verified done. Grounding router prefers UIA, then vision, then ask.
-func TestAuditReceiptUndoGrounding(t *testing.T) {
+func TestReceiptUndoGrounding(t *testing.T) {
 	e := New()
 	now := time.Now().Format(time.RFC3339)
 	resp := e.executePlan([]PlanStep{{Action: "type", Text: "hello", Label: "Type hello", LabelBN: "Type hello", Status: "pending"}},

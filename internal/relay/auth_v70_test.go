@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// v7.0 audit S1: room id alone must not authorize Orbital-side
+// room id alone must not authorize Orbital-side
 // endpoints, and queued envelopes (which carry the Bearer token)
 // must not be drainable without the room secret.
 func TestRelayOrbitalEndpointsRequireSecret(t *testing.T) {

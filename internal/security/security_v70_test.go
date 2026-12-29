@@ -2,7 +2,7 @@ package security
 
 import "testing"
 
-// v7.0 audit S5: shellRe had a double-escaped \\s in a raw string,
+// shellRe had a double-escaped \\s in a raw string,
 // so curl|sh / wget|bash never matched.
 func TestV70ShellPipePatterns(t *testing.T) {
 	for _, cmd := range []string{
@@ -25,7 +25,7 @@ func TestV70ShellPipePatterns(t *testing.T) {
 	}
 }
 
-// v7.0 audit S2: admin tools are never Tier 1, and a known first
+// admin tools are never Tier 1, and a known first
 // token no longer allowlists arbitrary trailing arguments.
 func TestV70AdminToolsAndArgValidation(t *testing.T) {
 	tier3 := []string{

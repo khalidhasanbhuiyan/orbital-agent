@@ -135,7 +135,7 @@ func TestCSRFAndApprovalFlow(t *testing.T) {
 	}
 }
 
-// v3.1 audit regressions at the HTTP layer: guide mode blocks control
+// HTTP layer regressions: guide mode blocks control
 // endpoints, malformed hotkeys need Tier-3 approval (and still cannot run),
 // and stop bumps stopSeq so the web UI kills the mic.
 func TestV31GuideHotkeyStopSeq(t *testing.T) {

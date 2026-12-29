@@ -21,15 +21,15 @@ import (
 // install dir unless the user explicitly chooses /REMOVEDATA.
 //
 // On startup (first manager use) EnsureDiscovered:
-//  1. keeps the config-selected model when its file is present and
-//     a valid GGUF (catalog files must also match catalog size);
-//  2. else auto-selects a valid model already in the canonical dir
-//     (fresh config / reinstall: no re-download, no manual pick);
-//  3. else copies (never moves/deletes the source) a valid model
-//     from a legacy location into the canonical dir in the
-//     background, then selects it. Corrupt files are never adopted
-//     and never deleted by discovery.
-//  4. else restores a legacy .part so Download resumes it.
+// 1. keeps the config-selected model when its file is present and
+// a valid GGUF (catalog files must also match catalog size);
+// 2. else auto-selects a valid model already in the canonical dir
+// (fresh config / reinstall: no re-download, no manual pick);
+// 3. else copies (never moves/deletes the source) a valid model
+// from a legacy location into the canonical dir in the
+// background, then selects it. Corrupt files are never adopted
+// and never deleted by discovery.
+// 4. else restores a legacy .part so Download resumes it.
 //
 // Loading is lazy for idle RAM: discovery/selection never loads
 // weights. The model loads on first chat (ensureLoaded), or via

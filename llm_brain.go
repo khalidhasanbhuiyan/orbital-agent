@@ -130,7 +130,7 @@ func (a *app) llmBrainReply(ctx context.Context, text string, cfg config.Config,
 		(brain.IsQuestionForm(text) && !brain.IsExplicitImperative(text)) {
 		plan.Steps = nil
 	}
-	// Arena escape hatch: explicit "open <app>" but the model
+	// Escape hatch: explicit "open <app>" but the model
 	// planned a different app (small-model error) -> repair once
 	// with the exact target; never execute the wrong app.
 	if isJSON && brain.IsExplicitImperative(text) && !brain.NegatedActionCommand(text) {
@@ -446,7 +446,7 @@ func (a *app) chatStreamRoute(mux *http.ServeMux) {
 		if cfg.GuideMode {
 			a.guideCircle(resp, cfg)
 		}
-		appendProofline(&resp)
+		appendEvidence(&resp)
 		send(map[string]any{"type": "done", "response": resp})
 	})
 }

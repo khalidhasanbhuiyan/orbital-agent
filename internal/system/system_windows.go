@@ -499,7 +499,7 @@ func windowRect(hwnd uintptr) (image.Rectangle, bool) {
 // VisibleWindowRects enumerates every visible, non-minimised top-level
 // window with its title and screen rect — including BACKGROUND windows, so
 // CaptureSafe can mask private ones (bank/WhatsApp/password) even when they
-// are not in the foreground (v3.1 audit fix #6).
+// are not in the foreground.
 func VisibleWindowRects() []WindowRect {
 	enumMu.Lock()
 	defer enumMu.Unlock()
@@ -1120,7 +1120,7 @@ func OpenTarget(target string) ActionResult {
 	}
 	ret, _, _ := procShellExecuteW.Call(0, uintptr(unsafe.Pointer(verbPtr)), uintptr(unsafe.Pointer(filePtr)), uintptr(unsafe.Pointer(paramsPtr)), 0, 1)
 	if ret <= 32 {
-		// No-shell fallback for apps on PATH (v7.0 audit S2): the old
+		// No-shell fallback for apps on PATH: the old
 		// `cmd /c start` fallback re-parsed unescaped caller text in
 		// cmd.exe (&, |, %VAR% smuggling). Only a validated bare
 		// program name resolving to a real .exe/.com is exec'd

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Coverage P0-1: window/clipboard/click steps validate + execute path.
+// window/clipboard/click steps validate + execute path.
 func TestCoverageWindowClipboardValidate(t *testing.T) {
 	if err := ValidateStep(PlanStep{Action: "window", Target: "chrome"}); err != nil {
 		t.Fatal(err)
@@ -40,7 +40,7 @@ func TestCoverageWindowClipboardValidate(t *testing.T) {
 	}
 }
 
-// Coverage P0-3: provider click_at risky label tiers like Muse bridge.
+// provider click_at risky label tiers like Muse bridge.
 func TestCoverageClickAtRiskyLabelTier(t *testing.T) {
 	send := PlanStep{Action: "click_at", Target: "0.90,0.90", Label: "Click Send"}
 	if StepTier(send) != 3 {
@@ -56,7 +56,7 @@ func TestCoverageClickAtRiskyLabelTier(t *testing.T) {
 	}
 }
 
-// Coverage P0-2: approval classes map to Tier-3 steps with cards,
+// approval classes map to Tier-3 steps with cards,
 // never reply-only "approval needed" dead ends.
 func TestCoverageApprovalClasses(t *testing.T) {
 	for intent, want := range map[string]string{

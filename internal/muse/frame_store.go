@@ -17,16 +17,16 @@ import (
 //
 // The tunnel can truncate a large response mid-flight, so a screenshot
 // is only trustworthy when the caller can prove it holds every byte:
-//   - Every captured frame (desktop_observe, capture_screen, and
-//     capture_screen_chunk part=0 without a frameId) is cached here
-//     under a frameId with its SHA-256, part count and total size.
-//   - capture_screen_chunk splits the RAW JPEG bytes into
-//     FrameChunkRawBytes parts; each part response carries
-//     partSha256 (over the raw part bytes) and frameSha256 (over the
-//     whole JPEG), so a truncated/corrupted part is detected and can
-//     be retried idempotently, in any order, against the same frame.
-//   - capture_frame_ack reports which parts the caller is still
-//     missing; a complete ack releases the frame.
+// - Every captured frame (desktop_observe, capture_screen, and
+// capture_screen_chunk part=0 without a frameId) is cached here
+// under a frameId with its SHA-256, part count and total size.
+// - capture_screen_chunk splits the RAW JPEG bytes into
+// FrameChunkRawBytes parts; each part response carries
+// partSha256 (over the raw part bytes) and frameSha256 (over the
+// whole JPEG), so a truncated/corrupted part is detected and can
+// be retried idempotently, in any order, against the same frame.
+// - capture_frame_ack reports which parts the caller is still
+// missing; a complete ack releases the frame.
 //
 // At most FrameStoreMaxFrames frames are kept (oldest evicted first),
 // each for FrameStoreTTL from capture (access does not extend it),
@@ -260,14 +260,14 @@ func formatFramePart(f *cachedFrame, part int) string {
 }
 
 // chunkText implements capture_screen_chunk v2:
-//   - part=0 without frameId: capture a new frame (120KB budget),
-//     cache it, return part 0.
-//   - any part (including 0) with frameId: serve that cached frame;
-//     idempotent and retryable in any order. This is how a caller
-//     whose desktop_observe/capture_screen response was truncated
-//     fetches the same frame instead of recapturing a different one.
-//   - part>0 without frameId, or an unknown/expired/evicted/released
-//     frameId: explicit stale error, never a silent recapture.
+// - part=0 without frameId: capture a new frame (120KB budget),
+// cache it, return part 0.
+// - any part (including 0) with frameId: serve that cached frame;
+// idempotent and retryable in any order. This is how a caller
+// whose desktop_observe/capture_screen response was truncated
+// fetches the same frame instead of recapturing a different one.
+// - part>0 without frameId, or an unknown/expired/evicted/released
+// frameId: explicit stale error, never a silent recapture.
 func (s *Server) chunkText(part int, frameID string, maxWidth int) string {
 	if part < 0 {
 		return "part out of range: part must be >= 0"

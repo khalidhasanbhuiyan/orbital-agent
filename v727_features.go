@@ -1,19 +1,9 @@
 package main
 
-// v7.27 alternatives pass (Freefall/Opensky/Dive Makeup/Anil/Valen/
-// Steelman/ThinkFlowLab — ideas only, own code, see
-// docs/SKYDIVE-ALTERNATIVES.md + NOTICE files): undo/replay journal,
-// voice Wait/Continue pause, doctor self-check, subscription CLI
-// brains (Codex/Claude Code, tools off, plan-only), guide circle.
-//
-// Functionality-audit + Arena P0 hardening (same files, no version
-// bump): pause cancels in-flight work (context + engine stop checks),
-// paused Muse commands queue instead of dropping, replay/undo are
-// pinned to the brain that did the task, Continue revalidates the
-// screen/state within a bound (Safe Return), doctor probes are
-// truthful incl. DPI/multi-monitor + regression invariants, replies
-// carry a Proofline evidence line, and Privacy Lens exposes the
-// share-preview state without taking a capture.
+// Undo/replay journal, voice Wait/Continue, doctor self-check,
+// subscription CLI brains (plan-only, tools off) and the guide circle.
+// Pause cancels in-flight work; queued Muse commands wait instead of
+// dropping.
 
 import (
 	"bytes"
@@ -347,12 +337,12 @@ func (a *app) handleMetaCommand(ctx context.Context, text string, cfg config.Con
 	return brain.Response{}, false
 }
 
-// --- Proofline: evidence line appended to action replies ---
+// --- Evidence line: evidence line appended to action replies ---
 
-// proofline is the one-line evidence summary (steps done/total,
+// evidenceLine is the one-line evidence summary (steps done/total,
 // brain, approval state) appended to replies that ran steps, so a
 // "done" claim always carries its proof. Idempotent.
-func proofline(resp brain.Response, lang string) string {
+func evidenceLine(resp brain.Response, lang string) string {
 	if len(resp.Steps) == 0 || strings.Contains(resp.Reply, "Proof:") || strings.Contains(resp.Reply, "প্রমাণ:") {
 		return ""
 	}
@@ -408,8 +398,8 @@ func proofline(resp brain.Response, lang string) string {
 	return line
 }
 
-func appendProofline(resp *brain.Response) {
-	if line := proofline(*resp, resp.Language); line != "" {
+func appendEvidence(resp *brain.Response) {
+	if line := evidenceLine(*resp, resp.Language); line != "" {
 		resp.Reply = strings.TrimSpace(resp.Reply + " " + line)
 		resp.SpeakText = resp.Reply
 	}

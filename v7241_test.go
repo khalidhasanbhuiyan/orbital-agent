@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v7.24.1 audit regressions: Updates panel big-mode CSS, per-item
+// Regressions: Updates panel big-mode CSS, per-item
 // badges, new-chat clear, consent default, no hash in update API.
 func TestV7241AuditFixes(t *testing.T) {
 	css, _ := os.ReadFile("internal/web/static/style.css")

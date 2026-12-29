@@ -24,7 +24,7 @@ func auditServer(t *testing.T, mutate func(*config.Config)) *Server {
 
 // Ask-every-time applies on MCP and meta surfaces (speak), not
 // only in local brain plans.
-func TestAuditMCPAskEveryTime(t *testing.T) {
+func TestMCPAskEveryTime(t *testing.T) {
 	s := auditServer(t, func(c *config.Config) { c.SafetyLevel = "ask"; c.DualCheck = false })
 	// Ordinary type/open/speak: zero approval in any mode (v7.28.3).
 	if got := call(t, s, "type_text", map[string]any{"text": "hello"}); strings.Contains(got, "Approval required") {
@@ -40,7 +40,7 @@ func TestAuditMCPAskEveryTime(t *testing.T) {
 
 // DualCheck applies on MCP: tier2 risky targets and unidentified
 // clicks ask even with Safe Mode off.
-func TestAuditMCPDualCheck(t *testing.T) {
+func TestMCPDualCheck(t *testing.T) {
 	s := auditServer(t, func(c *config.Config) { c.SafeMode = false; c.DualCheck = true })
 	if got := call(t, s, "open_app", map[string]any{"target": "evil.exe"}); !strings.Contains(got, "Approval required") {
 		t.Fatalf("risky open must ask: %s", got)
@@ -54,7 +54,7 @@ func TestAuditMCPDualCheck(t *testing.T) {
 }
 
 // Read-only blocks mutating MCP actions at dispatch.
-func TestAuditMCPReadOnly(t *testing.T) {
+func TestMCPReadOnly(t *testing.T) {
 	s := auditServer(t, func(c *config.Config) { c.ControlMode = "readonly"; c.DualCheck = false })
 	if got := call(t, s, "type_text", map[string]any{"text": "hello"}); !strings.Contains(got, "Blocked") {
 		t.Fatalf("readonly type must block: %s", got)

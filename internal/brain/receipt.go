@@ -8,8 +8,7 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// ActionReceipt is the per-action record (Arena P0 Target Lock +
-// Action Receipt): what was targeted (fingerprint/grounding), what
+// ActionReceipt is the per-action record: what was targeted (fingerprint/grounding), what
 // tier it ran at, the honest uncertainty state
 // (succeeded|failed|unknown), whether it can be undone and how,
 // and the exact step to replay. A receipt with Outcome "unknown"
@@ -68,7 +67,7 @@ func groundingOf(step PlanStep) string {
 	return "direct"
 }
 
-// GroundingRoute is the Grounding Router (Arena P0): UIA element
+// GroundingRoute is the Grounding Router: UIA element
 // identity first, vision checkpoint second, ask the user last.
 // Clicks are the only steps that need grounding; everything else
 // is direct.
@@ -221,8 +220,7 @@ func DispatchGateFor(opts ProcessOptions, stopped bool) security.DispatchGate {
 }
 
 // blindTargetText is what the dual-check verifier sees: the actual
-// target/text only, never the planner's label (Arena P0 blind
-// independent verification). A benign label cannot hide a risky
+// target/text only, never the planner's label. A benign label cannot hide a risky
 // target, and a risky label cannot condemn a benign target —
 // click identity comes from the Target Lock fingerprint instead.
 func blindTargetText(step PlanStep) string {

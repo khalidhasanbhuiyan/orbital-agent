@@ -192,7 +192,7 @@ type ProcessOptions struct {
 	AskEveryTime       bool // v7.27 safety: approve every mutating step
 	DualCheck          bool // v7.27 second verifier; disagreement -> approval
 	BackgroundMode     bool // v7.27 pointer restored after actions
-	OneActionReobserve bool // Arena P0: re-observe after each mutating action before the next
+	OneActionReobserve bool // re-observe after each mutating action before the next
 	UseLocalLLM        bool
 	LocalLLMEndpoint   string
 	LocalLLMModel      string
@@ -706,7 +706,7 @@ func (e *Engine) executePlan(steps []PlanStep, lang string, opts ProcessOptions,
 		// Agent-initiated close still confirms via the tier rule.
 		// BUT explicitClose bypasses only the tier/Safe rule: it
 		// never bypasses Ask-every-time, DualCheck, Tier 3 or the
-		// hard floor (security audit).
+		// hard floor.
 		explicitClose := opts.ExplicitUserCommand && IsCloseStep(steps[i]) &&
 			!UnsavedWorkRisk(system.SafeStats().ActiveWindow)
 		dualDisagree := opts.SafeMode && opts.DualCheck && !ReadOnlyStep(steps[i]) && DualCheckStep(steps[i], tier) != ""
@@ -828,7 +828,7 @@ func (e *Engine) executePlan(steps []PlanStep, lang string, opts ProcessOptions,
 			// Retry once, only a known-failed idempotent step
 			// (open/focus-window/screenshot/reply). Unknown-outcome
 			// dispatch (click/type/hotkey/scroll/media) is never
-			// retried: it may already have acted (Arena audit).
+			// retried: it may already have acted.
 			// The old discarded screenshot check is gone.
 			for waited := 0; waited < 900 && !e.isStopped() && !system.IsStopped(); waited += 50 {
 				time.Sleep(50 * time.Millisecond)
@@ -1028,7 +1028,7 @@ func runStepRaw(step *PlanStep, lang string) (system.ActionResult, string) {
 			ms = 15000
 		}
 		// Interruptible by Stop: poll the latch instead of one
-		// uninterruptible sleep (Arena audit).
+		// uninterruptible sleep.
 		for waited := 0; waited < ms; waited += 25 {
 			if system.IsStopped() {
 				return system.ActionResult{OK: false, Action: "wait", Outcome: system.OutcomeFailed,
@@ -1524,7 +1524,7 @@ func tryMath(s string) (string, bool) {
 func stepTargetText(s PlanStep) string {
 	// click_at target is coordinates; the label names the control
 	// ("Click Send"), so tier classification must see the label —
-	// mirrors the Muse bridge label check (coverage P0-3).
+	// mirrors the Muse bridge label check.
 	if s.Action == "click_at" || s.Action == "click" {
 		return s.Label + " " + s.Target
 	}
@@ -1589,7 +1589,7 @@ func StepTier(s PlanStep) int {
 
 // ExecuteStep runs one approved step. guideMode is re-checked at
 // execution time: if the user switched to Guide after the approval
-// was created, the step is refused (audit #7). Prefer
+// was created, the step is refused. Prefer
 // ExecuteStepChecked, which also re-checks read-only mode.
 func (e *Engine) ExecuteStep(step PlanStep, lang string, guideMode bool) system.ActionResult {
 	return e.ExecuteStepChecked(step, lang, ProcessOptions{GuideMode: guideMode})
@@ -1766,8 +1766,7 @@ func pickBilingual(text, lang string) string {
 	return enPart
 }
 
-// DualCheckStep is the second verifier (Arena P0 blind
-// independent check): it sees the action and the actual target
+// DualCheckStep is the second verifier: it sees the action and the actual target
 // only — never the planner's label — and independently
 // re-classifies. Disagreement routes to approval, never executes
 // silently. Tier 2 risky targets and planner-flagged Tier 1 steps

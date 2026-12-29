@@ -163,7 +163,7 @@ func Manifest(localAppData, appData, userProfile string) map[string]string {
 // ValidateInstallDir rejects /DIR values that could break out of
 // the uninstall self-delete command or wipe a broad location:
 // quotes/cmd metacharacters, relative paths, drive roots and
-// system folders are refused (v7.5 audit: uninstall cmd injection).
+// system folders are refused.
 func ValidateInstallDir(dir string) error { _, err := CleanInstallDir(dir); return err }
 
 func CleanInstallDir(dir string) (string, error) {

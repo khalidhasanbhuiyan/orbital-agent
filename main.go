@@ -61,7 +61,7 @@ type app struct {
 	port          int
 	liveVoiceOn   atomic.Bool // v7.15 Live Voice call session (mic owned by UI)
 	stopSeq       atomic.Int64
-	settingsSeq   atomic.Int64 // bumped on every stopAll; web UI polls it to kill the mic (audit #4)
+	settingsSeq   atomic.Int64 // bumped on every stopAll; web UI polls it to kill the mic
 	perfLabel     string
 	uiMgr         *ui.Manager
 	activeUntil   atomic.Int64                                                                    // unix nano: recent interaction => 10fps feed
@@ -1403,8 +1403,7 @@ var focusedPasswordProbe = system.FocusedIsPassword
 
 // recordLearning: command/intent/outcome only; sensitive skipped
 // inside the store. Screen content is never recorded. While a
-// password field is focused nothing is recorded or shared at all
-// (Arena audit).
+// password field is focused nothing is recorded or shared at all.
 func (a *app) recordLearning(command string, resp brain.Response) {
 	if !a.store.Get().LearningEnabled {
 		return
@@ -1892,7 +1891,7 @@ func (a *app) attachApproval(resp *brain.Response, pinnedBrain string) {
 		next := a.eng.ContinuePlan(remaining, lang, opts)
 		a.mergeJournalSteps(next, pinnedBrain)
 		a.attachApproval(&next, pinnedBrain)
-		appendProofline(&next)
+		appendEvidence(&next)
 		if next.NeedsApproval {
 			return res.Message + " " + next.Reply + " (next approval waiting in Orbital)", nil
 		}
@@ -1911,7 +1910,7 @@ func (a *app) attachApproval(resp *brain.Response, pinnedBrain string) {
 // runSelectedBrain is the ONE exclusive routing path for chat and
 // replay: exactly the selected brain acts, every path journals (or
 // clears a stale journal), approvals pin to that brain, guide
-// overlay and Proofline apply uniformly. Entry rechecks pause/stop
+// overlay and Evidence line apply uniformly. Entry rechecks pause/stop
 // so a Wait that landed after the meta check cannot start new work.
 func (a *app) runSelectedBrain(ctx context.Context, text, origText string, cfg config.Config, sel string, voice bool, hasAttachments bool) brain.Response {
 	lang := brain.DetectLanguage(text, cfg.Language)
@@ -1939,7 +1938,7 @@ func (a *app) runSelectedBrain(ctx context.Context, text, origText string, cfg c
 		if cfg.GuideMode {
 			a.guideCircle(resp, cfg)
 		}
-		appendProofline(&resp)
+		appendEvidence(&resp)
 		return resp
 	}
 	// Safe OFF lawful adult search: deterministic hands, no model refusal.
@@ -1951,7 +1950,7 @@ func (a *app) runSelectedBrain(ctx context.Context, text, origText string, cfg c
 			resp = a.eng.ContinuePlan(steps, lang, a.processOpts(cfg))
 			a.noteJournal(origText, resp, sel)
 			a.attachApproval(&resp, sel)
-			appendProofline(&resp)
+			appendEvidence(&resp)
 			return resp
 		}
 	}
@@ -1998,7 +1997,7 @@ func (a *app) runSelectedBrain(ctx context.Context, text, origText string, cfg c
 	if cfg.GuideMode {
 		a.guideCircle(resp, cfg)
 	}
-	appendProofline(&resp)
+	appendEvidence(&resp)
 	return resp
 }
 
@@ -2830,7 +2829,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		}
 		// Synchronous on purpose: the reply only returns after speech ends,
 		// so the web UI cannot re-open the mic while Orbital is still
-		// talking and hear itself (audit #3).
+		// talking and hear itself.
 		if err := voice.Speak(req.Text, req.Lang); err != nil {
 			if err == voice.ErrNoBanglaVoice {
 				writeJSON(w, map[string]any{"ok": false, "spoken": false, "error": "no_bangla_voice",
@@ -3096,7 +3095,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		if r.Method == http.MethodGet {
 			// Single source of truth for pill shape + stop sequence; the
 			// web UI polls this so Ctrl+Shift+Space/tray/Esc-Esc (native)
-			// and the inner UI can never disagree (audit #2/#4).
+			// and the inner UI can never disagree.
 			pillAff, overlayAff := a.uiMgr.AffinityOK()
 			cfg := a.store.Get()
 			writeJSON(w, map[string]any{

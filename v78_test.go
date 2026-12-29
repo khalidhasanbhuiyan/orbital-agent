@@ -21,7 +21,7 @@ func TestV78TinyPillAndOrb(t *testing.T) {
 	if w, h := ui.PillSize(ui.PillListening); w != 288 || h != 52 {
 		t.Fatalf("listening %dx%d, want 288x52 (controls visible)", w, h)
 	}
-	// DPI audit: logical sizes scale exactly at 100/125/150/200%.
+	// logical sizes scale exactly at 100/125/150/200%.
 	for _, c := range []struct{ dpi, pw, ph, ow int }{
 		{96, 288, 52, 48}, {120, 360, 65, 60},
 		{144, 432, 78, 72}, {192, 576, 104, 96},

@@ -522,7 +522,7 @@ func (m *Manager) ChatStream(ctx context.Context, system string, history []ChatM
 	msgs := []ChatMessage{{Role: "system", Content: system}}
 	msgs = append(msgs, history...)
 	msgs = append(msgs, ChatMessage{Role: "user", Content: user})
-	// Arena consensus: grammar-constrained JSON plan, low temp,
+	// grammar-constrained JSON plan, low temp,
 	// Go-side validation + risk tiers remain the authority.
 	body, _ := json.Marshal(map[string]any{
 		"model": "local", "messages": msgs, "stream": true,

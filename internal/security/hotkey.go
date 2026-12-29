@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Strict hotkey parsing (v3.1 audit fix #5).
+// Strict hotkey parsing.
 //
 // Before v3.1, classification string-matched a few exact spellings while the
 // Windows sender silently DROPPED unknown parts and understood aliases, so
@@ -110,7 +110,7 @@ func HotkeyTier(combo string) (tier int, canonical string) {
 	case "alt+f4":
 		return 2, canon // close window: Safe-Mode-on extra only
 	}
-	// Destructive/submit keys are Tier 2 (security audit): delete
+	// Destructive/submit keys are Tier 2: delete
 	// and backspace erase text/files, Ctrl+W closes a tab/window,
 	// Enter submits/sends. Any modifier combination ending in
 	// delete/backspace, and Ctrl+W in any combination,

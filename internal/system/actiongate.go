@@ -1,30 +1,30 @@
 package system
 
-// ActionGate (Arena audit): one FIFO queue serialising every
+// ActionGate: one FIFO queue serialising every
 // mutating desktop action, whichever surface asked for it (local
 // dispatch, fast commands, MCP approve). Before this, a fast
 // command, a brain plan and a Muse tool call could interleave
 // clicks/typing into the same window.
 //
 // Properties:
-//   - FIFO: waiters are granted the gate in arrival order.
-//   - Monotonic action IDs: every granted (or queued) action gets
-//     the next ID, so results/logs can be ordered and deduped.
-//   - Client-ID dedupe: a repeated client action ID within
-//     gateDedupeTTL is reported as a duplicate instead of running
-//     twice (at-least-once callers retrying a lost response).
-//   - Stop generation: BumpGeneration (Stop) aborts every queued
-//     waiter; the current holder is not preempted (a half-sent
-//     click cannot be unsent) but its lease reports Stopped.
-//     New acquires after the bump capture the new generation and
-//     proceed — the stopped latch itself lives in SetStopped.
-//   - Reentrancy without deadlock: a lease carried in a context
-//     (lease.Context(ctx)) makes AcquireContext on the same gate
-//     nest (depth-counted) instead of queueing behind itself.
-//     Call sites that cannot nest (dispatch, execFast depth 0, MCP
-//     approve) use plain Acquire; their callees never re-enter
-//     those entry points, and workflow steps run at depth > 0
-//     under the depth-0 lease.
+// - FIFO: waiters are granted the gate in arrival order.
+// - Monotonic action IDs: every granted (or queued) action gets
+// the next ID, so results/logs can be ordered and deduped.
+// - Client-ID dedupe: a repeated client action ID within
+// gateDedupeTTL is reported as a duplicate instead of running
+// twice (at-least-once callers retrying a lost response).
+// - Stop generation: BumpGeneration (Stop) aborts every queued
+// waiter; the current holder is not preempted (a half-sent
+// click cannot be unsent) but its lease reports Stopped.
+// New acquires after the bump capture the new generation and
+// proceed — the stopped latch itself lives in SetStopped.
+// - Reentrancy without deadlock: a lease carried in a context
+// (lease.Context(ctx)) makes AcquireContext on the same gate
+// nest (depth-counted) instead of queueing behind itself.
+// Call sites that cannot nest (dispatch, execFast depth 0, MCP
+// approve) use plain Acquire; their callees never re-enter
+// those entry points, and workflow steps run at depth > 0
+// under the depth-0 lease.
 
 import (
 	"context"

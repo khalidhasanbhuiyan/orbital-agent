@@ -2,7 +2,7 @@ package ui
 
 import "testing"
 
-// Audit v7.28.2: window position clamping must respect the virtual
+// Window clamp: window position clamping must respect the virtual
 // screen (second monitor left of/above the primary has a negative
 // origin), not just the primary screen's 0..W range.
 func TestClampToVirtualSecondMonitor(t *testing.T) {

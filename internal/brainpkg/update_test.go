@@ -36,7 +36,7 @@ func TestBrainUpdateApplyRollback(t *testing.T) {
 	mux.HandleFunc("/brain-update.json", func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(BrainUpdateManifest{
 			Version: "5.1.0", Asset: "orbital-brain-v5.1.orbitalbrain",
-			Size: int64(len(pkg)), SHA256: hex.EncodeToString(sum[:]), Notes: "Arena knowledge",
+			Size: int64(len(pkg)), SHA256: hex.EncodeToString(sum[:]), Notes: "",
 		})
 	})
 	mux.HandleFunc("/orbital-brain-v5.1.orbitalbrain", func(w http.ResponseWriter, r *http.Request) {

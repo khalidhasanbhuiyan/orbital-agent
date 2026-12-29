@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// v7.0 audit S6: update downloads must never follow a redirect down
+// update downloads must never follow a redirect down
 // to plain HTTP.
 func TestV70HTTPSRedirectGuard(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

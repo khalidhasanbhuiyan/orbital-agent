@@ -85,13 +85,13 @@ func TestV72SafeModeAdultOnOff(t *testing.T) {
 		{"open", "notepad", 1, false, false, false},
 		{"open", "https://www.google.com/search?q=adult+videos", 1, true, true, false},
 		{"click", "Delete", 3, false, true, true}, // Tier3 always asks
-		{"shell", "dir", 3, false, true, false}, // Safe OFF: no card
+		{"shell", "dir", 3, false, true, false},   // Safe OFF: no card
 		{"open", "powershell", 3, false, true, false},
 		{"window", "close", 2, false, true, false},
 		{"click", "Pay now", 3, false, true, true},            // hard floor
 		{"type", "4111 1111 1111 1111", 3, false, true, true}, // card
 		{"type", "password=hunter2", 3, false, true, true},    // credentials
-		{"click", "Sign in", 3, false, true, false}, // ordinary click
+		{"click", "Sign in", 3, false, true, false},           // ordinary click
 	} {
 		if got := security.NeedsApprovalFor(c.action, c.target, c.tier, c.flagged, true); got != c.on {
 			t.Errorf("NeedsApprovalFor(%q,%q,safeON)=%v want %v", c.action, c.target, got, c.on)

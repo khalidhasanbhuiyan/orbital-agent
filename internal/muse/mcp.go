@@ -412,15 +412,15 @@ func (rw *rpcWriter) Write(b []byte) (int, error) {
 //
 // Root causes of live tunnel truncation (v6.4: observe cut at ~7.7KB of
 // ~10.5KB; desktop_status closed with no response at all):
-//  1. Error paths called w.WriteHeader(...) BEFORE writeRPC set
-//     Content-Length, so Go silently dropped the length and the reply
-//     went out chunked -- the framing quick tunnels kept truncating.
-//  2. The request body was decoded as a stream and any unread tail
-//     (trailing bytes cloudflared/the client added) stayed in the socket
-//     buffer; closing a socket with unread received data sends RST,
-//     which can discard response bytes already in flight.
-//  3. A panic in a tool/callback (desktop_status path) made net/http
-//     close the connection with zero response bytes.
+// 1. Error paths called w.WriteHeader(...) BEFORE writeRPC set
+// Content-Length, so Go silently dropped the length and the reply
+// went out chunked -- the framing quick tunnels kept truncating.
+// 2. The request body was decoded as a stream and any unread tail
+// (trailing bytes cloudflared/the client added) stayed in the socket
+// buffer; closing a socket with unread received data sends RST,
+// which can discard response bytes already in flight.
+// 3. A panic in a tool/callback (desktop_status path) made net/http
+// close the connection with zero response bytes.
 //
 // Fix: body fully consumed before dispatch, one framed write, explicit
 // Connection: close (no keep-alive reuse across tunnel requests), and
@@ -859,7 +859,7 @@ var clickContextTitle = func() string { return system.GetStats().ActiveWindow }
 
 // clickTool: coordinate bounds + own-pill guard.
 //
-// Approval (v7.0 audit S3): the caller-supplied label can only RAISE
+// Approval: the caller-supplied label can only RAISE
 // the tier, never lower it. Previously a benign label ("OK") on a
 // risky control classified Tier 1 and executed immediately — the
 // caller was trusted to describe what it was clicking. Now the

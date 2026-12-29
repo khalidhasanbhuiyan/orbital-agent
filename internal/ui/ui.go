@@ -834,7 +834,7 @@ func EndpointReadyMS(silenceMS, speechMS int) bool {
 }
 
 // ---------------------------------------------------------------------------
-// Voice echo gate (audit #3: Orbital must not hear itself)
+// Voice echo gate
 // ---------------------------------------------------------------------------
 
 // EchoCooldown is how long the mic stays gated after TTS finishes, so room

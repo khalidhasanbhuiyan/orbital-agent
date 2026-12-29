@@ -11,11 +11,11 @@ import (
 	"orbital-agent/internal/credstore"
 )
 
-// Bridge/brain-switch/label audit regressions:
-//  1. Connected proof has no idle expiry (selector vs connectStatus
-//     disagreed after 15 min: Ready+museConnected, label waiting).
-//  2. Invalid brain ids fail without cancelling current work.
-//  3. app.js label refresh wiring (uiSync -> brain selector).
+// Bridge/brain-switch/label regressions:
+// 1. Connected proof has no idle expiry (selector vs connectStatus
+// disagreed after 15 min: Ready+museConnected, label waiting).
+// 2. Invalid brain ids fail without cancelling current work.
+// 3. app.js label refresh wiring (uiSync -> brain selector).
 func TestV7282MuseProofNoIdleExpiry(t *testing.T) {
 	a, _ := testApp(t)
 	a.museLastCall.Store(time.Now().Add(-2 * time.Hour).UnixNano())

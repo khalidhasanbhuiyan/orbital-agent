@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// v7.0 audit S6: brain downloads must never follow a redirect down
+// brain downloads must never follow a redirect down
 // to plain HTTP (outside the httptest seams).
 func TestV70BrainHTTPSRedirectGuard(t *testing.T) {
 	oldM, oldB := BrainManifestURLForTest, BrainAssetBaseForTest

@@ -31,8 +31,7 @@ const (
 	// MaxUIElements caps one foreground enumeration (the Windows script
 	// stops collecting at this many; ParseElementsJSON enforces it too).
 	MaxUIElements = 200
-	// MaxNumberedElements caps number labels at 20 (Arena audit:
-	// more badges than this are unreadable and mis-clicked). It
+	// MaxNumberedElements caps number labels at 20. It
 	// matches the overlay cap (ui.MaxOverlayItems) and the fastcmd
 	// parse cap (fastcmd.MaxNumber) so every numbered element can
 	// actually be shown and spoken — a number the user cannot see
@@ -328,9 +327,7 @@ func RecheckPoint(elements []UIElement, x, y int) bool {
 // RecheckElement is the identity form of RecheckPoint: the fresh
 // enumeration must still contain the same element. A named original
 // requires the same normalised name AND the same control type AND
-// bounds overlapping the original (Arena audit: name alone let a
-// same-named control of another kind, or one that had moved across
-// the window, satisfy the check). Unnamed originals match on
+// bounds overlapping the original. Unnamed originals match on
 // clickable type plus overlapping bounds. The planned point (x, y)
 // no longer has to lie inside the fresh bounds — an element that
 // shifted a little is still itself; callers click the FRESH centre

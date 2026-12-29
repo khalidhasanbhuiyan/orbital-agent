@@ -2,7 +2,7 @@ package security
 
 import "testing"
 
-// Audit #5 regression: alias/reordered/padded spellings of dangerous combos
+// Regression: alias/reordered/padded spellings of dangerous combos
 // must classify at the same tier as the canonical spelling, and malformed
 // combos must be Tier 3 + unparseable (sender rejects them).
 func TestHotkeyAliasBypassesClosed(t *testing.T) {
@@ -16,7 +16,7 @@ func TestHotkeyAliasBypassesClosed(t *testing.T) {
 			t.Errorf("Classify(hotkey,%q)=%d want 3", c, tier)
 		}
 	}
-	// Close and destructive/submit keys = Tier 2 (security audit:
+	// Close and destructive/submit keys = Tier 2 (
 	// delete/backspace/ctrl+w/enter raised from Tier 1).
 	tier2 := []string{"alt+f4", "f4+alt"}
 	for _, c := range tier2 {

@@ -2,7 +2,7 @@ package aiconnect
 
 import "testing"
 
-// v6.3 brain-selection audit: every selection persists, routing
+// Brain selection: every selection persists, routing
 // follows it, connect/test never overrides a manual choice,
 // disconnect falls back to Orbital, old configs migrate.
 func TestBrainSelectionEndToEnd(t *testing.T) {

@@ -6,8 +6,7 @@ import (
 	"strings"
 )
 
-// Direct-launch validation for the OpenTarget fallback (v7.0 audit
-// S2). The old fallback ran `cmd /c start "" <file> <params...>` with
+// Direct-launch validation for the OpenTarget fallback. The old fallback ran `cmd /c start "" <file> <params...>` with
 // unescaped caller text: cmd.exe re-parses its command line, so a
 // target containing &, |, ^ or %VAR% could smuggle a second command.
 // There is no shell fallback anymore. When ShellExecuteW fails, only

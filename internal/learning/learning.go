@@ -39,7 +39,7 @@ func New(dir string) *Store {
 // sensitiveRe: credential/payment words (incl. passwd/pwd spellings),
 // emails, and digit runs of 6+ digits even when spaced or hyphenated
 // ("1 2 3 4 5 6", "1234-5678") — an OTP/card read aloud in pieces
-// is still a secret (Arena audit).
+// is still a secret.
 var sensitiveRe = regexp.MustCompile(`(?i)\b(password|passwd|pwd|passcode|otp|pin|cvv|card|bank|bkash|nagad|payment|pay|secret|token|api[_ -]?key|credential)\b|পাসওয়ার্ড|বিকাশ|নগদ|পেমেন্ট|[\w.+-]+@[\w-]+\.[\w.]+|\b\d(?:[ -]?\d){5,}\b`)
 
 func Sensitive(text string) bool { return sensitiveRe.MatchString(text) }
@@ -85,7 +85,7 @@ func (s *Store) saveLocked() {
 
 // Record appends one lesson (cap 500, dedupe same command+outcome).
 // Command and correction are Redacted before they touch the store
-// (Arena audit): identifiers inside an otherwise-safe command are
+// : identifiers inside an otherwise-safe command are
 // stripped, and a sensitive command/correction is dropped whole.
 func (s *Store) Record(command, intent, outcome, correction string) bool {
 	command = Redact(command)

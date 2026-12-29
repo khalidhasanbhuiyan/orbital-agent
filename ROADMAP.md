@@ -1,12 +1,18 @@
 # Roadmap
 
-- [x] Windows app: chat, voice, Live call, visible manual control
-- [x] Orbital Brain offline + one-click Brain Update
+Done so far:
+
+- [x] Windows app: chat, voice, visible manual control
+- [x] Orbital Brain offline, with Brain Update in the app
 - [x] Liquid Glass theme (light/dark/system)
 - [x] Permanent Muse connection, any-file upload
-- [ ] macOS production build + Brain engine
+
+Still to do, no dates on these:
+
+- [ ] macOS production build and Brain engine. A friend is testing
+      the Mac version, so this is probably next.
 - [ ] Android companion
 - [ ] More languages
-- [ ] Signed installer
+- [ ] Signed installer, so Windows stops warning on first run
 
-Ideas welcome — open an issue.
+If you have an idea, open an issue.

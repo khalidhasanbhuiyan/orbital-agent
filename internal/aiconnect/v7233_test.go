@@ -8,7 +8,7 @@ import (
 
 // Save with a changed base URL voids Connected; a definitive
 // failed Test clears Connected (secret kept). Model-only change
-// keeps Connected (v7.28.2 audit: model switch must not
+// keeps Connected (model switch must not
 // disconnect a working login; see v7282_test.go).
 func TestV7233SaveChangeAndTestFailureClearConnected(t *testing.T) {
 	m, _ := testManager(t)

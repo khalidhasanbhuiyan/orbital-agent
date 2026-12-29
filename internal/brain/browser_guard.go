@@ -10,10 +10,10 @@ import "strings"
 // beat the plain app-open action intent.
 //
 // Guards here are deterministic and run BEFORE deepMatch/NB/knowledge:
-//   - explicit open-browser action -> default browser app
-//   - private/incognito window -> browser private mode
-//   - ms-settings:defaultapps ONLY for explicit default browser/apps
-//     settings change ("set default browser", "default app bodlao")
+// - explicit open-browser action -> default browser app
+// - private/incognito window -> browser private mode
+// - ms-settings:defaultapps ONLY for explicit default browser/apps
+// settings change ("set default browser", "default app bodlao")
 
 var browserWords = []string{"browser", "browsr", "brouser", "brower", "brauzar", "ব্রাউজার"}
 var privateWords = []string{"private", "privet", "privte", "incognito", "incognitto", "inprivate", "প্রাইভেট", "ইনকগনিটো", "গোপন"}

@@ -43,7 +43,7 @@ func RoomFor(token string) string {
 	return hex.EncodeToString(h[:])[:32]
 }
 
-// RelaySecret is the Orbital-side room secret (v7.0 audit S1): an
+// RelaySecret is the Orbital-side room secret: an
 // HMAC of the persisted pairing token under a dedicated label. The
 // room id (in the Muse-facing URL) cannot be reversed into it, and
 // it is only ever sent Orbital -> relay, never to Muse. Deriving it

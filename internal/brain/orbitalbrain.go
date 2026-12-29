@@ -172,7 +172,7 @@ func parseBrainModel(data []byte) (*nbModel, error) {
 
 // maxBrainModelBytes caps model.json wherever it is loaded from
 // (zip entry or folder). parseBrainModel enforces the same cap, but
-// the read itself must be capped first (v7.0 audit S4): previously
+// the read itself must be capped first: previously
 // the buffer was pre-allocated from the zip header's declared
 // UncompressedSize64 and then appended without limit, so a crafted
 // .orbitalbrain could OOM the app before any validation ran.

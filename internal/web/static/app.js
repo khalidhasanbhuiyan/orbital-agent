@@ -70,7 +70,7 @@
   let customInstructionsTimer = null;
   let lastEscAt = 0;
   let suppressClickUntil = 0;
-  // v3.1 audit fixes: voice echo gate + native/UI sync + hard mic stop.
+  // voice echo gate + native/UI sync + hard mic stop.
   let speaking = false;
   let lastSpokenText = "";
   let lastSpeakEndedAt = 0;
@@ -557,27 +557,27 @@
   // back. Never shrinks while recording/working/approval/typing/
   // connecting/hovering/focused, so mic + recording controls stay
   // reachable and are never hidden mid-task.
-  // ---------- Arena: Shadow-to-Live, uncertainty, Proofline,
+  // ---------- Task state for the status line,
   // Privacy Lens, animation throttle (reduced motion) ----------
   // Truthful only: every line derives from real step/approval/
   // pending/share state the backend already sent. No invented
   // confidence percentages.
-  let arena = null; // {phase, steps, uncertainKey, proofParts, at}
-  function arenaStepLabel(st) {
+  let taskState = null; // {phase, steps, uncertainKey, proofParts, at}
+  function taskStepLabel(st) {
     const raw = state.lang === "bn"
       ? (st.labelBn || st.label) : (st.label || st.labelBn);
     return scrub(raw || st.action || "");
   }
-  function renderArena() { /* clean UI: simple status + % only */ }
-  function clearArena() { arena = null; renderArena(); }
-  // Derive Arena state from a chat/control response.
-  function updateArenaFromResponse(data) {
+  function renderTaskState() { /* clean UI: simple status + % only */ }
+  function clearTaskState() { taskState = null; renderTaskState(); }
+  // Derive task state from a chat/control response.
+  function updateTaskState(data) {
     if (!data || typeof data !== "object") return;
     const steps = Array.isArray(data.steps) ? data.steps : [];
     const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     if (!steps.length && !data.needsApproval && !data.pendingMuseId) {
-      if (arena && arena.phase === "shadow") return; // keep preview
-      arena = null; renderArena(); return; // plain chat: no card
+      if (taskState && taskState.phase === "shadow") return; // keep preview
+      taskState = null; renderTaskState(); return; // plain chat: no card
     }
     const done = steps.filter((st) => st.status === "done").length;
     const failed = steps.some((st) =>
@@ -587,39 +587,39 @@
       ["pending", "running", "needs_confirm"].indexOf(st.status) !== -1);
     const phase = guide || data.needsApproval ? "shadow"
       : steps.length && done === steps.length ? "done" : "live";
-    const uncertainKey = data.needsApproval ? "arena_uncertain_approval"
-      : data.pendingMuseId ? "arena_uncertain_waiting"
-      : failed ? "arena_uncertain_failed"
-      : guide ? "arena_uncertain_guide"
-      : pending ? "arena_uncertain_partial"
-      : steps.length && done === steps.length ? "arena_certain_done" : "";
+    const uncertainKey = data.needsApproval ? "status_uncertain_approval"
+      : data.pendingMuseId ? "status_uncertain_waiting"
+      : failed ? "status_uncertain_failed"
+      : guide ? "status_uncertain_guide"
+      : pending ? "status_uncertain_partial"
+      : steps.length && done === steps.length ? "status_certain_done" : "";
     const proofParts = [];
     if (steps.length) {
-      proofParts.push(() => t("arena_proof_steps",
+      proofParts.push(() => t("status_proof_steps",
         { done: done, total: steps.length }));
     }
     if (steps.some((st) => st.action === "screenshot" && st.status === "done")) {
-      proofParts.push(() => t("arena_proof_screen"));
+      proofParts.push(() => t("status_proof_screen"));
     }
     if (guide || data.needsApproval) {
-      proofParts.push(() => t("arena_proof_no_action"));
+      proofParts.push(() => t("status_proof_no_action"));
     }
     const engine = scrub(data.provider || data.engine || "");
     if (engine) proofParts.push(engine);
     proofParts.push(at);
-    arena = { phase: phase, steps: steps, uncertainKey: uncertainKey,
+    taskState = { phase: phase, steps: steps, uncertainKey: uncertainKey,
       proofParts: proofParts };
-    renderArena();
+    renderTaskState();
   }
-  function setArenaUncertainty(key, phase) {
-    if (!arena) {
-      arena = { phase: phase || "shadow", steps: [], uncertainKey: key,
-        proofParts: [() => t("arena_proof_no_action")] };
+  function setTaskUncertainty(key, phase) {
+    if (!taskState) {
+      taskState = { phase: phase || "shadow", steps: [], uncertainKey: key,
+        proofParts: [() => t("status_proof_no_action")] };
     } else {
-      arena.uncertainKey = key;
-      if (phase) arena.phase = phase;
+      taskState.uncertainKey = key;
+      if (phase) taskState.phase = phase;
     }
-    renderArena();
+    renderTaskState();
   }
   // Privacy Lens: what screen scope is shared + whether Live is on.
   function renderPrivacyLens() {
@@ -725,16 +725,16 @@
   // -> Ready (never shown for chat-only or failed/pending plans).
   let flashTimer = null;
   function flashVerifyingDone() {
-    if (arena) setArenaUncertainty("arena_uncertain_checking", "live");
+    if (taskState) setTaskUncertainty("status_uncertain_checking", "live");
     state.flashPhase = "verifying"; renderStatus();
     clearTimeout(flashTimer);
     flashTimer = setTimeout(() => {
       state.flashPhase = "done"; renderStatus();
       flashTimer = setTimeout(() => {
         state.flashPhase = null; renderStatus();
-        if (arena && arena.uncertainKey === "arena_uncertain_checking") {
-          arena.phase = "done";
-          setArenaUncertainty("arena_certain_done", "done");
+        if (taskState && taskState.uncertainKey === "status_uncertain_checking") {
+          taskState.phase = "done";
+          setTaskUncertainty("status_certain_done", "done");
         }
       }, 1100);
     }, 650);
@@ -877,7 +877,7 @@
     renderDoctor(); // doctor names/details in new language
     if (typeof renderUpdateMessage === "function") renderUpdateMessage();
     if (paletteOpen()) renderPalette();
-    renderArena();
+    renderTaskState();
     renderPrivacyLens();
     renderLLM();
     showBrainUpdate(state.brainUpdate);
@@ -1066,7 +1066,7 @@
     q.classList.toggle("hidden", approvalQueue.length <= 1);
   }
   function queueApproval(item) {
-    setArenaUncertainty("arena_uncertain_approval", "shadow");
+    setTaskUncertainty("status_uncertain_approval", "shadow");
     setStatus("status_short_waiting", "waiting");
     if (!item || !item.approvalId) return;
     if (approvalQueue.some((q) => q.approvalId === item.approvalId)) return;
@@ -1147,8 +1147,8 @@
       approveBtn.classList.toggle("danger-btn", tier >= 3);
     }
     renderApprovalQueueCount();
-    // One clear card only: shadow/proofline duplicates the ask.
-    const arenaCard = $("arenaCard"); if (arenaCard) arenaCard.classList.add("hidden");
+    // One clear card only: shadow/evidenceLine duplicates the ask.
+    const statusCard = $("statusCard"); if (statusCard) statusCard.classList.add("hidden");
     card.classList.remove("hidden");
     forceExpand(); // Allow/Deny never hidden in voice pill
     // Backend approvals auto-cancel on their expiry (default 30s);
@@ -1504,7 +1504,7 @@
       // Never overlap two replies: cut the previous one first.
       if (speakAudio) { try { speakAudio.pause(); } catch (e) {} speakAudio = null; }
       if (speakFinish) speakFinish();
-      // Mic gate (audit #3): never listen while Orbital is talking.
+      // Mic gate: never listen while Orbital is talking.
       speaking = true;
       lastSpokenText = String(text);
       if (state.recording && !state.liveVoice) cancelRecording(); // Live call: mic stays open for barge-in
@@ -1766,7 +1766,7 @@
       }
       if (gen !== chatGen) return;
       clearSentAttachments(sentIds); // sent: chips clear, next send is clean
-      updateArenaFromResponse(data);
+      updateTaskState(data);
       let reply = data && data.reply ? String(data.reply) : streamed;
       if (data && data.pendingMuseId) {
         // v7.23: ONE queue line (count+state+age), no waiting bubble.
@@ -1814,7 +1814,7 @@
           reply = String(data.reply);
           appendMessage(reply, "orbital");
           overlayTarget(data, reply);
-          updateArenaFromResponse(data); // Shadow -> Live/Done
+          updateTaskState(data); // Shadow -> Live/Done
         }
       }
       stepsAllDone = !!(data && Array.isArray(data.steps) && data.steps.length &&
@@ -1863,8 +1863,8 @@
         return;
       }
       if (thinkingEl) thinkingEl.remove();
-      setArenaUncertainty("arena_uncertain_failed",
-        arena ? arena.phase : "shadow");
+      setTaskUncertainty("status_uncertain_failed",
+        taskState ? taskState.phase : "shadow");
       if (msg && selBrain === "llm") showToast(msg);
       showError("error_chat", () => sendChat(clean, opts));
       setStatus("status_error", "idle");
@@ -2212,7 +2212,7 @@
   async function startRecording() {
     if (state.recording || startingRecording) return;
     if (wakeStream || wakeBusy) suspendWakeForVoice(); // never dual mic
-    if (speaking) return; // mic gated while Orbital talks (audit #3)
+    if (speaking) return; // mic gated while Orbital talks
     const cooldownLeft = 700 - (Date.now() - lastSpeakEndedAt);
     if (lastSpeakEndedAt && cooldownLeft > 0) {
       const gen0 = voiceGen;
@@ -5098,7 +5098,7 @@
     try { await api("/api/chat/clear", "POST", {}); } catch (e) { /* still clear UI */ }
     $("chatStream").replaceChildren();
     storedRecents = [];
-    clearArena();
+    clearTaskState();
     renderRecents();
     Object.keys(museWaiting).forEach((id) => {
       if (typeof queueClearedIds !== "undefined") queueClearedIds[id] = true;
@@ -5325,7 +5325,7 @@
     // Sidebar hierarchy: primary / Brain group / Recents / profile.
     $("navChat").addEventListener("click", () => {
       closePanels();
-      clearArena();
+      clearTaskState();
       $("chatStream").replaceChildren(); // view only: recents/history stay
       $("navSearch").value = "";
       renderRecents(); renderNav(); $("chatInput").focus();
@@ -5897,7 +5897,7 @@
   }
 
   // Native Esc-Esc / tray stop reaches the browser via stopSeq polling:
-  // mic tracks are stopped, voice session ends, speech is cut (audit #4).
+  // mic tracks are stopped, voice session ends, speech is cut.
   function hardStopLocal() {
     stopLiveVoice(false, true);
     voiceGen++; speakGen++; transcribeGen++;

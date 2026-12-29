@@ -3,12 +3,12 @@ package main
 // Brain v6 route: when the Orbital brain is selected and a GGUF
 // brain (v6+) is installed via Brain Update, it answers/plans.
 // Chat-vs-command gate, in order:
-//  1. deterministic rules (negation / question-form never execute)
-//  2. Brain v6 mode (chat|command|mixed|confirm) + confidence
-//  3. Brain v5 intent gate (threshold/margin) as wrong-trigger check
-//  4. step allowlist + ValidateStep; executor tiers unchanged
-//     (Tier-3 shell/admin/delete/send/install still ask Allow,
-//     Safe Mode floor unchanged; no raw shell from model output)
+// 1. deterministic rules (negation / question-form never execute)
+// 2. Brain v6 mode (chat|command|mixed|confirm) + confidence
+// 3. Brain v5 intent gate (threshold/margin) as wrong-trigger check
+// 4. step allowlist + ValidateStep; executor tiers unchanged
+// (Tier-3 shell/admin/delete/send/install still ask Allow,
+// Safe Mode floor unchanged; no raw shell from model output)
 // Chat never invokes the executor. A command never sits idle: if
 // the model gives no usable plan for an explicit instruction, the
 // deterministic v5 hands plan it. Conversation history is passed

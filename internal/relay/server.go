@@ -18,7 +18,7 @@ import (
 // Cloudflare Worker equivalent). Rooms are token hashes; the relay
 // forwards opaque MCP JSON and never stores it.
 //
-// Room-secret auth (v7.0 audit S1): the room id is NOT a credential —
+// Room-secret auth: the room id is NOT a credential —
 // it travels in the Muse-facing endpoint URL, so anyone who has seen
 // that URL knows it. The Orbital-side endpoints (/orbital, /poll,
 // /respond) therefore require X-Orbital-Relay-Secret, a secret only

@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p dist
-VERSION="7.28.15"
+VERSION="7.28.16"
 # v7.12: permanent relay is live (healthz orbital-relay-ok); bake as default, tunnel fallback remains.
 ORBITAL_RELAY_URL="${ORBITAL_RELAY_URL:-https://orbital-relay.awsafahsan770.workers.dev}"
 export ORBITAL_RELAY_URL

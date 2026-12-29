@@ -69,7 +69,7 @@ func TestTier3AlwaysPending(t *testing.T) {
 	}
 }
 
-// Audit #7: guide mode voice/chat commands describe only — no execution, no
+// guide mode voice/chat commands describe only — no execution, no
 // approval created — and ExecuteStep refuses if guide was switched on after
 // an approval was created.
 func TestGuideModeNeverExecutes(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// v7.0 audit S4: model.json read is size-capped before allocation.
+// model.json read is size-capped before allocation.
 func TestV70BrainModelCap(t *testing.T) {
 	// Declared size over cap: rejected without reading the stream.
 	if _, err := readBrainModelCapped(strings.NewReader("{}"), 1<<40, 1024); err == nil {

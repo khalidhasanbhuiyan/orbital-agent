@@ -2,7 +2,7 @@ package system
 
 import "testing"
 
-// v7.0 audit S2: no cmd.exe fallback; direct launch only for a bare
+// no cmd.exe fallback; direct launch only for a bare
 // program name with metachar-free arguments.
 func TestV70ValidateDirectLaunch(t *testing.T) {
 	for _, tc := range []struct{ file, params string }{

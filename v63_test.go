@@ -94,7 +94,7 @@ func TestV63DeepAllowlist(t *testing.T) {
 	if tier, _ := security.Classify("open", "shell:Startup"); tier != 3 {
 		t.Errorf("open shell:Startup tier=%d want 3 (persistence)", tier)
 	}
-	// v7.0 audit S2: admin consoles are no longer Tier 1.
+	// admin consoles are no longer Tier 1.
 	for _, target := range []string{"devmgmt.msc", "services.msc"} {
 		if tier, _ := security.Classify("open", target); tier < 2 {
 			t.Errorf("open %q tier=%d want >=2", target, tier)

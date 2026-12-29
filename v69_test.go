@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// v6.9 minimal UI + every-button audit: each control in index.html must
+// Minimal UI: each control in index.html must
 // be wired in app.js, each /api path app.js calls must have a Go route,
 // no duplicates/raw links, one Settings, one scroll, 4 big actions.
 func TestV69MinimalUIEveryButtonWired(t *testing.T) {

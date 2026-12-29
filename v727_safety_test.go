@@ -38,7 +38,7 @@ func auditPost(t *testing.T, h http.Handler, cookie, csrf, path, body string) ma
 
 // Wait cancels in-flight work; paused Muse commands queue (delivery
 // held) instead of dropping; Continue releases delivery.
-func TestAuditWaitPausesInflightAndQueuesMuse(t *testing.T) {
+func TestWaitPausesInflightAndQueuesMuse(t *testing.T) {
 	system.SetStopped(false)
 	a, h := testApp(t)
 	cookie, csrf := login(t, a, h)
@@ -73,7 +73,7 @@ func TestAuditWaitPausesInflightAndQueuesMuse(t *testing.T) {
 }
 
 // Continue revalidation bound: stale pause does not resume old task.
-func TestAuditContinueRevalidationBound(t *testing.T) {
+func TestContinueRevalidationBound(t *testing.T) {
 	system.SetStopped(false)
 	a, _ := testApp(t)
 	stats := system.SafeStats()
@@ -108,7 +108,7 @@ func TestAuditContinueRevalidationBound(t *testing.T) {
 }
 
 // Stop clears the pause latch; stream path handles meta commands.
-func TestAuditStopClearsLatchAndStreamMeta(t *testing.T) {
+func TestStopClearsLatchAndStreamMeta(t *testing.T) {
 	system.SetStopped(false)
 	a, h := testApp(t)
 	cookie, csrf := login(t, a, h)
@@ -133,7 +133,7 @@ func TestAuditStopClearsLatchAndStreamMeta(t *testing.T) {
 }
 
 // Replay/undo exclusivity + journal clearing on other-brain task.
-func TestAuditReplayUndoBrainExclusivity(t *testing.T) {
+func TestReplayUndoBrainExclusivity(t *testing.T) {
 	system.SetStopped(false)
 	a, _ := testApp(t)
 	a.recordJournal("type hello", brain.Response{Steps: []brain.PlanStep{{Action: "type", Text: "hello", Status: "done"}}}, "llm")
@@ -165,7 +165,7 @@ func TestAuditReplayUndoBrainExclusivity(t *testing.T) {
 
 // Brain switch cancels in-flight + CLI + approvals epoch; same-brain
 // reselect cancels nothing.
-func TestAuditBrainSwitchCancels(t *testing.T) {
+func TestBrainSwitchCancels(t *testing.T) {
 	system.SetStopped(false)
 	a, _ := testApp(t)
 	if err := a.selectBrain("llm"); err != nil {
@@ -209,7 +209,7 @@ func TestAuditBrainSwitchCancels(t *testing.T) {
 }
 
 // Approval continuation pinned to its brain.
-func TestAuditApprovalPinnedBrain(t *testing.T) {
+func TestApprovalPinnedBrain(t *testing.T) {
 	system.SetStopped(false)
 	a, _ := testApp(t)
 	step := brain.PlanStep{Action: "type", Text: "hello", Label: "Type hello", Status: "needs_confirm"}
@@ -227,7 +227,7 @@ func TestAuditApprovalPinnedBrain(t *testing.T) {
 }
 
 // Config patch epoch bump on controlMode/safetyLevel/safeMode.
-func TestAuditConfigPatchEpochBump(t *testing.T) {
+func TestConfigPatchEpochBump(t *testing.T) {
 	system.SetStopped(false)
 	a, h := testApp(t)
 	cookie, csrf := login(t, a, h)
@@ -248,7 +248,7 @@ func TestAuditConfigPatchEpochBump(t *testing.T) {
 }
 
 // Direct control API ask/dual.
-func TestAuditDirectControlAskDual(t *testing.T) {
+func TestDirectControlAskDual(t *testing.T) {
 	ask := config.Config{SafetyLevel: "ask", DualCheck: true, SafeMode: false}
 	if directControlNeedsApproval(ask, "type", "hello", 1, "Type text") {
 		t.Fatal("ordinary type must never ask, any mode (v7.28.3)")
@@ -274,7 +274,7 @@ func TestAuditDirectControlAskDual(t *testing.T) {
 
 // Stop -> Resume reconnects paired (same token), idempotently;
 // relaySkip clears on recovery; disconnect always rotates.
-func TestAuditStopResumeReconnectAndDisconnectRotate(t *testing.T) {
+func TestStopResumeReconnectAndDisconnectRotate(t *testing.T) {
 	system.SetStopped(false)
 	t.Setenv("ORBITAL_RELAY_URL", "")
 	srv := httptest.NewServer(relay.NewServer().Handler())
@@ -332,7 +332,7 @@ func TestAuditStopResumeReconnectAndDisconnectRotate(t *testing.T) {
 }
 
 // Queue FIFO lease/order guard + corrupt backup.
-func TestAuditQueueLeaseOrderAndCorruptBackup(t *testing.T) {
+func TestQueueLeaseOrderAndCorruptBackup(t *testing.T) {
 	system.SetStopped(false)
 	a := &app{museQueuePath: filepath.Join(t.TempDir(), "q.json")}
 	id1, _, _ := a.queueMuseCommand("first", false)
@@ -378,7 +378,7 @@ func TestAuditQueueLeaseOrderAndCorruptBackup(t *testing.T) {
 }
 
 // Doctor truthful checks + BN details + DPI/regression; Privacy Lens.
-func TestAuditDoctorAndPrivacyLens(t *testing.T) {
+func TestDoctorAndPrivacyLens(t *testing.T) {
 	system.SetStopped(false)
 	a, _ := testApp(t)
 	if err := a.selectBrain("llm"); err != nil {
@@ -417,7 +417,7 @@ func TestAuditDoctorAndPrivacyLens(t *testing.T) {
 }
 
 // Guide overlay: single language, all steps, label fallback.
-func TestAuditGuideOverlay(t *testing.T) {
+func TestGuideOverlay(t *testing.T) {
 	resp := brain.Response{Language: "bn", Steps: []brain.PlanStep{
 		{Action: "click_at", Target: "0.5,0.5", Label: "Click Send", LabelBN: "পাঠান ক্লিক করুন", Status: "guide"},
 		{Action: "type", Text: "hi", Status: "guide"},
@@ -440,7 +440,7 @@ func TestAuditGuideOverlay(t *testing.T) {
 }
 
 // CLI env strip + redaction + process kill.
-func TestAuditCLIEnvRedactKill(t *testing.T) {
+func TestCLIEnvRedactKill(t *testing.T) {
 	env := cliEnv([]string{
 		"PATH=/bin", "HOME=/home/u", "CODEX_HOME=/home/u/.codex",
 		"OPENAI_API_KEY=sk-secret", "AWS_SECRET_ACCESS_KEY=x", "GITHUB_TOKEN=x",
@@ -489,18 +489,18 @@ func TestAuditCLIEnvRedactKill(t *testing.T) {
 	}
 }
 
-// Proofline evidence + lastCommand/learning race seams.
-func TestAuditProoflineAndRaceSeams(t *testing.T) {
+// Evidence line evidence + lastCommand/learning race seams.
+func TestEvidenceLineAndRaceSeams(t *testing.T) {
 	resp := brain.Response{Reply: "Done.", Language: "en", Engine: "ai-connect", Provider: "openrouter",
 		Steps: []brain.PlanStep{{Status: "done"}, {Status: "failed"}}}
-	appendProofline(&resp)
+	appendEvidence(&resp)
 	if !strings.Contains(resp.Reply, "Proof: 1/2 steps done") || !strings.Contains(resp.Reply, "1 failed") {
-		t.Fatalf("proofline missing: %q", resp.Reply)
+		t.Fatalf("evidenceLine missing: %q", resp.Reply)
 	}
 	before := resp.Reply
-	appendProofline(&resp)
+	appendEvidence(&resp)
 	if resp.Reply != before {
-		t.Fatal("proofline must be idempotent")
+		t.Fatal("evidenceLine must be idempotent")
 	}
 
 	system.SetStopped(false)
@@ -536,7 +536,7 @@ func TestAuditProoflineAndRaceSeams(t *testing.T) {
 }
 
 // Relay URL hardening.
-func TestAuditRelayURL(t *testing.T) {
+func TestRelayURL(t *testing.T) {
 	for u, want := range map[string]bool{
 		"https://relay.example":           true,
 		"wss://relay.example:8443":        true,

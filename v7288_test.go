@@ -13,11 +13,15 @@ func TestV7288ApprovalLeavesImmediatelyNoFlickerFocus(t *testing.T) {
 		t.Fatalf("version %q", config.Version)
 	}
 	b, err := os.ReadFile("internal/web/static/app.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	s := string(b)
 	hide := strings.Index(s, "card leaves IMMEDIATELY")
 	api := strings.Index(s[hide:], `api("/api/approve"`)
-	if hide < 0 || api < 0 { t.Fatal("optimistic approval hide missing") }
+	if hide < 0 || api < 0 {
+		t.Fatal("optimistic approval hide missing")
+	}
 	// hide happens before backend call in decide flow
 	seg := s[hide : hide+api]
 	if !strings.Contains(seg, `approvalCard").classList.add("hidden")`) {

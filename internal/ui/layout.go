@@ -159,7 +159,7 @@ func IsNormalWindowState(s PillState) bool { return s == PillBig }
 // TOPMOST|TOOLWINDOW and adds APPWINDOW; every floating state does
 // the reverse. The orb additionally carries WS_EX_NOACTIVATE so
 // showing/clicking it never steals keyboard focus from the app the
-// user is working in (Arena audit); every state with a text box
+// user is working in; every state with a text box
 // clears NOACTIVATE so typing activates normally. Other bits
 // (layered etc.) are preserved.
 func WindowExStyle(s PillState, ex uint32) uint32 {
@@ -289,7 +289,7 @@ func ClampToVirtual(vx, vy, vw, vh, winW, winH, x, y int) (int, int) {
 	return clamp(x, vx, vx+max(0, vw-winW)), clamp(y, vy, vy+max(0, vh-winH))
 }
 
-// EaseOutCubic: native window morph progress (v7.28.14). Fast start,
+// EaseOutCubic: native window morph progress (v7.28.15). Fast start,
 // gentle settle — the window grows like a water drop, never jumps.
 func EaseOutCubic(t float64) float64 {
 	if t <= 0 {
