@@ -65,21 +65,53 @@ func NewFile(dir string) *FileStore {
 }
 
 func (s *FileStore) load() map[string]string {
+	m, _ := s.loadErr()
+	return m
+}
+
+// loadErr distinguishes missing (first run) from unreadable/corrupt,
+// so a saved pairing is never silently replaced with a new one.
+func (s *FileStore) loadErr() (map[string]string, error) {
 	out := map[string]string{}
 	data, err := os.ReadFile(s.path)
 	if err != nil {
-		return out
+		if os.IsNotExist(err) {
+			return out, nil
+		}
+		return out, err
 	}
 	if err := json.Unmarshal(data, &out); err != nil {
-		// Corrupt: quarantine, never silently overwrite with empty map
-		// (that would destroy every saved key on next Set).
 		_ = os.Rename(s.path, s.path+".corrupt")
-		return map[string]string{}
+		return map[string]string{}, err
 	}
 	if out == nil {
 		out = map[string]string{}
 	}
-	return out
+	return out, nil
+}
+
+// GetErr: ok=false+err=nil means simply not saved; err!=nil means
+// saved data exists but cannot be read/decrypted.
+func (s *FileStore) GetErr(ref string) (string, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m, err := s.loadErr()
+	if err != nil {
+		return "", false, err
+	}
+	enc, ok := m[ref]
+	if !ok || enc == "" {
+		return "", false, nil
+	}
+	raw, err := base64.StdEncoding.DecodeString(enc)
+	if err != nil {
+		return "", false, err
+	}
+	plain, err := unprotect(raw)
+	if err != nil {
+		return "", false, err
+	}
+	return string(plain), true, nil
 }
 
 func (s *FileStore) save(m map[string]string) error {
