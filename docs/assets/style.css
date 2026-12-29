@@ -139,7 +139,7 @@ body::before{background:radial-gradient(600px 400px at calc(20% + var(--ax)) cal
 .orb-stage{animation:zeroG 6s ease-in-out infinite}
 .hero-shot,.shot{animation:shotFloat 6s ease-in-out infinite,zeroG2 9s ease-in-out infinite}
 .btn-big{animation:pulseRing 2.6s infinite,zeroG 5.5s ease-in-out infinite}
-.eyebrow,.lead{animation:zeroG2 10s ease-in-out infinite}
+/* eyebrow/lead: no drift, avoids left-edge clipping */
 .brand-orb{animation:breathe 3s ease-in-out infinite,zeroG 4.5s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.card,.shot-card,.dl-opt,.stat,.orb-stage,.hero-shot,.shot,.btn-big,.eyebrow,.lead,.brand-orb{animation:none!important}}
 /* Cache/static fix 20261225b: visible animated by default, no JS-observer dependence */
