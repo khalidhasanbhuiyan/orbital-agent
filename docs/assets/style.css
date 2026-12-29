@@ -478,7 +478,7 @@ li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){.orb-stage .orb-svg,.orb-stage .tdot{animation:none!important}}
 /* Cute minimal animations + smooth theme change */
 body,.site-header,.card,.stat,.dl-opt,.shot-card,.faq,.table-wrap tr,.main-nav.open,footer,.btn,.theme-btn,.menu-btn{
-transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease,transform .25s ease}
+transition:background-color .35s ease,color .35s ease,border-color .35s ease,transform .22s ease}
 .theme-btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .45s ease,color .45s ease}
 .theme-btn.spin{animation:themeSpin .55s cubic-bezier(.34,1.56,.64,1)}
 @keyframes themeSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.18)}100%{transform:rotate(360deg) scale(1)}}
@@ -510,4 +510,3 @@ footer a:hover{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){.orb-stage .speak-mouth{animation:none!important}}
 
 html:not(.anim-ready) *,html:not(.anim-ready) *::before,html:not(.anim-ready) *::after{transition:none!important}
-.card,.btn,.dl-opt,.shot-card img{will-change:transform}
