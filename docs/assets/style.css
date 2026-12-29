@@ -366,3 +366,9 @@ code{background:var(--surface-2);border:1px solid var(--border)}
 .ring.r1 i{display:none}
 .ring.r2{display:none}
 @media(max-width:820px){.orb-stage{width:215px;height:215px}.orb{inset:45px}}
+
+/* Audit fix Dec 29: neutralize layered-animation conflicts */
+section,.card,.shot-card{content-visibility:visible;contain-intrinsic-size:none}
+.stat,.btn-big,.brand-orb,.orb-stage{animation:none}
+.hero-shot,.shot{animation:none}
+@media(prefers-reduced-motion:reduce){.orb,.wave i,.marquee-track,.grad{animation:none!important}}
