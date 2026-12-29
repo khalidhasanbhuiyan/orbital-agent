@@ -3380,8 +3380,8 @@
       if (state.museConnected) {
         state.connectHint = false;
         if (!state.busy && !state.stopped) setStatus("status_connected", "idle");
-      } else if (state.statusKey === "status_connected") {
-        setStatus("status_not_connected", "idle");
+      } else if (state.statusKey === "status_connected" || state.statusKey === "status_waiting_muse") {
+        setStatus(state.musePaired ? "status_waiting_muse" : "status_not_connected", "idle");
       }
     }
     if (c && c.state && c.state !== state.connectState) {
@@ -3430,7 +3430,7 @@
         connectPollFails = 0;
         if (state.connectState === "ready") {
           refreshBrainSelector();
-          setStatus(state.museConnected ? "status_connected" : "status_not_connected", "idle");
+          setStatus(state.museConnected ? "status_connected" : state.musePaired ? "status_waiting_muse" : "status_not_connected", "idle");
           if (state.museConnected) stopConnectPolling();
  // else: slow poll continues until Muse calls
         } else if (CONNECT_TERMINAL.indexOf(state.connectState) !== -1) {
@@ -3496,7 +3496,7 @@
     if (state.connectState === "needs_download") {
       await connectConsentFlow(c.sizeMb);
     } else if (state.connectState === "ready") {
-      setStatus(state.museConnected ? "status_connected" : "status_not_connected", "idle");
+      setStatus(state.museConnected ? "status_connected" : state.musePaired ? "status_waiting_muse" : "status_not_connected", "idle");
  pollConnect(); // slow-poll until Muse actually calls
     } else if (state.connectState === "failed") {
       setStatus("status_error", "idle");

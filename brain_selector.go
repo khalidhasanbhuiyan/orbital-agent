@@ -116,7 +116,7 @@ func (a *app) brainSelector() map[string]any {
 					if a.store != nil && a.store.Get().MusePaired {
 						// Pairing survives, live connection does not
 						// until Muse calls again after reboot.
-						opt.Status, opt.StatusBN = "not_connected", "সংযুক্ত নয়"
+						opt.Status, opt.StatusBN = "waiting", "অপেক্ষা করছে"
 						opt.Hint = "Paired. Waiting for Muse to reconnect."
 						opt.HintBN = "যুক্ত আছে। Muse আবার সংযুক্ত হওয়ার অপেক্ষা।"
 					} else {
@@ -315,7 +315,14 @@ func (a *app) museBrainReply(text, uiLang string, voice bool) brain.Response {
 	lang := brain.DetectLanguage(text, uiLang)
 	state, connected := a.museBridgeState()
 	now := time.Now().Format(time.RFC3339)
-	if !connected {
+	// Paired + transport ready but no recent Muse call (idle past
+	// the proof window, or just rebooted): the command must queue
+	// so Muse's listener picks it up and reconnects. Refusing here
+	// made voice say "not connected" while Muse was paired and
+	// ready, and the queue could never wake it. Refuse only when
+	// unpaired or the transport itself is not ready.
+	paired := a.store != nil && a.store.Get().MusePaired
+	if !connected && !(paired && state == "waiting") {
 		msg := "Muse is not connected, so no reply will come. Connect Muse first, then send again."
 		if lang == "bn" {
 			msg = "Muse সংযুক্ত নয়, তাই উত্তর আসবে না। আগে Muse কানেক্ট করে আবার পাঠান।"
@@ -333,6 +340,14 @@ func (a *app) museBrainReply(text, uiLang string, voice bool) brain.Response {
 	if lang == "bn" {
 		msg = "Muse ভাবছে…"
 		speak = "Muse-এর অপেক্ষা করছি।"
+	}
+	if !connected {
+		msg = "Paired — waiting for Muse to reconnect. Your message is queued."
+		speak = "Waiting for Muse to reconnect."
+		if lang == "bn" {
+			msg = "যুক্ত আছে — Muse আবার সংযুক্ত হওয়ার অপেক্ষা। আপনার বার্তা রাখা হয়েছে।"
+			speak = "Muse আবার সংযুক্ত হওয়ার অপেক্ষা করছি।"
+		}
 	}
 	if !queuedOK {
 		msg = "The Muse waiting list is full, so this could not be queued."

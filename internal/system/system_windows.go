@@ -1182,7 +1182,7 @@ func RunShell(command string) ActionResult {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", c)
+	cmd := exec.CommandContext(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;"+c)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	out, err := runBounded(cmd, 64<<10)
 	if ctx.Err() == context.DeadlineExceeded {

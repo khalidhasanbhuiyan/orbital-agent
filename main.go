@@ -117,6 +117,7 @@ type app struct {
 	wake            *wake.Machine
 	museMu          sync.Mutex
 	museQueue       []museQueuedCommand // persistent, unanswered Muse commands
+	museQueueNotify chan struct{}       // closed+replaced on queue, wakes waiters
 	museQueueLoaded bool
 	museQueuePath   string       // tests override; default config dir
 	museReplies     []museReply  // Muse answers shown as Orbital
@@ -391,7 +392,7 @@ locked:
 				"brainSelection": a.ai.Selection(), "pendingUserCommands": a.museQueueLen()}
 		},
 		OnCall:      a.onMuseCall,
-		NextCommand: a.nextMuseCommand, Reply: a.pushMuseReply, SendFileChunk: a.receiveReplyFileChunk}
+		NextCommand: a.nextMuseCommand, WaitCommand: a.nextMuseCommandWait, Reply: a.pushMuseReply, SendFileChunk: a.receiveReplyFileChunk}
 
 	a.mcpSrv = mcpSrv
 	a.installBridgeCallbacks()

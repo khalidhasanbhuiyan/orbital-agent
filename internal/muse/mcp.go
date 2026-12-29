@@ -35,6 +35,8 @@ type Server struct {
 	// NextCommand pops one user command queued in Orbital while the
 	// Muse brain is selected; "" when the queue is empty.
 	NextCommand func() string
+	// WaitCommand long-polls up to timeoutSec for a queued command.
+	WaitCommand func(timeoutSec int) string
 	// Gate serialises MCP actions with local dispatch/fast
 	// commands (FIFO + client-ID dedupe + stop generation).
 	// Nil uses system.DefaultActionGate().
@@ -312,6 +314,12 @@ var mcpTools = []toolDef{
 		InputSchema: map[string]any{"type": "object", "properties": map[string]any{}},
 	},
 	{
+		Name:        "orbital_wait_command",
+		Description: "Wait for the next queued user command (long-poll, returns the instant one arrives; empty after timeoutSec, max 25). Prefer this over polling orbital_next_command: loop it to stay connected with instant response.",
+		InputSchema: map[string]any{"type": "object", "properties": map[string]any{
+			"timeoutSec": map[string]any{"type": "integer", "description": "Seconds to wait, 1-25 (default 25)."}}},
+	},
+	{
 		Name:        "orbital_reply",
 		Description: "Answer the user's queued question AS Orbital (Orbital personality, user's language, exactly what they asked). Shown in Orbital chat; speak=true also speaks it aloud (use for voice questions).",
 		InputSchema: map[string]any{"type": "object", "required": []string{"text"}, "properties": map[string]any{
@@ -383,8 +391,8 @@ var mcpTools = []toolDef{
 func BridgeInstructions() string {
 	lines := []string{
 		"You are connected to my laptop through Orbital (your hands, eyes and voice).",
-		"First call tools/call desktop_ping, then desktop_observe to see my screen. If I selected the Muse brain in Orbital, my questions/commands queue there: poll desktop_status / orbital_next_command, do the task or answer AS Orbital (Orbital personality, my language), and send the answer back with orbital_reply (speak=true if I asked by voice).",
-		"Tools: desktop_ping, desktop_status, desktop_observe, desktop_act (click|type|open|hotkey|media|scroll), capture_screen, capture_screen_chunk, capture_frame_ack, list_windows, open_app, type_text, click_screen, press_hotkey, media_control, desktop_speak, overlay_annotate, approval_status, session_stop, run_command, orbital_next_command, orbital_reply, orbital_send_file, list_uploads, fetch_upload_chunk (attached photo/video/docs/any file: fetch chunks, verify sha256, act per instruction).",
+		"First call tools/call desktop_ping, then desktop_observe to see my screen. If I selected the Muse brain in Orbital, my questions/commands queue there: loop orbital_wait_command (timeoutSec 25) so you answer instantly, do the task or answer AS Orbital (Orbital personality, my language), and send the answer back with orbital_reply (speak=true if I asked by voice).",
+		"Tools: desktop_ping, desktop_status, desktop_observe, desktop_act (click|type|open|hotkey|media|scroll), capture_screen, capture_screen_chunk, capture_frame_ack, list_windows, open_app, type_text, click_screen, press_hotkey, media_control, desktop_speak, overlay_annotate, approval_status, session_stop, run_command, orbital_next_command, orbital_wait_command, orbital_reply, orbital_send_file, list_uploads, fetch_upload_chunk (attached photo/video/docs/any file: fetch chunks, verify sha256, act per instruction).",
 		"Screenshot integrity: desktop_observe/capture_screen text carries frameId, frameSha256, parts, totalBytes for the exact image sent. If either arrives truncated, do NOT recapture: fetch that same frame with capture_screen_chunk part=0..parts-1, passing that frameId every time (any order; retry any failed part with the same frameId+part; part=0 without frameId captures a NEW frame up to 120KB, and frameId is required for part>0). Each part response has header lines frameId/part/parts/partBytes/totalBytes/partSha256/frameSha256 then data=<base64 of the raw 4096-byte part>: verify partSha256 over the decoded raw bytes, concatenate raw bytes in part order (not base64 text), and verify totalBytes and frameSha256. Then call capture_frame_ack {frameId, have:[parts you hold]}; if complete=false fetch only the missing parts and ack again, complete=true releases the frame. Frames are cached max 4 for 5 minutes and cleared on Stop; a stale frameId / unknown frameId reply means expired/evicted/released, so restart at part=0 without frameId and never mix parts from different frameIds.",
 		"Generated files: when I ask you to make a song, image, video or document, the file itself must come back into Orbital chat with orbital_send_file (256 KB base64 chunks, sha256 of the whole file, caption on any chunk). Lyrics/text alone are not the song. Send the file first, then orbital_reply.",
 		"Ordinary click/type/open/hotkey execute immediately. Payment/credentials/delete/send/install/shell need my local approval in Orbital; poll approval_status.",
@@ -409,13 +417,16 @@ func SetupPrompt(endpoint, token string) string {
 // origin: <origin>/c/<base64url token>. The relay derives the room
 // from the token, so nothing else has to travel with it. Returns ""
 // when the endpoint is not a relay /mcp URL or the token is not the
-// usual 24-byte hex; callers fall back to SetupPrompt then.
+// usual orb_ + 24-byte hex; callers fall back to SetupPrompt then.
+// Only the raw bytes travel in the link; the relay puts the orb_
+// prefix back, because the room, relay secret and Bearer check all
+// derive from the full token string.
 func ShortLink(endpoint, token string) string {
 	u, err := url.Parse(endpoint)
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.Path != "/mcp" {
 		return ""
 	}
-	raw, err := hex.DecodeString(token)
+	raw, err := hex.DecodeString(strings.TrimPrefix(token, "orb_"))
 	if err != nil || len(raw) != 24 {
 		return ""
 	}
@@ -605,7 +616,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.Unmarshal(req.Params, &peek)
 		toolName = peek.Name
 		pausedOK := toolName == "desktop_ping" || toolName == "desktop_status" ||
-			toolName == "orbital_next_command" || toolName == "orbital_reply" ||
+			toolName == "orbital_next_command" || toolName == "orbital_wait_command" || toolName == "orbital_reply" ||
 			toolName == "approval_status" || toolName == "orbital_verify"
 		if s.IsStopped != nil && s.IsStopped() && !pausedOK {
 			s.clearFrames() // Stop clears cached screenshots, however it was pressed
@@ -703,6 +714,11 @@ func (s *Server) callTool(raw json.RawMessage, safeMode bool) (any, *rpcError) {
 			return textContent(""), nil
 		}
 		return textContent(s.NextCommand()), nil
+	case "orbital_wait_command":
+		if s.WaitCommand == nil {
+			return textContent(""), nil
+		}
+		return textContent(s.WaitCommand(argInt("timeoutSec", 25))), nil
 	case "orbital_reply":
 		text := strings.TrimSpace(argStr("text"))
 		if text == "" {

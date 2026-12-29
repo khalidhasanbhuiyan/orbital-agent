@@ -161,6 +161,10 @@ func (a *app) queueMuseCommand(text string, voice bool) (id string, pending int,
 		ID: id, Text: text, Voice: voice, Brain: brain, QueuedAt: time.Now().UnixNano(),
 	})
 	a.saveMuseQueueLocked()
+	if a.museQueueNotify != nil {
+		close(a.museQueueNotify) // wake orbital_wait_command instantly
+		a.museQueueNotify = nil
+	}
 	return id, len(a.museQueue), true
 }
 
@@ -308,4 +312,41 @@ func (a *app) clearMuseQueue() {
 	a.loadMuseQueueLocked()
 	a.museQueue = nil
 	a.saveMuseQueueLocked()
+}
+
+// nextMuseCommandWait long-polls for the head command: returns the
+// instant one is queued instead of making Muse poll on a timer,
+// so voice/chat replies start with near-zero added latency. The
+// 250ms tick rechecks pause/lease/brain-selection changes.
+func (a *app) nextMuseCommandWait(timeoutSec int) string {
+	if timeoutSec < 1 {
+		timeoutSec = 1
+	}
+	if timeoutSec > 25 {
+		timeoutSec = 25 // stay inside the relay answer window
+	}
+	deadline := time.Now().Add(time.Duration(timeoutSec) * time.Second)
+	for {
+		if cmd := a.nextMuseCommand(); cmd != "" {
+			return cmd
+		}
+		remain := time.Until(deadline)
+		if remain <= 0 {
+			return ""
+		}
+		a.museMu.Lock()
+		if a.museQueueNotify == nil {
+			a.museQueueNotify = make(chan struct{})
+		}
+		ch := a.museQueueNotify
+		a.museMu.Unlock()
+		tick := 250 * time.Millisecond
+		if remain < tick {
+			tick = remain
+		}
+		select {
+		case <-ch:
+		case <-time.After(tick):
+		}
+	}
 }

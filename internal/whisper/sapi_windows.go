@@ -33,7 +33,7 @@ func sapiTranscribe(ctx context.Context, wav []byte, lang string) (string, error
 	if lang == "bn" {
 		culture = "bn-BD"
 	}
-	script := `$ErrorActionPreference='Stop';` +
+	script := `[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;$ErrorActionPreference='Stop';` +
 		`Add-Type -AssemblyName System.Speech;` +
 		`$recs=[System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers();` +
 		`$r=$recs | Where-Object { $_.Culture.Name -eq '` + culture + `' } | Select-Object -First 1;` +

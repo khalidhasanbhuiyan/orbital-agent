@@ -29,6 +29,7 @@ func OpenBrowser(rawURL string) {
 func PickFile(kind string) (string, error) {
 	filter := "Brain files (*.gguf;*.onnx;*.orbitalbrain;*.zip)|*.gguf;*.onnx;*.orbitalbrain;*.zip|All files (*.*)|*.*"
 	script := `
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Windows.Forms
 $dlg = New-Object System.Windows.Forms.OpenFileDialog
 $dlg.Filter = $env:ORBITAL_PICK_FILTER
@@ -37,6 +38,7 @@ if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Outpu
 `
 	if kind == "folder" {
 		script = `
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Windows.Forms
 $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
 $dlg.Description = 'Orbital Brain Manager'

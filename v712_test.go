@@ -9,7 +9,7 @@ import (
 )
 
 func TestV712BrainV5Relay(t *testing.T) {
-	if config.Version != "7.28.21" {
+	if config.Version != "7.28.22" {
 		t.Fatalf("version %q", config.Version)
 	}
 	b, _ := os.ReadFile("build.sh")

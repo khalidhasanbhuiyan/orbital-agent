@@ -8,16 +8,34 @@ import (
 	"testing"
 
 	"orbital-agent/internal/config"
+	"orbital-agent/internal/relay"
 	"orbital-agent/internal/security"
 )
 
 func TestShortLink(t *testing.T) {
-	tok := hex.EncodeToString(make([]byte, 24))
+	// Real pairing tokens are orb_ + 24-byte hex (config.GenerateToken).
+	raw := make([]byte, 24)
+	for i := range raw {
+		raw[i] = byte(i + 1)
+	}
+	tok := "orb_" + hex.EncodeToString(raw)
 	link := ShortLink("https://orbital-relay.example.workers.dev/mcp?room=abc", tok)
-	raw, _ := hex.DecodeString(tok)
 	want := "https://orbital-relay.example.workers.dev/c/" + base64.RawURLEncoding.EncodeToString(raw)
 	if link != want {
 		t.Fatalf("link=%q want %q", link, want)
+	}
+	// The relay rebuilds orb_ + hex from the link segment; room and
+	// relay secret derive from the full token, so the rebuilt token
+	// must match exactly or production links 401.
+	seg := strings.TrimPrefix(link, "https://orbital-relay.example.workers.dev/c/")
+	decoded, err := base64.RawURLEncoding.DecodeString(seg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rebuilt := "orb_" + hex.EncodeToString(decoded)
+	if rebuilt != tok || relay.RoomFor(rebuilt) != relay.RoomFor(tok) ||
+		relay.RelaySecret(rebuilt) != relay.RelaySecret(tok) {
+		t.Fatalf("rebuilt token %q does not derive the same room/secret", rebuilt)
 	}
 	for _, bad := range [][2]string{
 		{"https://x.example/other", tok},

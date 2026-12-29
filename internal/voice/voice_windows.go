@@ -100,6 +100,7 @@ $synth.Speak($env:ORBITAL_SPEAK_TEXT)
 // ListVoices returns installed native Windows SpeechSynthesizer voices.
 func ListVoices() []VoiceInfo {
 	script := `
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Speech
 $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $out = $s.GetInstalledVoices() | ForEach-Object {

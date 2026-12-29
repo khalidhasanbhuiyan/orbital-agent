@@ -58,8 +58,8 @@ func TestV725PermanentPairing(t *testing.T) {
 				if o.Status != "connected" {
 					t.Fatalf("connected status=%q", o.Status)
 				}
-			} else if o.Status != "not_connected" {
-				t.Fatalf("no Muse call yet: status=%q, want not_connected", o.Status)
+			} else if o.Status != "waiting" {
+				t.Fatalf("no Muse call yet: status=%q, want waiting", o.Status)
 			}
 		}
 	}

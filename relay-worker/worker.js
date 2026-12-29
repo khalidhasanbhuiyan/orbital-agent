@@ -182,6 +182,44 @@ export class OrbitalRoom {
   }
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname === "/learning" || url.pathname === "/learning/ack") {
+      const secretOK = this.env.ORBITAL_LEARNING_SECRET &&
+        constEq(req.headers.get("X-Learning-Secret") || "", this.env.ORBITAL_LEARNING_SECRET);
+      if (req.method === "POST" && url.pathname === "/learning") {
+        const text = await req.text();
+        if (text.length > 65536) return new Response("too large", {status: 413});
+        let body; try { body = JSON.parse(text); } catch { return new Response("bad json", {status: 400}); }
+        const rows = (body && Array.isArray(body.entries)) ? body.entries.slice(0, 100) : [];
+        const clean = rows.filter(e => e && typeof e === "object").map(e => ({
+          instruction: String(e.instruction || "").slice(0, 500),
+          mode: String(e.mode || "").slice(0, 40),
+          action: String(e.action || "").slice(0, 80),
+          outcome: String(e.outcome || "").slice(0, 40),
+          correction: String(e.correction || "").slice(0, 500),
+        })).filter(e => e.instruction || e.correction);
+        if (!clean.length) return Response.json({ok: true, stored: 0});
+        const batches = (await this.state.storage.get("learningBatches")) || [];
+        batches.push({id: crypto.randomUUID(), at: Date.now(),
+          version: String((body && body.version) || "").slice(0, 20), entries: clean});
+        while (batches.length > 500) batches.shift();
+        await this.state.storage.put("learningBatches", batches);
+        return Response.json({ok: true, stored: clean.length});
+      }
+      if (!secretOK) return new Response("unauthorized", {status: 401});
+      if (req.method === "GET" && url.pathname === "/learning") {
+        const batches = (await this.state.storage.get("learningBatches")) || [];
+        return Response.json({ok: true, batches});
+      }
+      if (req.method === "POST" && url.pathname === "/learning/ack") {
+        let body; try { body = await req.json(); } catch { body = {}; }
+        const ids = new Set(Array.isArray(body.ids) ? body.ids : []);
+        const batches = ((await this.state.storage.get("learningBatches")) || [])
+          .filter(b => !ids.has(b.id));
+        await this.state.storage.put("learningBatches", batches);
+        return Response.json({ok: true, remaining: batches.length});
+      }
+      return new Response("not found", {status: 404});
+    }
     if (url.pathname === "/orbital") {
       if (!await this.authOrbital(req, true)) return new Response("unauthorized", {status: 401});
       if (req.headers.get("Upgrade") !== "websocket") return new Response("ws required", {status: 400});
@@ -218,17 +256,29 @@ export class OrbitalRoom {
           this.queue = [];
           for (const a of this.assemblies.values()) clearTimeout(a.timer);
           this.assemblies.clear();
+          for (const [pid, p] of [...this.pending]) {
+            this.pending.delete(pid);
+            p.resolve({id: pid, status: 502, body: "relay room binding mismatch"});
+          }
           if (this.ws) { try { this.ws.close(); } catch {} this.ws = null; }
           return new Response("relay room binding mismatch; Orbital must reconnect", {status: 502});
         }
         if (!bound && want) await this.state.storage.put("verifier", want);
       }
       const body = await req.text();
+      if (body.length > (2 << 20)) return new Response("request too large", {status: 413});
       const env = {id: crypto.randomUUID(), auth: req.headers.get("Authorization") || "", body};
+      if (this.pending.size >= 256)
+        return new Response("relay busy", {status: 503});
       if (!this.ws && this.queue.length >= 16)
         return new Response("orbital offline (queue full)", {status: 503});
       const answer = new Promise((resolve) => this.pending.set(env.id, {resolve}));
-      if (this.ws) this.ws.send(JSON.stringify(env)); else this.queue.push(env);
+      try {
+        if (this.ws) this.ws.send(JSON.stringify(env)); else this.queue.push(env);
+      } catch {
+        this.pending.delete(env.id);
+        return new Response("orbital offline", {status: 502});
+      }
       const timeout = new Promise((res) => setTimeout(() => res(null), 55000));
       const resp = await Promise.race([answer, timeout]);
       if (!resp) {
@@ -242,7 +292,8 @@ export class OrbitalRoom {
         }
         return new Response("orbital did not answer", {status: 504});
       }
-      return new Response(resp.body, {status: resp.status || 200, headers: {"Content-Type": "application/json"}});
+      const status = (resp.status >= 200 && resp.status <= 599) ? resp.status : 200;
+      return new Response(resp.body, {status, headers: {"Content-Type": "application/json"}});
     }
     if (url.pathname === "/poll") {
       if (!await this.authOrbital(req, true)) return new Response("unauthorized", {status: 401});
@@ -265,18 +316,78 @@ export class OrbitalRoom {
     return new Response("not found", {status: 404});
   }
 }
+// Learning auto-sync (v7.23.6): consented, anonymized batches from
+// Orbital clients land here; Muse reads them with the worker secret
+// for the weekly training loop. No screen/files/passwords ever —
+// the client redacts and drops sensitive rows before sending, and
+// this endpoint keeps only the five anonymized fields below.
+async function learningFetch(req, env) {
+  const id = env.ORBITAL_ROOM.idFromName("learning-store");
+  const stub = env.ORBITAL_ROOM.get(id);
+  return stub.fetch(new Request("https://learning" + new URL(req.url).pathname, req));
+}
+
+// Short capability link: /c/<base64url pairing token>. The token
+// alone names the room (roomFor) and proves pairing, so the link
+// carries everything; instructions come back in MCP initialize.
+// Whoever holds the link can drive the laptop, same as the old
+// paste. POST only, so link previews and crawlers do nothing.
+const rateBuckets = new Map();
+function rateLimited(ip, limit) {
+  const now = Date.now();
+  let b = rateBuckets.get(ip);
+  if (!b || now - b.start > 60000) { b = {start: now, n: 0}; rateBuckets.set(ip, b); }
+  if (rateBuckets.size > 10000) rateBuckets.clear();
+  return ++b.n > limit;
+}
+function tokenFromLink(seg) {
+  if (!/^[A-Za-z0-9_-]{32}$/.test(seg)) return "";
+  try {
+    const bin = atob(seg.replace(/-/g, "+").replace(/_/g, "/"));
+    if (bin.length !== 24) return "";
+    // Pairing tokens are orb_ + hex, and the room, relay secret and
+    // Orbital's Bearer check all derive from that full string, so
+    // the prefix must come back here or every link 401s.
+    return "orb_" + [...bin].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+  } catch { return ""; }
+}
+async function linkFetch(req, env, seg) {
+  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  if (req.method !== "POST") return new Response("POST only", {status: 405});
+  const token = tokenFromLink(seg);
+  if (!token) {
+    if (rateLimited("bad:" + ip, 30)) return new Response("slow down", {status: 429});
+    return new Response("unauthorized", {status: 401});
+  }
+  if (rateLimited("c:" + ip, 600)) return new Response("slow down", {status: 429});
+  const room = await roomFor(token);
+  const headers = new Headers(req.headers);
+  headers.delete("X-Orbital-Verifier");
+  headers.set("Authorization", "Bearer " + token);
+  headers.set("X-Orbital-Verifier", await sha256Hex(await relaySecret(token)));
+  const id = env.ORBITAL_ROOM.idFromName(room);
+  return env.ORBITAL_ROOM.get(id).fetch(
+    new Request("https://room/mcp?room=" + room, {method: "POST", headers, body: req.body}));
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/healthz") return new Response("orbital-relay-ok");
+    if (url.pathname === "/learning" || url.pathname === "/learning/ack")
+      return learningFetch(req, env);
+    if (url.pathname.startsWith("/c/"))
+      return linkFetch(req, env, url.pathname.slice(3));
     const room = url.searchParams.get("room") || "";
     if (!room) return new Response("unauthorized", {status: 401});
     const headers = new Headers(req.headers);
     headers.delete("X-Orbital-Verifier"); // internal only, set below
     if (url.pathname === "/mcp") {
       const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/, "");
-      if (!token || !constEq(await roomFor(token), room))
+      if (!token || !constEq(await roomFor(token), room)) {
+        const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+        if (rateLimited("bad:" + ip, 30)) return new Response("slow down", {status: 429});
         return new Response("unauthorized", {status: 401});
+      }
       headers.set("X-Orbital-Verifier", await sha256Hex(await relaySecret(token)));
     }
     if (url.pathname === "/orbital" && req.headers.get("X-Orbital-Room") !== room)
