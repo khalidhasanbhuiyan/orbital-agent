@@ -11,7 +11,7 @@ import (
 )
 
 func TestV727VersionAndModes(t *testing.T) {
-	if config.Version != "7.28.18" {
+	if config.Version != "7.28.19" {
 		t.Fatalf("version %s", config.Version)
 	}
 	s := config.NewStoreAt(t.TempDir())
