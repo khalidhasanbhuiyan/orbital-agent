@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Orbital</string>
+<key>CFBundleDisplayName</key><string>Orbital Agent</string>
+<key>CFBundleIdentifier</key><string>io.github.khalidhasanbhuiyan.orbital-agent</string>
+<key>CFBundleVersion</key><string>__VERSION__</string>
+<key>CFBundleShortVersionString</key><string>__VERSION__</string>
+<key>CFBundleExecutable</key><string>Orbital</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Orbital listens only when you use voice, to follow your spoken instructions.</string>
+<key>NSScreenCaptureUsageDescription</key><string>Orbital sees your screen only in Live mode, to do the task you asked.</string>
+<key>NSAppleEventsUsageDescription</key><string>Orbital controls apps only for the task you asked.</string>
+</dict></plist>

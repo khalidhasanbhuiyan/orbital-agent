@@ -1,0 +1,1 @@
+Companion animation ideas inspired by Freefall (https://github.com/walidboulanouar/freefall), MIT License, Copyright (c) 2026 Freefall contributors. Orbital implementation is original code; no Freefall code copied.

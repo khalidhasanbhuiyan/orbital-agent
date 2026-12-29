@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en" data-theme="glass">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#212121">
+  <title>Orbital</title>
+  <!-- Paint dark BEFORE style.css loads: the page must never be white,
+       not even for one frame or if the stylesheet fails (photo 2). -->
+  <style>html,body{background:#212121!important;color-scheme:dark;margin:0}</style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="big">
+  <div id="bootBanner" style="background:#212121;color:#fff;padding:14px;font-family:Segoe UI,sans-serif" data-i18n="boot_loading">Orbital is loading...</div>
+  <main class="shell" id="shell">
+    <!-- v7.23 big-window sidebar (visible only in big mode; every
+         entry wired to an existing handler, no dead buttons) -->
+    <nav class="big-sidebar" id="bigSidebar" aria-label="Orbital">
+      <div class="big-brand"><span class="big-brand-orb" aria-hidden="true"></span><span>Orbital</span></div>
+      <input id="navSearch" class="nav-search" type="search" data-i18n-ph="nav_search" data-i18n-aria="nav_search" aria-label="Search history" placeholder="Search history">
+      <!-- Primary nav -->
+      <div class="nav-primary">
+        <button type="button" id="navChat" class="nav-btn active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="nav_chat">New chat</span></button>
+        <button type="button" id="navVoice" class="nav-btn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M18.5 11a6.5 6.5 0 0 1-13 0M12 17.5V21"/></svg><span data-i18n="btn_voice">Voice</span></button>
+        <button type="button" id="navLiveVoice" class="nav-btn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span data-i18n="btn_live_voice">Live call</span></button>
+      </div>
+      <!-- Brain group (separate from Settings) -->
+      <div class="nav-group">
+        <div class="nav-group-title" data-i18n="brain_title">Brain</div>
+        <button type="button" id="navBrain" class="nav-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span data-i18n="brain_title">Brain</span></button>
+        <button type="button" id="navLearned" class="nav-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg><span data-i18n="nav_learned">Learned</span></button>
+      </div>
+      <!-- Recents -->
+      <div class="nav-group nav-recents-group">
+        <div class="nav-group-title" data-i18n="nav_recents">Recents</div>
+        <div id="navRecentList" class="nav-recent-list"></div>
+      </div>
+      <div class="nav-spacer"></div>
+      <!-- Bottom-left: Settings directly (v7.23.5) -->
+      <div class="nav-profile-menu">
+        <button type="button" id="navSettings" class="nav-profile" aria-expanded="false" data-i18n-aria="settings_title" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span class="nav-profile-name" data-i18n="settings_title">Settings</span>
+        </button>
+        <button type="button" id="btnThemeMode" class="nav-icon-btn" aria-label="Theme: dark" title="Theme: dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13A8.5 8.5 0 1 1 11 4a7 7 0 0 0 9 9Z"/></svg></button>
+        <button type="button" id="btnUpdateIcon" class="nav-icon-btn" aria-expanded="false" data-i18n-aria="update_button" data-i18n-title="update_button" aria-label="Update" title="Update"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg><span id="badgeAppUpdate" class="nav-badge hidden">1</span></button>
+      </div>
+    </nav>
+    <!-- Floating pill -->
+    <section class="pill" id="pill" aria-label="Orbital">
+      <div class="pill-row">
+        <span id="dragHandle" class="drag-handle" role="button" data-i18n-aria="drag_aria" data-i18n-title="drag_aria" aria-label="Drag to move" title="Drag to move">⠿</span>
+        <button type="button" id="orbButton" class="orb-btn" data-i18n-aria="orb_aria" aria-label="Tap orb to talk">
+          <canvas id="orbCanvas" width="112" height="112"></canvas>
+        </button>
+
+        <div class="pill-main" id="pillMain">
+          <div class="status-row">
+            <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+            <span id="statusLine" class="status-label" role="status" aria-live="polite" data-i18n="status_short_ready">Ready</span>
+            <span id="statusDetail" class="status-detail"></span><span id="brainBadge" class="brain-badge"></span><span id="wakeDot" class="wake-dot hidden" data-i18n-title="wake_dot_aria" data-i18n-aria="wake_dot_aria" title="Wake word listening" aria-label="Wake word listening"></span>
+          </div>
+          <button type="button" id="waveform" class="waveform hidden" data-i18n-aria="waveform_aria" aria-label="Tap to end voice">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </button>
+          <div id="micMeter" class="mic-meter hidden" role="meter" data-i18n-aria="mic_level_aria" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="micMeterFill"></span></div>
+          <p id="interimText" class="interim hidden" aria-live="polite"></p>
+        </div>
+
+        <button type="button" id="privacyLens" class="privacy-lens" data-i18n-aria="privacy_lens" aria-label="Privacy Lens"></button>
+        <div class="pill-controls">
+          <button type="button" id="btnStopPill" class="icon-btn danger hidden" data-i18n-aria="btn_stop" aria-label="Stop">
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></svg><svg class="resume-icon hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button type="button" id="btnMicMute" class="icon-btn" data-i18n-aria="mute_aria" aria-label="Mute microphone" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M18.5 11a6.5 6.5 0 0 1-13 0M12 17.5V21"/></svg>
+            <svg class="mute-slash hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/></svg>
+          </button>
+          <button type="button" id="btnLiveVoicePill" class="icon-btn live-voice-btn" data-i18n-aria="live_voice_aria" aria-label="Live voice call" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span class="live-dot" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="btnMic" class="icon-btn" data-i18n-aria="mic_aria" aria-label="Voice: tap and speak" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M18.5 11a6.5 6.5 0 0 1-13 0M12 17.5V21"/></svg>
+          </button>
+          <button type="button" id="btnTextToggle" class="icon-btn" data-i18n-aria="text_toggle_aria" aria-label="Type instead" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+          </button>
+          <button type="button" id="btnExpand" class="icon-btn" data-i18n-aria="expand_aria" aria-label="Expand" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <button type="button" id="btnNotify" class="icon-btn notify-btn" data-i18n-aria="notify_aria" data-i18n-title="notify_aria" aria-label="Notifications" title="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9ZM10 20a2.2 2.2 0 0 0 4 0"/></svg><span id="notifyBadge" class="notify-badge hidden"></span>
+          </button>
+          <button type="button" id="btnToOrb" class="icon-btn big-title-btn" data-i18n-aria="orb_mode_aria" data-i18n-title="orb_mode_aria" aria-label="Orb mode" title="Orb mode">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button type="button" id="btnBigMinimize" class="icon-btn big-title-btn" data-i18n-aria="minimize_aria" data-i18n-title="minimize_aria" aria-label="Minimize" title="Minimize">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <button type="button" id="btnBigMaximize" class="icon-btn big-title-btn" data-i18n-aria="maximize_aria" data-i18n-title="maximize_aria" aria-label="Maximize" title="Maximize">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+          </button>
+          <button type="button" id="btnMinimize" class="icon-btn" data-i18n-aria="close_quit_aria" data-i18n-title="close_quit_aria" aria-label="Close Orbital (fully quits, nothing runs in background)" title="Close Orbital (fully quits, nothing runs in background)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Brain/model selector: full panel (expanded) and big
+           composer only — Ask HUD stays input/state/Stop/Expand/mic. -->
+      <div class="brain-row brain-top">
+        <label class="guide-label" for="brainSelect" data-i18n="brain_select_label">Brain</label>
+        <select id="brainSelect" class="brain-select" data-i18n-aria="brain_select_label" aria-label="Brain"></select>
+        <button type="button" id="btnConnect" class="connect-mini" data-i18n-aria="connect_title" aria-label="Connect Muse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg><span data-i18n="btn_connect_short">Connect</span><span class="connect-state" id="connectState"></span></button>
+      </div>
+
+      <div id="connectStrip" class="connect-strip hidden">
+        <span id="connectMessage" class="connect-msg" data-i18n="connect_idle">Not connected yet.</span>
+        <button type="button" id="btnConnectCopy" class="btn small primary" disabled data-i18n="connect_copy_short">Copy</button>
+        <button type="button" id="btnConnectDisconnect" class="btn small secondary" disabled data-i18n="connect_disconnect">Disconnect</button>
+        <button type="button" id="btnConnectDiag" class="btn small secondary" data-i18n="connect_diag_short">Diagnostics</button>
+      </div>
+
+      <!-- Ask box: keyboard icon opens ONLY this; expand opens panel.
+           Visible Enter button + Enter key both send. -->
+      <div id="attachChips" class="attach-chips hidden"></div>
+      <form id="chatForm" class="text-row hidden" autocomplete="off">
+        <button type="button" id="btnAttach" class="attach-btn" data-i18n-aria="attach_aria" data-i18n-title="attach_aria" aria-label="Attach any file" title="Attach any file">+</button>
+        <input id="fileInput" type="file" multiple hidden>
+        <textarea id="chatInput" rows="1" data-i18n-ph="chat_ph" data-i18n-aria="chat_title" aria-label="Chat" placeholder="Ask Orbital..." enterkeyhint="send"></textarea>
+        <button type="submit" id="btnSend" class="send-btn" data-i18n-aria="send" aria-label="Enter">
+          <span class="send-enter" aria-hidden="true">&#9166;</span><span data-i18n="send">Enter</span>
+        </button>
+      </form>
+
+      <!-- One-time voice setup: small in-pill progress only -->
+      <div id="voiceProgressPill" class="pill-progress hidden">
+        <span id="voiceProgressPillText"></span>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="voiceProgressPillWrap">
+          <div class="progress-bar" id="voiceProgressPillBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plain-language error + one-tap retry -->
+    <div id="errorBox" class="error-box hidden" role="alert">
+      <span id="errorText"></span>
+      <button type="button" id="btnRetry" class="btn small primary" data-i18n="retry">Try again</button>
+      <button type="button" id="btnErrorDismiss" class="icon-btn small" data-i18n-aria="dismiss_aria" aria-label="Dismiss">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <section id="notifyCard" class="notify-card hidden" data-i18n-aria="notify_aria" aria-label="Notifications">
+      <div id="notifyList"></div>
+    </section>
+
+    <!-- Expanded compact area -->
+    <section class="expanded" id="expanded" data-i18n-aria="panel_aria" aria-label="Orbital panel">
+      <nav class="actions" data-i18n-aria="actions_aria" aria-label="Main actions">
+        <button type="button" id="btnVoice" class="action-btn" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M18.5 11a6.5 6.5 0 0 1-13 0M12 17.5V21"/></svg>
+          <span class="action-label" data-i18n="btn_voice">Voice</span>
+          <span class="action-state" id="voiceState"></span>
+        </button>
+        <button type="button" id="btnLiveVoice" class="action-btn live-voice-btn" data-i18n-aria="live_voice_aria" aria-label="Live voice call" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+          <span class="action-label" data-i18n="btn_live_voice">Live call</span>
+          <span class="action-state" id="liveVoiceState"></span>
+        </button>
+        <button type="button" id="btnStop" class="action-btn danger">
+          <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></svg><svg class="resume-icon hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+          <span class="action-label" id="stopLabel" data-i18n="btn_stop">Stop</span>
+          <span class="action-state"></span>
+        </button>
+      </nav>
+      <!-- Approval / review card -->
+      <section id="approvalCard" tabindex="-1" class="approval-card hidden" data-i18n-aria="approval_aria" aria-label="Approval">
+        <h2 data-i18n="approval_title">Allow this action?</h2>
+        <p id="approvalQueue" class="hint hidden"></p>
+        <p id="approvalText" class="muted"></p>
+        <p id="approvalTarget" class="hint hidden"></p>
+        <p id="approvalMeta" class="approval-meta hidden"></p>
+        <p id="approvalConsequence" class="hint hidden"></p>
+        <p id="approvalReversible" class="hint hidden"></p>
+        <p id="approvalHint" class="hint"></p>
+        <div class="inline-row">
+          <button type="button" id="btnApprove" class="btn primary grow" data-i18n="allow">Allow once</button>
+          <button type="button" id="btnDeny" class="btn secondary grow" data-i18n="cancel">Cancel</button>
+        </div>
+      </section>
+
+
+
+      <!-- Reply / transcript: compact - / square toggle hides history -->
+      <div class="chat-history-bar">
+        <span class="chat-history-label" data-i18n="chat_history">Chat history</span>
+        <span class="chat-history-actions">
+        <button type="button" id="btnChatHistoryClear" class="chat-history-toggle chat-history-clear" data-i18n-aria="chat_history_clear" data-i18n-title="chat_history_clear" aria-label="Delete chat history" title="Delete chat history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
+        <button type="button" id="btnChatHistoryToggle" class="chat-history-toggle" aria-controls="chatStream" aria-expanded="true" aria-label="Hide chat history" title="Hide chat history">−</button>
+        </span>
+      </div>
+      <div id="suggestChips" class="suggest-chips">
+        <button type="button" class="suggest-chip" data-chip="chip_screen" data-i18n="chip_screen">What's on my screen?</button>
+        <button type="button" class="suggest-chip" data-chip="chip_downloads" data-i18n="chip_downloads">Open my downloads</button>
+        <button type="button" class="suggest-chip" data-chip="chip_edit" data-i18n="chip_edit">Edit this video</button>
+        <button type="button" class="suggest-chip" data-chip="chip_numbers" data-i18n="chip_numbers">Show numbers</button>
+      </div>
+      <div id="chatStream" class="chat-stream" role="log" aria-live="polite"></div>
+      <!-- v7.23: ONE queue line outside the chat stream (count +
+           state + oldest age); never per-command waiting bubbles -->
+      <div id="queueStatus" class="queue-status hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-live="polite">
+        <span id="queueStatusText"></span>
+        <span class="job-bar"><span id="jobBarFill"></span></span>
+        <span id="jobPct"></span>
+      </div>
+
+      <section id="learnAgreeCard" class="privacy-bar hidden" data-i18n-aria="learn_share_title" aria-label="Learning &amp; privacy">
+        <span data-i18n="privacy_accept_q">Accept our privacy?</span>
+        <button type="button" id="btnPrivacyView" class="privacy-link" data-i18n="privacy_view">View privacy</button>
+        <button type="button" id="btnLearnDeny" class="btn small secondary" data-i18n="privacy_deny">Deny</button>
+        <button type="button" id="btnLearnAgree" class="btn small primary" data-i18n="privacy_accept">Accept</button>
+      </section>
+
+      <section id="wakeAskCard" class="approval-card hidden" data-i18n-aria="wake_ask_title" aria-label="Call Orbital by voice?">
+        <h2 data-i18n="wake_ask_title">Call Orbital by voice?</h2>
+        <p class="muted" data-i18n="wake_ask_text"></p>
+        <div class="row">
+          <button type="button" id="btnWakeAskYes" class="btn primary grow" data-i18n="wake_ask_yes">Turn on</button>
+          <button type="button" id="btnWakeAskNo" class="btn secondary grow" data-i18n="wake_ask_no">Not now</button>
+        </div>
+      </section>
+
+      <!-- Brain panel: brain select/connect, AI Connect, Local LLM,
+           Brain Update, learned items. NO other settings here. -->
+      <details id="brainPanelBox" class="settings">
+        <summary data-i18n="brain_title">Brain</summary>
+        <div class="settings-body">
+          <div class="setting-row">
+            <span data-i18n="connect_title">Connect Muse</span>
+            <button type="button" id="btnMuseConfigure" class="btn small primary" data-i18n="configure_muse">Configure</button>
+            <button type="button" id="btnBrainDisconnect" class="btn small secondary" disabled data-i18n="connect_disconnect">Disconnect</button>
+          </div>
+          <div class="sub-box collapsible" id="aiBox">
+            <h3 class="section-heading"><button type="button" class="section-head" id="aiSectionToggle" aria-expanded="false" aria-controls="aiSectionBody"><span class="section-title" data-i18n="ai_title">AI Connect</span><span class="section-status" id="aiSectionStatus"></span><span class="section-chevron" aria-hidden="true">&#8250;</span></button></h3>
+            <div class="section-body" id="aiSectionBody"><div class="section-body-inner">
+              <div id="aiProviderList"></div>
+            </div></div>
+          </div>
+
+          <div class="sub-box collapsible" id="llmBox">
+            <h3 class="section-heading"><button type="button" class="section-head" id="llmSectionToggle" aria-expanded="false" aria-controls="llmSectionBody"><span class="section-title" data-i18n="llm_title">Local LLM</span><span class="section-status" id="llmSectionStatus"></span><span class="section-chevron" aria-hidden="true">&#8250;</span></button></h3>
+            <div class="section-body" id="llmSectionBody"><div class="section-body-inner">
+            <p class="muted" id="llmStatus" data-i18n="llm_loading">Loading...</p>
+            <p class="hint" id="llmHint" data-i18n="llm_hint">Runs fully on this laptop — nothing leaves it.</p>
+            <div id="llmDownloadBox" class="hidden">
+              <div class="thin-progress">
+                <div class="thin-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="llmProgressTrack"><div class="thin-progress-bar" id="llmProgressBar"></div></div>
+                <span class="thin-progress-label" id="llmProgressLabel"></span>
+              </div>
+              <button type="button" id="btnLlmDownloadCancel" class="btn small secondary" data-i18n="cancel_download">Cancel download</button>
+            </div>
+            <p class="llm-subhead" data-i18n="llm_catalog">Models to download</p>
+            <div id="llmCatalog"></div>
+            <p class="llm-subhead" data-i18n="llm_installed">On this laptop</p>
+            <div id="llmInstalled"></div>
+            <label class="field-label llm-add-label" for="llmAddPath" data-i18n="llm_add_label">Your own model file</label>
+            <div class="llm-add-row">
+              <input id="llmAddPath" type="text" autocomplete="off" spellcheck="false" data-i18n-ph="llm_add_ph" placeholder="Paste the path to a .gguf file">
+              <button type="button" id="btnLlmAdd" class="btn small secondary" data-i18n="llm_add">Add</button>
+            </div>
+            <div class="inline-row llm-actions">
+              <button type="button" id="btnLlmGpu" class="btn small secondary hidden"></button>
+              <button type="button" id="btnLlmUnload" class="btn small secondary hidden" data-i18n="llm_unload">Unload model</button>
+            </div>
+            </div></div>
+          </div>
+
+          <div class="sub-box" id="brainBox">
+            <h3 data-i18n="brain_title">Brain</h3>
+            <div class="brain-update">
+              
+              <div class="setting-row">
+                <span data-i18n="learning_label">Learning</span>
+                <label class="switch"><input type="checkbox" id="chkLearning" data-i18n-aria="learning_label" aria-label="Learning" checked><span></span></label>
+              </div>
+              <div class="row">
+                <button type="button" id="btnLearned" class="btn secondary grow" data-i18n="learning_view">What learned</button>
+                <button type="button" id="btnLearnedClear" class="btn secondary grow" data-i18n="learning_delete">Delete learned</button>
+              </div>
+              <div id="learnedList" class="hidden"></div>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <!-- Updates panel: Orbital Update + Brain Update together -->
+      <details id="updatesPanelBox" class="settings">
+        <summary data-i18n="update_button">Update</summary>
+        <div class="settings-body">
+          <div class="sub-box" id="updatesBox">
+            <h3 data-i18n="updates_title">Orbital Update</h3>
+            <p class="muted" id="updateMessage" data-i18n="update_idle" role="status" aria-live="polite">Check if a newer version is ready.</p>
+            <p class="muted hidden" id="updateNotes"></p>
+            <div id="updateProgress" class="thin-progress hidden">
+                <div class="thin-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="updateProgressTrack"><div class="thin-progress-bar" id="updateProgressBar"></div></div>
+                <span class="thin-progress-label" id="updateProgressLabel"></span>
+              </div>
+              
+            <div class="inline-row">
+              <button type="button" id="btnCheckUpdate" class="btn secondary grow" data-i18n="check_update">Check for updates</button>
+              <button type="button" id="btnApplyUpdate" class="btn primary grow hidden" data-i18n="install_update">Install update</button>
+              <button type="button" id="btnLaterUpdate" class="btn secondary grow hidden" data-i18n="update_later">Later</button>
+              <button type="button" id="btnCancelUpdate" class="btn secondary grow hidden" data-i18n="cancel">Cancel</button>
+            </div>
+          </div>
+          <div class="sub-box" id="brainUpdateBox">
+            <h3 data-i18n="brain_update_title">Brain Update</h3>
+            <p class="hint" id="brainCurrentVersion"></p>
+            <div class="brain-update">
+              <p class="muted" id="brainUpdateMessage" data-i18n="brain_update_idle">Brain updates separately from the app.</p>
+              <div id="brainProgress" class="thin-progress hidden">
+                <div class="thin-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="brainProgressTrack"><div class="thin-progress-bar" id="brainProgressBar"></div></div>
+                <span class="thin-progress-label" id="brainProgressLabel"></span>
+              </div>
+              <div class="row">
+                <button type="button" id="btnBrainUpdate" class="btn primary grow" data-i18n="brain_update_title">Brain Update</button>
+                <button type="button" id="btnBrainRollback" class="btn secondary grow hidden" data-i18n="brain_rollback">Previous brain</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Settings: collapsed by default -->
+      <details id="settingsBox" class="settings">
+        <summary data-i18n="settings_title">Settings</summary>
+        <div class="settings-body">
+      <div class="setting-row"><span data-i18n="update_button">Update</span>
+        <button type="button" id="btnSettingsUpdate" class="btn small secondary" data-i18n="update_button">Update</button></div>
+      <div class="guide-row">
+        <span class="guide-label" data-i18n="mode_label">Mode</span>
+        <div class="segmented" role="group" data-i18n-aria="guide_do_aria" aria-label="Guide or Do">
+          <button type="button" id="btnGuide" class="seg-btn" aria-pressed="false" data-i18n="guide">Guide</button>
+          <button type="button" id="btnDo" class="seg-btn" aria-pressed="true" data-i18n="do">Do</button>
+        </div>
+      </div>
+      <div class="setting-row"><span data-i18n="control_mode">Control</span>
+        <select id="selControlMode" data-i18n-aria="control_mode" aria-label="Control"><option value="do" data-i18n="control_do">Do</option><option value="guide" data-i18n="control_guide">Guide</option><option value="readonly" data-i18n="control_readonly">Read-only</option><option value="background" data-i18n="control_background">Background</option></select></div>
+      <div class="setting-row"><span data-i18n="safety_level">Approvals</span>
+        <select id="selSafetyLevel" data-i18n-aria="safety_level" aria-label="Approvals"><option value="smart" data-i18n="safety_smart">Smart</option><option value="ask" data-i18n="safety_ask">Ask every time</option></select></div>
+      <div class="setting-row"><span data-i18n="share_scope">Screen share</span>
+        <select id="selShareScope" data-i18n-aria="share_scope" aria-label="Screen share"><option value="full" data-i18n="share_full">Full screen</option><option value="window" data-i18n="share_window">One window</option><option value="area" data-i18n="share_area">Center area</option></select></div>
+      <div class="setting-row hidden" id="shareWindowRow"><label for="shareWindowName" data-i18n="share_window_label">Window title</label><input id="shareWindowName" type="text" data-i18n-ph="share_window_ph" data-i18n-aria="share_window_label" aria-label="Window title" placeholder="Window title contains…"></div>
+      <p class="hint hidden" id="shareAreaHint" data-i18n="share_area_hint">Center area is shared. A custom area you set before is kept.</p>
+      <div class="setting-row"><span data-i18n="dual_check">Dual-check before acting</span>
+        <label class="switch"><input type="checkbox" id="chkDualCheck" data-i18n-aria="dual_check" aria-label="Dual-check before acting" checked><span></span></label></div>
+      <div class="inline-row compact-row">
+        <button type="button" id="btnDoctor" class="btn small secondary" data-i18n="doctor">Check my setup</button>
+        <button type="button" id="btnUndoLast" class="btn small secondary" data-i18n="undo_last">Undo last</button>
+        <button type="button" id="btnReplayLast" class="btn small secondary" data-i18n="replay_last">Replay last</button>
+      </div>
+      <p class="hint" id="doctorResult" role="status" aria-live="polite"></p>
+
+          <div class="setting-row">
+            <span data-i18n="language_label">Language</span>
+            <div class="segmented">
+              <button type="button" id="setLangEn" class="seg-btn" aria-pressed="false" data-i18n="lang_en">English</button>
+              <button type="button" id="setLangBn" class="seg-btn" aria-pressed="false" data-i18n="lang_bn">Bangla</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span data-i18n="theme_label">Theme</span>
+            <div class="segmented">
+              <button type="button" id="setThemeNormal" class="seg-btn" aria-pressed="false" data-i18n="theme_normal">Normal</button>
+              <button type="button" id="setThemeGlass" class="seg-btn" aria-pressed="false" data-i18n="theme_glass">Glass</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span data-i18n="speed_label">Action speed</span>
+            <div class="segmented">
+              <button type="button" id="speedDeliberate" class="seg-btn" aria-pressed="false" data-i18n="speed_deliberate">Deliberate</button>
+              <button type="button" id="speedBalanced" class="seg-btn" aria-pressed="false" data-i18n="speed_balanced">Balanced</button>
+              <button type="button" id="speedFast" class="seg-btn" aria-pressed="false" data-i18n="speed_fast">Fast</button>
+            </div>
+          </div>
+          <div class="setting-block">
+            <label class="field-label" for="customInstructions" data-i18n="custom_instructions">Custom instructions</label>
+            <textarea id="customInstructions" rows="2" data-i18n-ph="custom_instructions_ph" placeholder="Tell Orbital how you like things done..."></textarea>
+          </div>
+          <div id="macPermBox" class="setting-block hidden">
+            <label class="field-label" data-i18n="mac_perm_title">Mac permissions</label>
+            <div id="macPermList"></div>
+            <div class="inline-row">
+              <button type="button" id="btnMacPermRecheck" class="btn secondary grow" data-i18n="mac_perm_recheck">Re-check</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span><span data-i18n="safe_mode">Safe Mode</span> <strong id="safeModeState">ON</strong></span>
+            <label class="switch"><input type="checkbox" id="chkSafeMode" data-i18n-aria="safe_mode" aria-label="Safe Mode" checked><span></span></label>
+          </div>
+          <div class="setting-row">
+            <span data-i18n="speak_replies">Speak replies aloud</span>
+            <label class="switch"><input type="checkbox" id="chkVoiceEnabled" data-i18n-aria="speak_replies" aria-label="Speak replies aloud"><span></span></label>
+          </div>
+          <div class="setting-row">
+            <span data-i18n="local_llm">Use extra local brain if available</span>
+            <label class="switch"><input type="checkbox" id="chkLocalLlm" data-i18n-aria="local_llm" aria-label="Use extra local brain if available"><span></span></label>
+          </div>
+
+          <div class="sub-box">
+            <h3 data-i18n="voice_title">Voice</h3>
+            <p class="muted" id="voiceSetupMessage" data-i18n="voice_hint">Tap Voice, speak, then tap again to finish.</p>
+            <div id="voiceDownloadBox" class="hidden">
+              <p class="muted" id="voiceDownloadText"></p>
+              <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="voiceProgressWrap">
+                <div class="progress-bar" id="voiceProgressBar"></div>
+              </div>
+              <button type="button" id="btnVoiceDownloadCancel" class="btn secondary" data-i18n="cancel_download">Cancel download</button>
+            </div>
+            <div class="inline-row compact-row">
+              <button type="button" id="btnVoiceRepair" class="btn small secondary" data-i18n="voice_repair">Voice repair</button>
+              <button type="button" id="btnVoiceDiag" class="btn small secondary" data-i18n="voice_diag_copy">Copy voice diagnostics</button>
+            </div>
+            <p class="hint" id="voiceDiag"></p>
+          <div class="setting-row compact">
+            <span data-i18n="voice_lang">Voice language</span>
+            <div class="segmented">
+              <button type="button" id="voiceLangAuto" class="seg-btn" aria-pressed="false" data-i18n="voice_lang_auto">Auto</button>
+              <button type="button" id="voiceLangEn" class="seg-btn" aria-pressed="false" data-i18n="lang_en">English</button>
+              <button type="button" id="voiceLangBn" class="seg-btn" aria-pressed="false" data-i18n="lang_bn">Bangla</button>
+            </div>
+          </div>
+            <audio id="lastRecAudio" controls class="hidden"></audio>
+            <div class="inline-row compact-row">
+              <button type="button" id="btnMicTest" class="btn small secondary grow" data-i18n="mic_test_btn">Mic test (3s)</button>
+              <button type="button" id="btnActionTest" class="btn small secondary grow" data-i18n="action_test_btn">Action test (mouse + click)</button>
+            </div>
+            <div class="mic-test">
+              <div id="micTestMeter" class="mic-meter hidden"><span id="micTestFill"></span></div>
+              <p class="muted hidden" id="micTestResult" role="status"></p>
+              <audio id="micTestAudio" controls class="hidden"></audio>
+            </div>
+            <div class="mic-test">
+              <div id="actionTestPad" class="action-pad hidden" data-i18n="action_test_pad">Test pad — Orbital will click here</div>
+              <p class="muted hidden" id="actionTestResult" role="status"></p>
+            </div>
+          </div>
+
+
+          <div class="sub-box" id="learningShareBox">
+            <h3 data-i18n="learn_share_title">Learning &amp; privacy</h3>
+            <div class="setting-row">
+              <span data-i18n="learn_share_label">Share anonymized learning</span>
+              <label class="switch"><input type="checkbox" id="chkLearningShare" data-i18n-aria="learn_share_label" aria-label="Share anonymized learning"><span></span></label>
+            </div>
+            <p class="muted" data-i18n="learn_share_desc">Chosen at first-run agreement; turn off anytime here. When on, only your instruction, mode, action, success/fail and corrections are queued anonymized on this PC. Never screen, files, passwords, personal data or tokens. Nothing is collected or sent while off.</p>
+            <div class="inline-row">
+              <button type="button" id="btnLearnShareView" class="btn secondary grow" data-i18n="learn_share_view">View queue</button>
+              <button type="button" id="btnLearnShareClear" class="btn secondary grow" data-i18n="learn_share_clear">Delete queue</button>
+            </div>
+            <div id="learnShareList" class="hidden"></div>
+          </div>
+
+
+          <div class="setting-row compact">
+            <span data-i18n="voice_mode">Voice mode</span>
+            <div class="inline-row compact-row" role="radiogroup" data-i18n-aria="voice_mode" aria-label="Voice mode">
+              <label class="mode-chip"><input type="radio" name="voiceMode" id="voiceModeWake" value="wake"> <span data-i18n="voice_mode_wake">Wake</span></label>
+              <label class="mode-chip"><input type="radio" name="voiceMode" id="voiceModeManual" value="manual"> <span data-i18n="voice_mode_manual">Manual</span></label>
+            </div>
+          </div>
+          <button type="button" id="btnQuit" class="btn secondary" data-i18n="quit_btn">Quit Orbital</button>
+          <p class="version-line"><span data-i18n="version_label">Version</span> <span id="versionTag"></span></p>
+        </div>
+      </details>
+    </section>
+
+    <!-- v7.23 Ctrl+K palette: every action by name, both surfaces -->
+    <div id="palette" class="palette hidden" role="dialog" aria-modal="true" data-i18n-aria="palette_aria" aria-label="Command palette">
+      <input id="paletteInput" type="text" data-i18n-ph="palette_ph" data-i18n-aria="palette_ph" aria-label="Type an action…" placeholder="Type an action…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list">
+      <div id="paletteList" class="palette-list" role="listbox" data-i18n-aria="palette_aria" aria-label="Command palette"></div>
+    </div>
+  </main>
+
+  <!-- Connect helper download consent -->
+  <dialog id="connectConsentDialog" class="dialog">
+    <h2 data-i18n="connect_setup_title">One small download</h2>
+    <p class="muted" id="connectConsentText"></p>
+    <div class="inline-row">
+      <button type="button" id="btnConnectConsentYes" class="btn primary grow" data-i18n="download">Download</button>
+      <button type="button" id="btnConnectConsentNo" class="btn secondary grow" data-i18n="not_now">Not now</button>
+    </div>
+  </dialog>
+
+  <!-- v7.23.3 close confirm: Allow fully quits, Cancel stays -->
+  <dialog id="closeConfirmDialog" class="dialog">
+    <h2 data-i18n="close_confirm_title">Close Orbital?</h2>
+    <p class="muted" data-i18n="close_confirm_text">Orbital will fully close. Nothing will run in the background.</p>
+    <div class="inline-row">
+      <button type="button" id="btnCloseAllow" class="btn primary grow" data-i18n="allow">Allow</button>
+      <button type="button" id="btnCloseCancel" class="btn secondary grow" data-i18n="cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="orb.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

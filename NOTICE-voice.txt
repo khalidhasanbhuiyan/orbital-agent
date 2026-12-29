@@ -1,0 +1,1 @@
+Voice improvements informed by open-source practice: whisper.cpp (MIT), Silero VAD (MIT), openWakeWord (Apache-2.0), faster-whisper (MIT), Parakeet (CC-BY-4.0). Own implementation; no code copied.

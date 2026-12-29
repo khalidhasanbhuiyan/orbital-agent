@@ -1,0 +1,7 @@
+Orbital v7.27 feature ideas were inspired by open-source Skydive
+alternatives: Dive Makeup (Apache-2.0), Anil-matcha/open-skydive
+(MIT), Valen-Team/open-skydive (Apache-2.0),
+Steelman-Labs/open-skydive (Apache-2.0), ThinkFlowLab/openSkydive
+(Apache-2.0), Freefall (MIT), Opensky (MIT). No code was copied;
+Orbital's implementations are its own. See
+docs/SKYDIVE-ALTERNATIVES.md.

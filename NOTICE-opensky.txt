@@ -1,0 +1,42 @@
+Opensky — design adoption notice
+=================================
+
+Orbital Agent's exact local fast-command layer (internal/fastcmd/) and
+the controlling-system design in docs/OPENSKY-ADOPTION.md were adapted
+from Opensky, an open-source desktop agent:
+
+  https://github.com/saadkamal/opensky
+
+What was adopted is design, reimplemented in original Go code: the
+exact whole-phrase local command set and its amounts/limits (scroll
+600/200, numbers overlay cap 48), the "a little more" follow-up rule,
+key-chord canonicalization with a platform "primary" key, saved
+workflows with expect checks, and the input-guard / hotkey safety
+rules described in docs/OPENSKY-ADOPTION.md. No Opensky source code
+is copied into Orbital Agent.
+
+Opensky is distributed under the MIT License, reproduced below.
+
+----------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Saad Kamal and Opensky contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

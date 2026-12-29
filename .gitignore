@@ -1,0 +1,7 @@
+dist/
+dist-mac/
+publish-*/
+mockups/
+*.exe
+*.gguf
+*.part
