@@ -129,6 +129,7 @@ func TestV68ExclusiveBrainSelection(t *testing.T) {
 	})
 
 	// --- Muse selected: queue only, no provider, no local steps ---
+	markMuseConnectedForTest(a)
 	post("/api/brain/select", `{"brain":"muse"}`)
 	before := providerHits.Load()
 	out = post("/api/chat", `{"text":"open browser","voice":true}`)
