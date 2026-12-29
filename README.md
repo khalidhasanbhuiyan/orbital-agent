@@ -133,7 +133,7 @@ truthfully which brain is active. Orbital never silently switches brains.
 3. Tap **Copy** and paste the details to Muse in chat.
 
 Then Muse can see and control the computer through Orbital, and questions
-you ask in Orbital are answered by Muse in Orbital's personality. Connected with your Muse AI, Orbital understands all languages — speak or type in any language, not only English and Bangla. If
+you ask in Orbital are answered by Muse in Orbital's personality. Connected with your Muse AI, Orbital understands all languages — speak or type in any language, not only English and Bangla. Your Muse AI is free — other AI brains may need a paid plan or API key. If
 something fails, Orbital says what stage failed in plain language, with
 **Retry** and **Diagnostics**.
 
