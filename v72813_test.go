@@ -11,7 +11,7 @@ import (
 // segmented sliding thumb, toast/popover/dialog motion, theme
 // crossfade. Dead orbit-cute/orb-breathe CSS removed.
 func TestV72813P0Animation(t *testing.T) {
-	if config.Version != "7.28.19" {
+	if config.Version != "7.28.21" {
 		t.Fatal(config.Version)
 	}
 	cssB, _ := os.ReadFile("internal/web/static/style.css")
