@@ -125,7 +125,7 @@ truthfully which brain is active. Orbital never silently switches brains.
 | **OpenRouter** | Free-model picker for connected online brains. |
 | **Other AI** | Connect other providers with your own secure keys. |
 
-### Connect Muse
+### Connect with your Muse AI
 
 1. Tap **Connect** beside the Brain selector.
 2. Wait for **Ready** (Orbital sets everything up itself — no PowerShell,
@@ -133,7 +133,7 @@ truthfully which brain is active. Orbital never silently switches brains.
 3. Tap **Copy** and paste the details to Muse in chat.
 
 Then Muse can see and control the computer through Orbital, and questions
-you ask in Orbital are answered by Muse in Orbital's personality. With Muse connected, Orbital understands all languages — speak or type in any language, not only English and Bangla. If
+you ask in Orbital are answered by Muse in Orbital's personality. Connected with your Muse AI, Orbital understands all languages — speak or type in any language, not only English and Bangla. If
 something fails, Orbital says what stage failed in plain language, with
 **Retry** and **Diagnostics**.
 
