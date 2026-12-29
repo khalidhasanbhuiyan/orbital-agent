@@ -97,7 +97,7 @@ func TestV7233QueuePrunePerAccessor(t *testing.T) {
 // Frontend contract: separate Brain/Settings, sidebar hierarchy,
 // titlebar, close confirm, connect strip row, auto-connect.
 func TestV7233FrontendContract(t *testing.T) {
-	if config.Version != "7.28.17" {
+	if config.Version != "7.28.18" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	html, _ := os.ReadFile("internal/web/static/index.html")
