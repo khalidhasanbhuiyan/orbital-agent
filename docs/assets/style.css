@@ -456,3 +456,23 @@ li{margin:6px 0}
 .table-wrap td:last-child .btn{display:flex;justify-content:center;width:100%;padding:12px}}
 [data-theme="light"] .menu-btn{color:#14202e;border-color:rgba(20,32,46,.25)}
 .brand-orb-img{width:40px;height:40px;flex:none;display:block}
+.orb-stage{cursor:pointer;outline:none}
+.orb-stage:focus-visible{outline:3px solid var(--accent-2,#5eead4);outline-offset:6px;border-radius:50%}
+.expr{transition:opacity .35s}
+.orb-eyes,.orb-mouth,.orb-blush{transition:opacity .35s,transform .35s}
+.orb-stage[data-expr="joy"] .expr-joy,.orb-stage[data-expr="lazy"] .expr-lazy,.orb-stage[data-expr="thinking"] .expr-think,.orb-stage[data-expr="wink"] .expr-wink{opacity:1}
+.orb-stage[data-expr="joy"] .orb-eyes,.orb-stage[data-expr="joy"] .orb-mouth{opacity:0}
+.orb-stage[data-expr="joy"] .orb-svg{animation:orbJoy .7s ease-in-out infinite alternate}
+@keyframes orbJoy{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.orb-stage[data-expr="lazy"] .orb-eyes{animation:none;transform:scaleY(.32)}
+.orb-stage[data-expr="lazy"] .orb-mouth{opacity:0}
+.orb-stage[data-expr="lazy"] .orb-svg{animation:orbLazy 3.2s ease-in-out infinite alternate}
+@keyframes orbLazy{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(4px)}}
+.orb-stage[data-expr="thinking"] .orb-eyes{animation:none;transform:translate(7px,-7px)}
+.orb-stage[data-expr="thinking"] .orb-mouth{opacity:0}
+.orb-stage[data-expr="thinking"] .tdot{animation:tdotPulse 1.1s ease-in-out infinite alternate}
+.orb-stage[data-expr="thinking"] .tdot:nth-child(3){animation-delay:.2s}.orb-stage[data-expr="thinking"] .tdot:nth-child(4){animation-delay:.4s}
+@keyframes tdotPulse{from{opacity:.35}to{opacity:1}}
+.orb-stage[data-expr="wink"] .orb-eyes ellipse:first-child,.orb-stage[data-expr="wink"] .orb-eyes circle:first-of-type{opacity:0}
+.orb-stage[data-expr="cute"] .orb-blush{opacity:1}
+@media(prefers-reduced-motion:reduce){.orb-stage .orb-svg,.orb-stage .tdot{animation:none!important}}
