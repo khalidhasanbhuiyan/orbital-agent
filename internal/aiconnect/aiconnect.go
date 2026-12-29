@@ -62,7 +62,7 @@ var Providers = []Provider{
 	{ID: "orbital", Name: "Orbital Core (built-in)", Auth: "none", ChatCapable: true,
 		HelpEN: "Built-in offline brain. No login, no key, always available.",
 		HelpBN: "ভেতরে থাকা অফলাইন ব্রেন। লগইন বা কী লাগে না, সবসময় আছে।"},
-	{ID: "muse", Name: "Muse (bridge)", Auth: "bridge", ChatCapable: false,
+	{ID: "muse", Name: "Muse AI", Auth: "bridge", ChatCapable: false,
 		HelpEN: "Pair through Connect Muse: copy the connect details and paste them to Muse. Risky actions still need your local Allow.",
 		HelpBN: "Connect Muse দিয়ে জোড়া লাগান: তথ্য কপি করে Muse-এ পেস্ট করুন। ঝুঁকিপূর্ণ কাজে আপনার নিজের অনুমতি লাগবেই।"},
 	{ID: "openrouter", Name: "OpenRouter", Auth: "oauth", LoginLabel: "Login with OpenRouter", ChatCapable: true,
