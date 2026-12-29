@@ -35,7 +35,7 @@ reveals.forEach(function(el){io.observe(el);});}else{reveals.forEach(function(el
 setTimeout(function(){document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});},350);
 // Orb expressions: cute -> joy -> thinking -> lazy -> wink, click to change
 (function(){var stage=document.querySelector('.orb-stage[data-expr]');if(!stage)return;
-var exprs=['cute','joy','thinking','lazy','wink'],i=0,timer=null,visible=true;
+var exprs=['cute','joy','listening','thinking','speaking','sleepy','success'],i=0,timer=null,visible=true;
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function show(n){i=(n+exprs.length)%exprs.length;stage.setAttribute('data-expr',exprs[i]);
 stage.setAttribute('aria-label','Orbital orb, '+exprs[i]+' expression. Activate to change expression');}

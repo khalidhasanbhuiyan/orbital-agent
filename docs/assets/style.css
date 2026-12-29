@@ -498,3 +498,13 @@ footer a:hover{transform:translateY(-1px)}
 .dl-opt{transition:transform .25s ease,background-color .45s ease,border-color .45s ease}
 .dl-opt:hover{transform:translateY(-3px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.orb-stage[data-expr="sleepy"] .expr-lazy,.orb-stage[data-expr="listening"] .expr-listen,.orb-stage[data-expr="speaking"] .expr-speak,.orb-stage[data-expr="success"] .expr-success{opacity:1}
+.orb-stage[data-expr="sleepy"] .orb-eyes{animation:none;transform:scaleY(.08)}
+.orb-stage[data-expr="sleepy"] .orb-mouth{opacity:0}
+.orb-stage[data-expr="listening"] .orb-mouth,.orb-stage[data-expr="speaking"] .orb-mouth,.orb-stage[data-expr="success"] .orb-eyes{opacity:0}
+.orb-stage[data-expr="listening"] .orb-svg{transform:scale(1.06)}
+.orb-stage[data-expr="speaking"] .speak-mouth{animation:speakMouth .45s ease-in-out infinite alternate;transform-origin:0 26px}
+@keyframes speakMouth{from{transform:scaleY(.65)}to{transform:scaleY(1.15)}}
+.orb-stage[data-expr="thinking"] .orb-svg{filter:sepia(.35) hue-rotate(-18deg) saturate(1.2)}
+@media(prefers-reduced-motion:reduce){.orb-stage .speak-mouth{animation:none!important}}
