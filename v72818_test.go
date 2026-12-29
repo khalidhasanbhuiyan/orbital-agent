@@ -69,7 +69,7 @@ func TestV72818SplashAndSelectorContract(t *testing.T) {
 	if strings.Contains(string(i18n), "(bridge)") || strings.Contains(string(i18n), "(ব্রিজ)") {
 		t.Error("bridge suffix must be gone")
 	}
-	if config.Version != "7.28.18" {
+	if config.Version != "7.28.19" {
 		t.Fatalf("version %q", config.Version)
 	}
 	_ = time.Now()
