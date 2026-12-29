@@ -17,14 +17,14 @@ entries are illustrative.*
 
 ## Download
 
-Current release: **v7.28.12** (Windows).
+Current release: **v7.28.13** (Windows).
 
 | Download | Size | Link |
 |---|---|---|
-| **Orbital Setup** (recommended, permanent install) | 43.4 MB | [OrbitalSetup.exe](https://github.com/khalidhasanbhuiyan/orbital-agent/releases/download/v7.28.12/OrbitalSetup.exe) |
-| Orbital portable | 41.4 MB | [OrbitalAgent.exe](https://github.com/khalidhasanbhuiyan/orbital-agent/releases/download/v7.28.12/OrbitalAgent.exe) |
+| **Orbital Setup** (recommended, permanent install) | 43.4 MB | [OrbitalSetup.exe](https://github.com/khalidhasanbhuiyan/orbital-agent/releases/download/v7.28.13/OrbitalSetup.exe) |
+| Orbital portable | 41.4 MB | [OrbitalAgent.exe](https://github.com/khalidhasanbhuiyan/orbital-agent/releases/download/v7.28.13/OrbitalAgent.exe) |
 | Orbital Brain v6 (offline brain package, ~1.1 GB GGUF) | ~1.1 GB | [orbital-brain-v6.gguf](https://github.com/khalidhasanbhuiyan/orbital-brain/releases/download/brain-v6.0.0/orbital-brain-v6.gguf) |
-| Release notes | — | [v7.28.12 release](https://github.com/khalidhasanbhuiyan/orbital-agent/releases/tag/v7.28.12) |
+| Release notes | — | [v7.28.13 release](https://github.com/khalidhasanbhuiyan/orbital-agent/releases/tag/v7.28.13) |
 | Supported Local LLM models | — | [Models page](https://khalidhasanbhuiyan.github.io/orbital-agent/models.html) |
 
 **Requirements:** Windows 10/11 (64-bit). 8 GB RAM is comfortable for the
@@ -257,7 +257,7 @@ pass evaluation, with rollback if they don't.
 ## Honest status
 
 Orbital is **in active development**. The current Windows release is
-v7.28.12 with Brain v6; implemented features are covered by automated
+v7.28.13 with Brain v6; implemented features are covered by automated
 tests, and **real-laptop verification is ongoing** (installer
 shortcuts/autostart, wake-word accuracy, Local LLM speed, Bangla quality).
 Mac and Android editions are in development and are not production
