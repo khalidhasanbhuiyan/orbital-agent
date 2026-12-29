@@ -1,15 +1,15 @@
-// Liquid Glass theme: Auto (system) / Light / Dark, like the Orbital app
-(function(){var modes=['dark','light','auto'],labels={auto:'◐',light:'☀',dark:'🌙'};
-var saved='dark';try{saved=localStorage.getItem('orbital-theme')||'dark';}catch(e){}
-if(modes.indexOf(saved)<0)saved='dark';
+// Liquid Glass theme: one-click Dark / Light toggle with rotate animation
+(function(){var labels={light:'☀',dark:'🌙'};
 var mq=matchMedia('(prefers-color-scheme: light)');
-function apply(){var resolved=saved==='auto'?(mq.matches?'light':'dark'):saved;
+var saved='dark';try{saved=localStorage.getItem('orbital-theme')||'dark';}catch(e){}
+if(saved!=='light'&&saved!=='dark')saved=(saved==='auto'&&mq.matches)?'light':'dark';
+function apply(){var resolved=saved;
 document.documentElement.setAttribute('data-theme',resolved);
 var b=document.getElementById('themeBtn');if(b){b.textContent=labels[saved];b.title='Theme: '+saved;b.setAttribute('aria-label','Theme: '+saved+'. Activate to change.');}}
 var header=document.querySelector('.site-header');
 if(header){var btn=document.createElement('button');btn.id='themeBtn';btn.className='theme-btn';
-btn.setAttribute('aria-label','Theme: auto, light or dark');btn.textContent=labels[saved];
-btn.addEventListener('click',function(){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin');saved=modes[(modes.indexOf(saved)+1)%3];
+btn.setAttribute('aria-label','Theme: dark or light');btn.textContent=labels[saved];
+btn.addEventListener('click',function(){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin');saved=(saved==='dark'?'light':'dark');
 try{localStorage.setItem('orbital-theme',saved);}catch(e){}apply();});
 header.appendChild(btn);}
 if(mq.addEventListener)mq.addEventListener('change',apply);
