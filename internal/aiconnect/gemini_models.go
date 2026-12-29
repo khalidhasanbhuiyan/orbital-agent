@@ -2,7 +2,7 @@ package aiconnect
 
 import "strings"
 
-// Gemini model catalog (v7.21). IDs verified 2026-12-25 against the
+// Gemini model catalog. IDs verified 2026-12-25 against the
 // current Gemini lineup (Google AI Studio models page as reported
 // Dec 19-24, 2026): Helium is the current fast default, Carbon the
 // strongest, Neon balanced, Hydrogen the previous fast model, 3.8

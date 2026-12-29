@@ -14,11 +14,11 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v7.15 Live Voice: session state route, Stop ends the call, UI
+// Live Voice: session state route, Stop ends the call, UI
 // contract (button/state/barge-in/all-brain spoken paths), and a
 // barged-in provider plan never executes.
 func TestV715LiveVoiceRouteAndStop(t *testing.T) {
-	if config.Version != "7.28.15" {
+	if config.Version != "7.28.17" {
 		t.Fatalf("version %q", config.Version)
 	}
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
@@ -115,7 +115,7 @@ func TestV715LiveVoiceUIContract(t *testing.T) {
 func TestV715BargedProviderPlanNeverExecutes(t *testing.T) {
 	// Cancelled context (barge-in abort) + a plan that would open an
 	// app: reply must be Stopped with no steps executed. Uses the
-	// v7.0 fake-provider harness pattern via a cancelled ctx on an
+	// fake-provider harness pattern via a cancelled ctx on an
 	// unconnected provider first (no execution either way), then the
 	// guard itself is asserted in source order: ctx check precedes
 	// ContinuePlan in both provider and LLM brains.

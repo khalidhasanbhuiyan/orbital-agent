@@ -157,7 +157,7 @@ const (
 	gwlExStyle = -20
 
 	swHide     = 0
-	swMinimize = 6 // SW_MINIMIZE: real minimize to taskbar (v7.23.3)
+	swMinimize = 6 // SW_MINIMIZE: real minimize to taskbar
 	swShowNA   = 8
 	swRestore  = 9
 
@@ -235,7 +235,7 @@ var hwndTopmost = ^uintptr(0)   // HWND_TOPMOST (-1)
 var hwndNoTopmost = ^uintptr(1) // HWND_NOTOPMOST (-2)
 
 // zOrderForState: floating states pin topmost; the big normal
-// window explicitly leaves the topmost band (v7.23.3).
+// window explicitly leaves the topmost band.
 func zOrderForState(state PillState) uintptr {
 	if ZOrderFor(state) == ZOrderNoTopmost {
 		return hwndNoTopmost
@@ -365,7 +365,7 @@ type Manager struct {
 	restyleRunning  bool
 	native          bool // v4: pill HWND is our own WebView2 window
 	trayIcon        uintptr
-	maximized       bool // v7.23.3 manual work-area maximize (big only)
+	maximized       bool // manual work-area maximize (big only)
 	savedRect       rect // pre-maximize rect, restored on toggle
 	hasSavedRect    bool
 	minimized       bool    // SW_MINIMIZE in effect (taskbar restore)
@@ -482,7 +482,7 @@ func (m *Manager) Close() {
 	m.mu.Unlock()
 	// Always close the pill window too (even if Start never completed):
 	// WM_CLOSE to the WebView2 HWND, never leave a zombie pill.
-	// v7.23.3: open the WM_CLOSE gate first — this is the real quit.
+	// open the WM_CLOSE gate first — this is the real quit.
 	m.allowClose.Store(true)
 	if pill != 0 {
 		procPostMessageW.Call(pill, wmClose, 0, 0)
@@ -891,7 +891,7 @@ func (m *Manager) showTrayMenu(host uintptr) {
 		p, _ := syscall.UTF16PtrFromString(label)
 		procAppendMenuW.Call(menu, mfString, id, uintptr(unsafe.Pointer(p)))
 	}
-	// v5.4: tray labels in the selected language only.
+	// tray labels in the selected language only.
 	if m.cb.Language != nil && m.cb.Language() == "bn" {
 		add(menuShow, "দেখান / লুকান")
 		add(menuSettings, "সেটিংস")
@@ -1242,7 +1242,7 @@ func (m *Manager) paintOverlay(hwnd uintptr) {
 
 // --- Pill window -----------------------------------------------------------
 //
-// v3.6: the window is identified by PID+visible+browser-class+title (never
+// the window is identified by PID+visible+browser-class+title (never
 // title alone), maximize is stripped, size is DPI-scaled and clamped to a
 // min/max band, and a restyle enforcement loop keeps it that way — Edge
 // restoring a tiny/maximized placement from its profile, or re-asserting
@@ -1401,7 +1401,7 @@ func roundWindowCorners(hwnd uintptr, w, h, dpi int, state PillState) {
 }
 
 // applyWindowMode flips the ex-style + z-order band for state
-// (v7.23.3): big = normal window (APPWINDOW, not topmost, taskbar
+// : big = normal window (APPWINDOW, not topmost, taskbar
 // button); orb/pill/ask/expanded = topmost tool-window. The
 // captioned fallback keeps whatever style it already has.
 func (m *Manager) applyWindowMode(hwnd uintptr, state PillState) {
@@ -1453,8 +1453,8 @@ func (m *Manager) placeWindow(hwnd uintptr, state PillState, keepCentre bool) bo
 				int(r.Right-r.Left), int(r.Bottom-r.Top))
 		}
 	}
-	// v7.8: orb/pill/Ask dock top-right corner; panel centres.
-	// v7.23: big window centres both axes, always (keepCentre ignored).
+	// orb/pill/Ask dock top-right corner; panel centres.
+	// big window centres both axes, always (keepCentre ignored).
 	x, y := DockPosition(state, sw, w)
 	if state == PillBig && keepCentre {
 		// Already big (enforce/drag): keep the user's position,
@@ -1485,7 +1485,7 @@ func (m *Manager) placeWindow(hwnd uintptr, state PillState, keepCentre bool) bo
 				int(r.Right)-w, int(r.Top))
 		}
 	}
-	// v7.28.15 eased window morph: interpolate the native rect in
+	// eased window morph: interpolate the native rect in
 	// ~160ms (10 steps) instead of a jump. Aborts if state moved on;
 	// final exact placement + band verify below still owns truth.
 	if r0, ok := m.pillRect(); ok {
@@ -1760,7 +1760,7 @@ func (m *Manager) MovePill(dx, dy int, end bool) (x, y int, zone SnapZone, err e
 		// Snap zones are primary-screen docks; a floating window
 		// dropped on another monitor stays where the user put it.
 		// Floating states snap to a top dock; the big normal window
-		// stays exactly where the user dragged it (v7.23.3).
+		// stays exactly where the user dragged it.
 		nx, ny, zone = SnapPosition(metric(smCXScreen), metric(smCYScreen),
 			int(r.Right-r.Left), int(r.Bottom-r.Top), nx, ny)
 	}

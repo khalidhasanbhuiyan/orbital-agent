@@ -14,7 +14,7 @@
 <body data-mode="big">
   <div id="bootBanner" style="background:#212121;color:#fff;padding:14px;font-family:Segoe UI,sans-serif" data-i18n="boot_loading">Orbital is loading...</div>
   <main class="shell" id="shell">
-    <!-- v7.23 big-window sidebar (visible only in big mode; every
+    <!-- big-window sidebar (visible only in big mode; every
          entry wired to an existing handler, no dead buttons) -->
     <nav class="big-sidebar" id="bigSidebar" aria-label="Orbital">
       <div class="big-brand"><span class="big-brand-orb" aria-hidden="true"></span><span>Orbital</span></div>
@@ -37,7 +37,7 @@
         <div id="navRecentList" class="nav-recent-list"></div>
       </div>
       <div class="nav-spacer"></div>
-      <!-- Bottom-left: Settings directly (v7.23.5) -->
+      <!-- Bottom-left: Settings directly -->
       <div class="nav-profile-menu">
         <button type="button" id="navSettings" class="nav-profile" aria-expanded="false" data-i18n-aria="settings_title" aria-label="Settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span class="nav-profile-name" data-i18n="settings_title">Settings</span>
@@ -207,7 +207,7 @@
         <button type="button" class="suggest-chip" data-chip="chip_numbers" data-i18n="chip_numbers">Show numbers</button>
       </div>
       <div id="chatStream" class="chat-stream" role="log" aria-live="polite"></div>
-      <!-- v7.23: ONE queue line outside the chat stream (count +
+      <!-- ONE queue line outside the chat stream (count +
            state + oldest age); never per-command waiting bubbles -->
       <div id="queueStatus" class="queue-status hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-live="polite">
         <span id="queueStatusText"></span>
@@ -477,7 +477,7 @@
       </details>
     </section>
 
-    <!-- v7.23 Ctrl+K palette: every action by name, both surfaces -->
+    <!-- Ctrl+K palette: every action by name, both surfaces -->
     <div id="palette" class="palette hidden" role="dialog" aria-modal="true" data-i18n-aria="palette_aria" aria-label="Command palette">
       <input id="paletteInput" type="text" data-i18n-ph="palette_ph" data-i18n-aria="palette_ph" aria-label="Type an action…" placeholder="Type an action…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list">
       <div id="paletteList" class="palette-list" role="listbox" data-i18n-aria="palette_aria" aria-label="Command palette"></div>
@@ -494,7 +494,7 @@
     </div>
   </dialog>
 
-  <!-- v7.23.3 close confirm: Allow fully quits, Cancel stays -->
+  <!-- close confirm: Allow fully quits, Cancel stays -->
   <dialog id="closeConfirmDialog" class="dialog">
     <h2 data-i18n="close_confirm_title">Close Orbital?</h2>
     <p class="muted" data-i18n="close_confirm_text">Orbital will fully close. Nothing will run in the background.</p>

@@ -8,7 +8,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// Post-update health marker (v7.21.9): lives in Application
+// Post-update health marker: lives in Application
 // Support (config.HealthyMarkerPath), never beside the
 // executable. On Mac the executable is inside the signed
 // Orbital.app bundle — writing Orbital.healthy beside it broke

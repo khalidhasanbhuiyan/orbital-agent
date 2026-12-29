@@ -15,7 +15,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// Pending-update marker (v7.21): written before the install swap,
+// Pending-update marker: written before the install swap,
 // cleared by the NEW version once it is healthy, or cleared with a
 // one-time failure note if the old version is still running. This
 // ends the "Stopped: update not installed" loop: a failed update
@@ -59,7 +59,7 @@ func readPending() (pendingUpdate, bool) {
 }
 
 // ConfirmPendingUpdate is called by main once the server is up.
-// Returns a one-time user note: "updated" when this process IS the
+// Returns a one-time "updated" when this process IS the
 // new version, a specific failure note when the old version is
 // still running after an attempted install, "" otherwise. The
 // marker is always cleared here so nothing loops.

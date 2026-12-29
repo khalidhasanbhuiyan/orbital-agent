@@ -5,7 +5,7 @@
    translucent OVER that dark base, not over white. */
 
 :root {
-  /* v7.28.13 motion tokens (shared with website): spring only for
+  /* motion tokens (shared with website): spring only for
      orb/pill/toast/badge; everything else ease-out/in. */
   --mo-fast: 120ms;
   --mo-base: 180ms;
@@ -211,7 +211,7 @@ body[data-mode="expanded"] #btnExpand svg { transform: rotate(180deg); }
   transition: width 0.4s ease;
 }
 
-/* thin minimal update progress (v5.6): 3px bar, download -> install */
+/* thin minimal update progress: 3px bar, download -> install */
 .thin-progress { margin: 6px 0 8px; }
 .thin-progress-track { height: 3px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
 .thin-progress-bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.35s ease; }
@@ -254,7 +254,7 @@ body[data-mode="orb"] .expanded { display: none !important; }
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
   padding: 10px;
-  /* v6.2: THE one scroll area for the whole expanded panel.
+  /* THE one scroll area for the whole expanded panel.
      Chat, settings and AI list have no scrollbars of their own. */
   overflow-y: auto;
   overflow-x: hidden;
@@ -399,7 +399,7 @@ body[data-mode="orb"] .expanded { display: none !important; }
 .settings[open] summary::after { transform: rotate(90deg); }
 .settings-body {
   padding: 4px 0 6px;
-  /* v6.2: no nested scroll — panel scrolls as one */
+  /* no nested scroll — panel scrolls as one */
 }
 .setting-row {
   display: flex; align-items: center; justify-content: space-between;
@@ -466,12 +466,12 @@ html[data-theme="glass"] .dialog {
   .action-btn, .progress-bar, .waveform span, #btnExpand svg { transition: none; }
 }
 
-/* v3.2 AI Connect + Brain Manager (collapsed, simple) */
-/* v3.6 compact accordion rows: one-line name+status+buttons, descriptions
+/* AI Connect + Brain Manager (collapsed, simple) */
+/* compact accordion rows: one-line name+status+buttons, descriptions
    and config collapsed, v6.2: lists flow in the panel's single scroll area. */
 #aiProviderList {
   display: flex; flex-direction: column; gap: 6px; padding-right: 2px;
-  /* v6.2: no nested scroll — panel scrolls as one */
+  /* no nested scroll — panel scrolls as one */
 }
 .provider-card {
   border: 1px solid var(--border); border-radius: 14px;
@@ -502,7 +502,7 @@ html[data-theme="glass"] .dialog {
 .provider-card .btn.small { white-space: nowrap; }
 .badge.saved { color: #04202b; background: var(--accent-2); border-color: transparent; }
 
-/* v3.6 explicit drag handle: always visible grip, the reliable drag point */
+/* explicit drag handle: always visible grip, the reliable drag point */
 .drag-handle {
   flex: none; cursor: grab; touch-action: none; user-select: none;
   -webkit-user-select: none; padding: 14px 6px; color: var(--muted);
@@ -511,7 +511,7 @@ html[data-theme="glass"] .dialog {
 .drag-handle:active { cursor: grabbing; color: var(--text); }
 body[data-mode="orb"] .drag-handle { display: none; }
 
-/* v3.6 live mic level (RMS) meter in the pill + Settings mic test */
+/* live mic level (RMS) meter in the pill + Settings mic test */
 .mic-meter {
   height: 6px; margin-top: 6px; border-radius: 999px; overflow: hidden;
   background: rgba(255,255,255,0.12); border: 1px solid var(--border);
@@ -532,8 +532,8 @@ body[data-mode="orb"] .drag-handle { display: none; }
 
 @media (max-width: 380px) { .shell { padding: 3px; } .status-label { font-size: .92rem; } .action-label { font-size: .76rem; } .action-roman { display:none; } .btn { padding: 8px 12px; } }
 
-/* v5.8 brain selector + pill badge */
-/* v6.9: one line — status + active brain, truncated, never overlaps controls */
+/* brain selector + pill badge */
+/* one line — status + active brain, truncated, never overlaps controls */
 .brain-badge {
   flex: 0 1 auto; min-width: 0; max-width: 42%;
   color: var(--accent-2); font-size: 0.68rem; font-weight: 700; line-height: 1.25;
@@ -554,7 +554,7 @@ body[data-mode="ask"] .brain-top, body[data-mode="expanded"] .brain-top { displa
 }
 .brain-select option:disabled { color: var(--muted); }
 
-/* ===== v7.4 cute + minimal (user photos 2026-12-25) =====
+/* ===== v7.4 cute + minimal (=====
    Soft rounded, gentle motion, less space. Recording pill: small
    waveform, controls always visible/clickable, nothing overflows
    the 64px bar. */
@@ -605,7 +605,7 @@ body[data-mode="pill"] .connect-strip, body[data-mode="orb"] .connect-strip { di
 /* Recording bar: animation stays SMALL, every button stays visible */
 .pill-row { min-height: 42px; }
 .pill-controls { position: relative; z-index: 2; flex: none; }
-/* v7.5 stable pill: ONE geometry every phase */
+/* stable pill: ONE geometry every phase */
 .icon-btn { width: 32px; height: 32px; padding: 6px; }
 .orb-btn, .orb-btn canvas { width: 34px; height: 34px; }
 .pill-main { min-width: 72px; height: 42px; display: flex; flex-direction: column; justify-content: center; }
@@ -629,7 +629,7 @@ body[data-mode="pill"] #micMeter { display: none !important; } /* waveform is en
 .icon-btn.resume { color: #fff; background: var(--accent); }
 .icon-btn.resume:hover { background: #27a887; color: #fff; }
 
-/* Local LLM model manager (v7.6): same cute cards, one scroll only */
+/* Local LLM model manager: same cute cards, one scroll only */
 .llm-subhead { margin: 10px 0 5px; font-size: .82rem; font-weight: 700; color: var(--muted); }
 #llmCatalog, #llmInstalled { display: flex; flex-direction: column; gap: 5px; }
 .llm-card { border: 1px solid var(--border); border-radius: 16px; padding: 6px 9px; background: var(--surface-2); }
@@ -649,7 +649,7 @@ body[data-mode="pill"] #micMeter { display: none !important; } /* waveform is en
 #llmDownloadBox { margin: 4px 0 8px; }
 .msg.streaming { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* v7.8 collapsible AI Connect + Local LLM: one-line header with live
+/* collapsible AI Connect + Local LLM: one-line header with live
    status, smooth height animation, collapsed body inert (JS) so no
    hidden control can be tapped or tabbed to. No nested scroll: the
    body only clips during the animation, panel scrolls as one. */
@@ -689,7 +689,7 @@ body[data-mode="pill"] #micMeter { display: none !important; } /* waveform is en
   .section-chevron, .section-head { transition: none; }
 }
 
-/* v7.8 tiny floating bar + SkyDive-like cute animation.
+/* tiny floating bar + SkyDive-like cute animation.
    Idle = 48px transparent orb in the corner; hover/wake/click
    smoothly expands the 288x52 pill; listening waveform is
    transform/opacity only (lightweight, no layout thrash; orb
@@ -755,7 +755,7 @@ body[data-mode="pill"] .status-detail { display: none; }
   background: radial-gradient(circle at 35% 30%, #5eead4, #0ea5e9 68%, #0369a1);
 }
 
-/* v7.10 cute living orb: NO square, NO fallback disc, NO focus box.
+/* cute living orb: NO square, NO fallback disc, NO focus box.
    Canvas character (face/ring/sparkles) is the whole visual. */
 .orb-btn { background: transparent !important; border: none !important;
   outline: none !important; box-shadow: none !important; }
@@ -768,7 +768,7 @@ body[data-mode="orb"] .orb-btn { animation: none; width: 46px; height: 46px; }
 body[data-mode="orb"] .orb-btn canvas { width: 46px; height: 46px; }
 body[data-mode="orb"] .pill { width: 48px; height: 48px; margin: 0; }
 
-/* v7.15 gentle orb: ONE slow soft bob (5s, 1px), no jump/squash/spin.
+/* gentle orb: ONE slow soft bob (5s, 1px), no jump/squash/spin.
    Canvas character does blink/smile; CSS only breathes. */
 body[data-mode="orb"] .orb-btn canvas{animation:orb-live 5s ease-in-out infinite;transform-origin:50% 85%}
 @keyframes orb-live{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1px) scale(1.01,1.01)}}
@@ -783,7 +783,7 @@ body[data-mode="orb"] .orb-btn{animation:none} /* single gentle bob on canvas on
 .attach-chip button{border:none;background:none;color:var(--muted);cursor:pointer;font-size:1rem}
 body.drag-over{outline:3px dashed var(--accent-2);outline-offset:-6px}
 
-/* v7.15 Live Voice call: 4 minimal actions, pulsing live dot */
+/* Live Voice call: 4 minimal actions, pulsing live dot */
 .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .action-btn .action-label { font-size: .78rem; white-space: nowrap; }
 .live-voice-btn { position: relative; }
@@ -955,7 +955,7 @@ body[data-mode="big"] .text-row #btnMic { flex: none; }
   body[data-mode="big"] .nav-btn { transition: none; }
 }
 
-/* v7.23 palette / suggestion chips / search / msg actions.
+/* palette / suggestion chips / search / msg actions.
    (Dead rail + strip chips removed: they were display:none in
    every mode, so their controls could never be reached.) */
 .palette, .suggest-chips { display: none; }
@@ -1007,7 +1007,7 @@ body[data-mode="expanded"] .msg-actions { display: flex; }
 .palette-item:hover, .palette-item.active { background: var(--surface-3); }
 .palette-item { flex: none; }
 .palette-empty { padding: 10px 12px; color: var(--muted); font-size: .9rem; }
-/* v7.23 voice pill: Listening + waveform one line, transcript
+/* voice pill: Listening + waveform one line, transcript
    second line — controls never clipped/hidden in 52px pill */
 body[data-phase="listening"] .pill-main,
 body[data-phase="muted"] .pill-main,
@@ -1032,7 +1032,7 @@ body[data-mode="pill"][data-phase="listening"] #btnTextToggle,
 body[data-mode="pill"][data-phase="muted"] #btnLiveVoicePill,
 body[data-mode="pill"][data-phase="muted"] #btnTextToggle { display: none; }
 
-/* v7.23.1 ChatGPT-structure: recents + profile + greeting */
+/* ChatGPT-structure: recents + profile + greeting */
 .nav-recents{padding:14px 10px 4px;color:var(--muted);font-size:.82rem;font-weight:600}
 .nav-profile{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--border);font-weight:600}
 .nav-profile .big-brand-orb{width:28px;height:28px}
@@ -1114,7 +1114,7 @@ body[data-mode="big"]:has(#brainPanelBox[open]) .suggest-chips { display: none !
 .notify-item:hover{background:var(--surface-3)}
 .notify-empty{padding:10px 12px;color:var(--muted);font-size:.88rem}
 
-/* v7.23.5 bottom-left Settings + Updates group */
+/* bottom-left Settings + Updates group */
 .nav-profile svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* per-item update badges + minimal big UI */
@@ -1199,7 +1199,7 @@ body[data-reduced-motion="true"] *::after {
   scroll-behavior: auto !important;
 }
 
-/* v7.28.5 user drag-resize: layout adapts, never breaks */
+/* user drag-resize: layout adapts, never breaks */
 @media (max-width: 900px) {
   body[data-mode="big"] .shell { grid-template-columns: 200px minmax(0, 1fr); }
   body[data-mode="big"] .text-row { width: calc(100% - 24px); }
@@ -1213,7 +1213,7 @@ body[data-reduced-motion="true"] *::after {
   body[data-mode="big"] .nav-recents, body[data-mode="big"] .nav-search { display: none; }
 }
 
-/* v7.28.7 job progress: percentage bar only, no timer */
+/* job progress: percentage bar only, no timer */
 .queue-status { display: flex; align-items: center; gap: 10px; }
 .queue-status.hidden { display: none; }
 .job-bar { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
@@ -1271,7 +1271,7 @@ html[data-color="light"] #app { background: #f7f7f8; color-scheme: light; }
   html[data-color="system"] #app { background: #f7f7f8; color-scheme: light; }
 }
 
-/* v7.28.12 Liquid Glass: capped blur, transform/opacity hover only. */
+/* Liquid Glass: capped blur, transform/opacity hover only. */
 html[data-theme="glass"]{--surface:rgba(24,28,38,.68);--surface-2:rgba(255,255,255,.09);--surface-3:rgba(255,255,255,.16);--text:#f7f9fc;--muted:rgba(238,244,255,.74);--border:rgba(255,255,255,.24);--blur:blur(18px) saturate(1.65);--shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.08);--glass-glow:rgba(94,234,212,.20)}
 html[data-theme="glass"][data-color="light"]{--surface:rgba(255,255,255,.58);--surface-2:rgba(255,255,255,.48);--surface-3:rgba(255,255,255,.78);--text:#14202e;--muted:#526173;--border:rgba(255,255,255,.72);--shadow:0 18px 44px rgba(71,101,145,.24),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(120,160,210,.18);--glass-glow:rgba(56,189,248,.22)}
 @media(prefers-color-scheme:light){html[data-theme="glass"][data-color="system"]{--surface:rgba(255,255,255,.58);--surface-2:rgba(255,255,255,.48);--surface-3:rgba(255,255,255,.78);--text:#14202e;--muted:#526173;--border:rgba(255,255,255,.72);--shadow:0 18px 44px rgba(71,101,145,.24),inset 0 1px 0 #fff;--glass-glow:rgba(56,189,248,.22)}}

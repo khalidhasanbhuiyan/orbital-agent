@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v7.21.6: macOS 26 removed CGDisplayCreateImage from the SDK, so
+// macOS 26 removed CGDisplayCreateImage from the SDK, so
 // the helper must capture via ScreenCaptureKit, preflight via
 // CGPreflight + SCShareableContent verify, and compile failure
 // must be a distinct code from permission missing.

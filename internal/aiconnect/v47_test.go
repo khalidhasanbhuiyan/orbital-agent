@@ -11,7 +11,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v4.7: OpenRouter chat request construction (mock) + auto-active.
+// OpenRouter chat request construction (mock) + auto-active.
 func TestV47OpenRouterChatMock(t *testing.T) {
 	m, creds := testManager(t)
 	var gotPath, gotAuth string
@@ -33,7 +33,7 @@ func TestV47OpenRouterChatMock(t *testing.T) {
 			BaseURL: srv.URL + "/api/v1", Model: "openrouter/auto", Connected: true}
 	})
 	m.markConnected("openrouter", "oauth")
-	// v7.0 B4: connecting never overrides selection; user selects.
+	// B4: connecting never overrides selection; user selects.
 	if m.Selection() != "orbital" {
 		t.Fatalf("connect must not auto-activate, selection %q", m.Selection())
 	}
@@ -62,7 +62,7 @@ func TestV47OpenRouterChatMock(t *testing.T) {
 	}
 }
 
-// v4.7: credits failure surfaces Bangla, attempted=true.
+// credits failure surfaces Bangla, attempted=true.
 func TestV47CreditsErrorBangla(t *testing.T) {
 	m, creds := testManager(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -90,7 +90,7 @@ func TestV47CreditsErrorBangla(t *testing.T) {
 	}
 }
 
-// v4.7: no provider selected -> not attempted (local fallback silent).
+// no provider selected -> not attempted (local fallback silent).
 func TestV47NoProviderNotAttempted(t *testing.T) {
 	m, _ := testManager(t)
 	if res := m.Chat("sys", "hi"); res.Attempted {

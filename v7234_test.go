@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v7.23.4: brain panel scroll, small privacy bar, update bell.
+// brain panel scroll, small privacy bar, update bell.
 func TestV7234UIContracts(t *testing.T) {
 	html, _ := os.ReadFile("internal/web/static/index.html")
 	css, _ := os.ReadFile("internal/web/static/style.css")

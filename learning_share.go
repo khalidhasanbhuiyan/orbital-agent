@@ -1,6 +1,6 @@
 package main
 
-// v7.23.3 opt-in learning system. Consent default OFF: while OFF
+// opt-in learning system. Consent default OFF: while OFF
 // nothing is queued and nothing is sent (no silent collection).
 // While ON, anonymized instruction/mode/action/outcome/correction
 // rows queue locally (visible + deletable in Settings) and a batch
@@ -80,7 +80,7 @@ func (a *app) enqueueLearningShare(instruction, action, outcome, correction stri
 	a.kickLearningSync()
 }
 
-// Auto-sync (v7.24.0): consent ON -> batches sync to the backend
+// Auto-sync: consent ON -> batches sync to the backend
 // (relay worker /learning) in the background. No manual send, no
 // Muse pairing needed. Offline/failure keeps the local queue and
 // retries on the next kick (new row) or 5-minute tick.

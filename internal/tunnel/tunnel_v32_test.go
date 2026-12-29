@@ -17,7 +17,7 @@ func TestMain(m *testing.M) {
 	// Existing fake-binary tests print a fake URL; health check stubbed.
 	verifyReachable = func(ctx context.Context, url string) bool { return true }
 	verifyReachableDiag = func(ctx context.Context, url string, diag func(string)) bool { return true }
-	findSSH = func() string { return "" } // v4.6: no real SSH in tests
+	findSSH = func() string { return "" } // no real SSH in tests
 	findTailscale = func() string { return "" }
 	os.Exit(m.Run())
 }

@@ -43,7 +43,7 @@ func TestBrainV6BareConfirm(t *testing.T) {
 	}
 }
 
-// v7.22 gate-eval fixes (2026-12-27): chat slips must not execute,
+// gate-eval fixes (2026-12-27): chat slips must not execute,
 // dropped-step commands must fall back or ask honestly.
 func TestBrainV6GateEvalFixes(t *testing.T) {
 	// Media next/previous mapping.

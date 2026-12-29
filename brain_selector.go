@@ -9,10 +9,10 @@ import (
 	"orbital-agent/internal/brain"
 )
 
-// v5.8 manual brain selector: the user chooses which brain answers
+// manual brain selector: the user chooses which brain answers
 // chat/voice — Orbital Brain (default, offline), Muse AI (bridge),
 // or a connected other AI from AI Connect. Manual brain-file add
-// stays removed (v5.5); this only selects among existing brains.
+// stays removed; this only selects among existing brains.
 
 type brainOption struct {
 	ID         string `json:"id"`
@@ -97,7 +97,7 @@ func (a *app) brainSelector() map[string]any {
 					opt.HintBN = "Muse ব্রিজ দিয়ে সংযুক্ত আছে।"
 				case "waiting":
 					if a.store != nil && a.store.Get().MusePaired {
-						// v7.25 permanent pairing: bridge ready, Muse
+						// permanent pairing: bridge ready, Muse
 						// reconnects by itself — never "not connected".
 						opt.Status, opt.StatusBN = "ready", "প্রস্তুত"
 						opt.Hint = "Paired. Muse reconnects automatically."
@@ -118,7 +118,7 @@ func (a *app) brainSelector() map[string]any {
 				}
 			default:
 				opt.Kind = "provider"
-				// v7.23.3: a saved credential makes the option
+				// a saved credential makes the option
 				// selectable — selecting it attempts a real test
 				// first and only sticks if the test passes.
 				opt.Selectable = p.Connected || p.KeySaved || p.ID == "ollama"
@@ -137,7 +137,7 @@ func (a *app) brainSelector() map[string]any {
 			options = append(options, opt)
 		}
 	}
-	// v7.6 Local LLM option (GGUF inside Orbital). v7.7: discovery
+	// Local LLM option (GGUF inside Orbital). v7.7: discovery
 	// auto-detects/auto-selects a model already on this PC (after
 	// reinstall: no re-download); "ready" only when the selected
 	// file actually exists and is a valid GGUF. Weights load on
@@ -303,7 +303,7 @@ func (a *app) museBrainReply(text, uiLang string, voice bool) brain.Response {
 	}
 	id, _, queuedOK := a.queueMuseCommand(queueText, voice)
 	now := time.Now().Format(time.RFC3339)
-	// v7.23: Reply is ONE short line; count/state/age detail lives
+	// Reply is ONE short line; count/state/age detail lives
 	// in the UI queue line, not a paragraph bubble per command.
 	var msg string
 	switch {

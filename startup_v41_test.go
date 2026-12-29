@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v4.1 regression guards: native-window change must not break re-show,
+// regression guards: native-window change must not break re-show,
 // update self-install, or pill-only startup (photo: dark square below).
 func TestV41RegressionGuards(t *testing.T) {
 	checks := map[string][]string{

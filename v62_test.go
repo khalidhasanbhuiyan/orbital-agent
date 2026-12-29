@@ -6,15 +6,15 @@ import (
 	"testing"
 )
 
-// v6.2: expanded panel is the ONE scroll area; chat/settings/AI list
-// must not have nested scrollbars (user photo: double scroll = hassle).
+// expanded panel is the ONE scroll area; chat/settings/AI list
+// must not have nested scrollbars (double scroll = hassle).
 func TestV62OneScrollArea(t *testing.T) {
 	b, err := os.ReadFile("internal/web/static/style.css")
 	if err != nil {
 		t.Fatal(err)
 	}
 	css := string(b)
-	// v7.23: 3 mode-scoped panel rules (expanded panel, big chat,
+	// 3 mode-scoped panel rules (expanded panel, big chat,
 	// big settings), one visible panel scroller at a time, never
 	// nested. Plus 2 separate surfaces: Ctrl+K palette list and
 	// sidebar Recents.

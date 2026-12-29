@@ -147,7 +147,7 @@ func ProcessWAV(wav []byte, boost bool) ([]byte, AudioStats, error) {
 		return nil, AudioStats{}, err
 	}
 	samples := resample16k(decodeMono(w), w.rate)
-	samples = cleanVoice(samples) // v7.28.1: DC + rumble + noise gate
+	samples = cleanVoice(samples) // DC + rumble + noise gate
 	if len(samples) < 1600 {      // <0.1s
 		return nil, AudioStats{}, ErrTooQuiet
 	}

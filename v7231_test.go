@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// v7.23.2: big mode was unreachable — JS checked "win32" while Go
+// big mode was unreachable — JS checked "win32" while Go
 // bootstrap sends runtime.GOOS "windows". Guard the contract.
 func TestV7231PlatformContractAndStaleQueue(t *testing.T) {
 	js, err := os.ReadFile("internal/web/static/app.js")

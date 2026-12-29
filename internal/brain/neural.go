@@ -1,6 +1,6 @@
 package brain
 
-// Orbital Brain v4: pure-Go orbital-neural-v1 inference (v7.3).
+// Orbital Brain v4: pure-Go orbital-neural-v1 inference.
 // Hashed embedding-bag + MLP intent classifier, int8 weights with
 // per-row embedding scales, exactly per orbital-brain-v4-src/SPEC.md
 // and inference_ref.py. No cgo, no third-party runtime: ~230k
@@ -250,7 +250,7 @@ func (n *neuralModel) PredictProba(text string) []float64 {
 // Predict returns intent/conf/margin with NB-identical semantics.
 func (n *neuralModel) Predict(text string) (string, float64, float64) {
 	probs := n.PredictProba(text)
-	// v7.5: proper top-2 — old loop seeded best=0 then counted
+	// proper top-2 — old loop seeded best=0 then counted
 	// label 0 as its own runner-up, margin 0 whenever label 0 won.
 	best, second := -1, 0.0
 	for i, p := range probs {

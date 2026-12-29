@@ -104,7 +104,7 @@ func TestBrainUpdateCheckErrorNotUpToDate(t *testing.T) {
 	}
 }
 
-// v5.5 one-click: check -> download -> verify -> auto-install ->
+// one-click: check -> download -> verify -> auto-install ->
 // confirm latest; second click confirms already-latest; failure
 // never reports latest.
 func TestBrainUpdateOneClick(t *testing.T) {

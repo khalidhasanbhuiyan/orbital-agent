@@ -1,6 +1,6 @@
 package system
 
-// UIA-first targeting (v7.24): before falling back to vision coordinates,
+// UIA-first targeting: before falling back to vision coordinates,
 // Orbital asks Windows UI Automation what clickable elements the foreground
 // window actually exposes, matches the requested name against them, and
 // clicks the element's real bounds. Number labels (set-of-marks) come from

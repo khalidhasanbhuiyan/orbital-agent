@@ -529,7 +529,7 @@ func TestManagerSmoke(t *testing.T) {
 	if _, _, _, err := m.MovePill(10, 0, true); err != nil {
 		t.Fatal(err)
 	}
-	// v3.6: starts expanded; expanded -> working is valid.
+	// starts expanded; expanded -> working is valid.
 	if err := m.ResizePill(PillWorking); err != nil {
 		t.Fatal(err)
 	}
@@ -548,7 +548,7 @@ func TestManagerSmoke(t *testing.T) {
 	}
 }
 
-// v7.24.1: toggle from surfaced lands on orb, next toggle restores
+// toggle from surfaced lands on orb, next toggle restores
 // that same surfaced state (big window must come back as big).
 func TestPillToggleSyncSequence(t *testing.T) {
 	for _, from := range []PillState{PillBar, PillExpanded, PillListening, PillWorking} {

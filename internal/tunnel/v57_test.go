@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// v5.7: parallel race reaches Ready fast even though SSH providers
+// parallel race reaches Ready fast even though SSH providers
 // would each block serially before cloudflare in the old ladder.
 func TestV57RaceFastReady(t *testing.T) {
 	stubVerify(t, true)

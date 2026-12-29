@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// v7.7: uninstall must not delete downloaded models/engine or
+// uninstall must not delete downloaded models/engine or
 // settings unless the user explicitly chooses /REMOVEDATA.
 const (
 	v77Local   = `C:\Users\u\AppData\Local`

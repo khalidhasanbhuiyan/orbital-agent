@@ -15,7 +15,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v6.8 live bug: OpenRouter selected but header showed Ready/Muse,
+// live bug: OpenRouter selected but header showed Ready/Muse,
 // "open browser" executed locally (-> defaultapps), "open camera"
 // -> privacy-webcam, and a command was BOTH queued for Muse and
 // executed locally. Selection must be exclusive and truthful:

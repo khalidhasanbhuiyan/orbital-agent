@@ -11,7 +11,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v6.5: Muse brain selected -> chat queues for orbital_next_command,
+// Muse brain selected -> chat queues for orbital_next_command,
 // local brain must NOT execute or silently fall back; unreachable
 // (bridge not ready / Muse not picked up) is said plainly.
 func TestV65MuseQueueNoLocalFallback(t *testing.T) {

@@ -1,6 +1,6 @@
 package learning
 
-// v7.23.3 opt-in learning share queue. Only anonymized
+// opt-in learning share queue. Only anonymized
 // instruction / mode-intent / action / success-fail / correction
 // rows are queued, and only while the user consent toggle is ON
 // (enforced by the caller; default OFF). Screen content, files,

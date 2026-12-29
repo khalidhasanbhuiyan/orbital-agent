@@ -65,7 +65,7 @@ type Client struct {
 	room     string
 	lastMuse time.Time
 	verified bool // legacy: nonce ping verified (== verifiedPing once ready)
-	// v7.7 verify detail: verifiedPing = nonce echo round-trip;
+	// verify detail: verifiedPing = nonce echo round-trip;
 	// verifiedObserve = observe-size (32 KiB pad) echo also intact.
 	// verifiedObserve stays false when the MCP side does not pad —
 	// the relay is still ready, just not observe-proven.
@@ -566,7 +566,7 @@ func (c *Client) pollLoop(ctx context.Context, gen int, relayURL, token string, 
 	c.mu.Lock()
 	room = c.room
 	c.mu.Unlock()
-	ready := false // ready only after first successful poll (v7.5)
+	ready := false // ready only after first successful poll
 	for ctx.Err() == nil {
 		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, relayURL+"/poll?room="+room, nil)
 		req.Header.Set("X-Orbital-Relay-Secret", RelaySecret(token))

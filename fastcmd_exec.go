@@ -1,6 +1,6 @@
 package main
 
-// v7.24.0 Opensky-inspired hybrid controlling (MIT, see NOTICE-opensky.txt):
+// Opensky-inspired hybrid controlling (MIT, see NOTICE-opensky.txt):
 // exact local fast commands run with no model call; UIA-first targeting
 // with number labels + blue pointer + close-up recheck before click;
 // workflows replay validated steps. Anything not exact falls through to

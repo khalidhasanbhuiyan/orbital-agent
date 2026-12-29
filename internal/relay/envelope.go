@@ -14,15 +14,18 @@ import (
 // the wire, so a v1 peer (kind/part/parts/sha256/frameId absent)
 // still interoperates for small bodies:
 //
-//	kind      "" | "response" (single) | "part" | "ack"
-//	part      1-based slice index (1..parts); 1-based so part 1 is
-//	          distinguishable from an absent field under omitempty
-//	parts     total slices in this response
-//	sha256    hex SHA-256 of the WHOLE response body
+//	kind "" | "response" (single) | "part" | "ack"
+//	part 1-based slice index (1..parts); 1-based so part 1 is
+//
+// distinguishable from an absent field under omitempty
+//
+//	parts total slices in this response
+//	sha256 hex SHA-256 of the WHOLE response body
 //	partSha256 hex SHA-256 of this slice's body (kind="part" only)
-//	frameId   groups the parts of one response attempt; a part whose
-//	          frameId/parts/sha256/status disagrees with earlier
-//	          parts of the same pending id is corruption
+//	frameId groups the parts of one response attempt; a part whose
+//
+// frameId/parts/sha256/status disagrees with earlier
+// parts of the same pending id is corruption
 //
 // A response body over partThresholdBytes is sent as sequenced part
 // envelopes of at most partSliceBytes each, in order, and the sender

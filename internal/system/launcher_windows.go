@@ -39,7 +39,7 @@ func browserCandidates() []string {
 
 // verifyProfileDir creates the dedicated Edge/Chrome profile dir and
 // proves it exists and is writable BEFORE launch, logging the result.
-// v3.5 silently ignored MkdirAll errors: if the dir could not be created,
+// silently ignored MkdirAll errors: if the dir could not be created,
 // Edge fell back to the user's running profile, --app was handed off, and
 // no Orbital window ever appeared for the restyle to find (photo 1).
 func verifyProfileDir(profileDir string) error {

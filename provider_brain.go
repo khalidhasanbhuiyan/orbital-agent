@@ -10,7 +10,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v6.8 exclusive provider brain: when OpenRouter (or another AI) is
+// exclusive provider brain: when OpenRouter (or another AI) is
 // the selected brain, chat/voice/action PLANNING goes to that
 // provider only. The local Orbital brain never plans in parallel,
 // the command is never queued for Muse, and a provider failure is
@@ -147,9 +147,9 @@ func (a *app) providerBrainReply(ctx context.Context, text string, cfg config.Co
 		return brain.Response{Reply: msg, SpeakText: msg, Language: lang,
 			Engine: "ai-connect", Provider: res.Provider, Model: res.Model, Timestamp: now}
 	}
-	// v7.2: provider/model refusal is the PROVIDER's restriction,
+	// provider/model refusal is the PROVIDER's restriction,
 	// not Orbital's. Surface it honestly, never a partial execution
-	// (photo bug: private window opened, adult search refused).
+	// (private window opened, adult search refused).
 	if providerRefusal(res.Reply) {
 		msg := providerRefusalMessage(res.Provider, res.Model, lang)
 		return brain.Response{Reply: msg, SpeakText: msg, Language: lang,
@@ -171,7 +171,7 @@ func (a *app) providerBrainReply(ctx context.Context, text string, cfg config.Co
 		}
 		steps = stepsFromPlan(plan, text)
 	}
-	// v7.16 photo bug: Dolphin replied in prose ("I will open...")
+	// Dolphin replied in prose ("I will open...")
 	// with no JSON steps, so nothing triggered. For an explicit
 	// action command, repair once, then use deterministic hands.
 	explicit := brain.IsExplicitImperative(text) && !brain.NegatedActionCommand(text) &&
@@ -218,7 +218,7 @@ func (a *app) providerBrainReply(ctx context.Context, text string, cfg config.Co
 	}
 	if len(steps) == 0 {
 		if explicit {
-			// v7.17: never claim "I will..." without triggering.
+			// never claim "I will..." without triggering.
 			reply = "I could not trigger that action. Please say it more specifically — for example the app name and exactly what to do."
 			if lang == "bn" {
 				reply = "কাজটা trigger করতে পারিনি। আরেকটু নির্দিষ্ট করে বলুন — যেমন অ্যাপের নাম আর ঠিক কী করতে হবে।"
@@ -228,7 +228,7 @@ func (a *app) providerBrainReply(ctx context.Context, text string, cfg config.Co
 			Engine: "ai-connect", Provider: res.Provider, Model: res.Model, Timestamp: now}
 	}
 	if (ctx != nil && ctx.Err() != nil) || a.isPaused() {
-		// v7.15 barge-in / Wait: user interrupted while the provider
+		// barge-in / Wait: user interrupted while the provider
 		// was thinking — its plan must never execute after the fact.
 		msg := "Stopped."
 		if lang == "bn" {

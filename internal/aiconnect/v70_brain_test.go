@@ -9,7 +9,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v7.0 B4: connecting/testing a provider never overrides an
+// B4: connecting/testing a provider never overrides an
 // explicit brain selection (Orbital included); selection is manual.
 func TestV70MarkConnectedNeverOverridesSelection(t *testing.T) {
 	m, _ := testManager(t)
@@ -36,7 +36,7 @@ func TestV70MarkConnectedNeverOverridesSelection(t *testing.T) {
 	}
 }
 
-// v7.0 B4: one validation rule for every selection entry point:
+// B4: one validation rule for every selection entry point:
 // orbital/muse always; other brains only chat-capable + connected
 // (ollama included); ids normalized.
 func TestV70SetActiveValidationConsistent(t *testing.T) {
@@ -61,7 +61,7 @@ func TestV70SetActiveValidationConsistent(t *testing.T) {
 	}
 }
 
-// v7.0 B3: provider errors carry both languages; TestConnection
+// B3: provider errors carry both languages; TestConnection
 // respects the UI language instead of always Bangla.
 func TestV70ProviderErrorLanguages(t *testing.T) {
 	m, creds := testManager(t)

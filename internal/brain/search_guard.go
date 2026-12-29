@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// v7.2: Orbital's own brain has no moral restrictions. A lawful
+// Orbital's own brain has no moral restrictions. A lawful
 // adult request ("search adult videos", "open private window and
 // search ...") is a NORMAL search: full query executed, no lecture,
 // no partial private-window-only result (the v7.1 OpenRouter photo
@@ -28,7 +28,7 @@ var hardBoundaryPhrases = []string{
 }
 
 // AdultTerms: lawful adult content words. With Safe Mode ON an
-// adult search asks Allow first; OFF it runs unrestricted (v7.2).
+// adult search asks Allow first; OFF it runs unrestricted.
 var adultTerms = []string{"adult", "porn", "xxx", "nsfw", "erotic", "nude", "পর্ন", "প্রাপ্তবয়স্ক"}
 
 func IsAdultSearch(text string) bool {

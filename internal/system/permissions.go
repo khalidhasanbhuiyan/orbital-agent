@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// Mac permission state (v7.21): a denied permission disables ONLY
+// Mac permission state: a denied permission disables ONLY
 // that feature; the rest of Orbital keeps working. No repeated
 // nagging — state is shown in Settings with an Open System
 // Settings button and a Re-check button.

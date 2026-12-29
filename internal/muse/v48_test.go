@@ -8,7 +8,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v4.8 simulation: a Muse client driving hands/eyes/voice tools.
+// simulation: a Muse client driving hands/eyes/voice tools.
 func TestV48BridgeSimulation(t *testing.T) {
 	store := config.NewStoreAt(t.TempDir())
 	_, _ = store.Update(func(c *config.Config) { c.DualCheck = false })

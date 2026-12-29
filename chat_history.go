@@ -11,7 +11,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// Persistent chat history (v7.28.4): recent text survives restart,
+// Persistent chat history: recent text survives restart,
 // update and New chat. Stored in the config dir (outside install
 // folder, so updates never wipe it). Only explicit clear deletes.
 type chatHistoryMsg struct {

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// v4.7 regression: Brain clarify must not block connected AI provider.
+// regression: Brain clarify must not block connected AI provider.
 func TestV47ClarifyGoesToRemote(t *testing.T) {
 	e := New()
 	called := false
@@ -27,7 +27,7 @@ func TestV47ClarifyGoesToRemote(t *testing.T) {
 	}
 }
 
-// v4.7: local intent executes locally, remote never asked.
+// local intent executes locally, remote never asked.
 func TestV47LocalIntentNotRemote(t *testing.T) {
 	e := New()
 	resp := e.Process("volume up", ProcessOptions{
@@ -44,7 +44,7 @@ func TestV47LocalIntentNotRemote(t *testing.T) {
 	}
 }
 
-// v4.7: provider failure shown in Bangla, not clarify.
+// provider failure shown in Bangla, not clarify.
 func TestV47RemoteErrorBangla(t *testing.T) {
 	e := New()
 	resp := e.Process("tell me a story", ProcessOptions{
@@ -59,7 +59,7 @@ func TestV47RemoteErrorBangla(t *testing.T) {
 	}
 }
 
-// v4.7: no provider -> clarify preserved.
+// no provider -> clarify preserved.
 func TestV47NoRemoteClarify(t *testing.T) {
 	e := New()
 	resp := e.Process("eta koro", ProcessOptions{

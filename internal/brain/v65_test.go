@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// v6.5 photo bug: "open private window in browser" / "open browser"
+// "open private window in browser" / "open browser"
 // -> ms-settings:defaultapps. Action intent must beat settings.
 func TestV65BrowserRouting(t *testing.T) {
 	cases := []struct{ in, target string }{

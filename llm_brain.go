@@ -14,7 +14,7 @@ import (
 	"orbital-agent/internal/llm"
 )
 
-// v7.6 Local LLM brain: GGUF model inside Orbital (embedded
+// Local LLM brain: GGUF model inside Orbital (embedded
 // llama.cpp). Exclusive like other brains: when selected, ONLY the
 // local model answers/plans; Orbital is hands (validated steps,
 // approval tiers, Safe Mode). No silent fallback to Orbital Brain.
@@ -181,7 +181,7 @@ func (a *app) llmBrainReply(ctx context.Context, text string, cfg config.Config,
 		}
 		steps = stepsFromPlan(plan, text)
 	}
-	// v7.17: explicit instruction must trigger action in Local LLM
+	// explicit instruction must trigger action in Local LLM
 	// too — repair prose once, then deterministic hands.
 	explicit := brain.IsExplicitImperative(text) && !brain.NegatedActionCommand(text)
 	if len(steps) == 0 && explicit {
@@ -231,7 +231,7 @@ func (a *app) llmBrainReply(ctx context.Context, text string, cfg config.Config,
 			Engine: "local-llm", Provider: "Local LLM", Model: modelName, Timestamp: now}
 	}
 	if (ctx != nil && ctx.Err() != nil) || a.isPaused() {
-		// v7.15 barge-in / Wait after generation: plan never executes.
+		// barge-in / Wait after generation: plan never executes.
 		msg := "Stopped."
 		if lang == "bn" {
 			msg = "থামানো হয়েছে।"

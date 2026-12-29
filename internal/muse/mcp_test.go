@@ -37,7 +37,7 @@ func TestDesktopToolsMockVerified(t *testing.T) {
 	if len(s.Approvals.Pending()) != 0 {
 		t.Fatal("refused click must not create approval")
 	}
-	// v4.8: ordinary remote click executes immediately (Muse selected).
+	// ordinary remote click executes immediately (Muse selected).
 	if got := call(t, s, "desktop_act", map[string]any{"action": "click", "x": 100, "y": 100}); strings.Contains(got, "Approval required") {
 		t.Fatalf("ordinary click must execute: %s", got)
 	}

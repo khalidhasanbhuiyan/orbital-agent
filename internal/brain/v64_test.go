@@ -2,7 +2,7 @@ package brain
 
 import "testing"
 
-// v6.4 photo bug regression: exact phrases, EN/BN/roman.
+// photo bug regression: exact phrases, EN/BN/roman.
 func TestV64QuestionNeverOpens(t *testing.T) {
 	for _, q := range []string{
 		"can you control computer?", "can you control my computer",

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// v6.1: Muse queue + orbital_reply drain for UI.
+// Muse queue + orbital_reply drain for UI.
 func TestV61MuseReplyQueue(t *testing.T) {
 	a, _ := testApp(t)
 	a.queueMuseCommand("tumi ke?", false)

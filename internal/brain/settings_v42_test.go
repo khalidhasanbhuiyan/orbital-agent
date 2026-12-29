@@ -2,7 +2,7 @@ package brain
 
 import "testing"
 
-// Photo bug: "open windows settings" listed windows instead of opening
+// "open windows settings" listed windows instead of opening
 // Settings. Open-app intent must win; bare "open windows" still lists.
 func TestOpenWindowsSettingsLaunchesSettings(t *testing.T) {
 	for _, in := range []string{"open windows settings", "open settings", "windows settings kholo", "settings kholo"} {

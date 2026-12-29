@@ -2,7 +2,7 @@ package ui
 
 import "strings"
 
-// v3.6 photo-evidence fix: pure layout/window logic, unit-tested off Windows.
+// pure layout/window logic, unit-tested off Windows.
 //
 // Photo 1 (tiny strip, titlebar min/max/cross, clipped white strip) and
 // photo 2 (maximized full-white page, pill floating top-center) share root
@@ -14,26 +14,26 @@ import "strings"
 // corrected. There was also no DPI manifest (only legacy system-DPI
 // awareness), so logical sizes were wrong at 125%/150%.
 //
-// v3.6: start directly in the expanded panel, identify the window by
+// start directly in the expanded panel, identify the window by
 // PID+visible+browser class+title, strip maximize, clamp size to a
 // min/max band in a restyle enforcement loop, and scale by the window's
 // real DPI. Everything decision-shaped lives here so Linux tests cover it.
 
 // StartupState is the shape Orbital opens in: the full usable panel, never
 // a tiny strip/orb the user has to rescue.
-const StartupState = PillBar // v4.1 photo fix: open as pill only, no dark square below
+const StartupState = PillBar // photo fix: open as pill only, no dark square below
 
 // Logical (CSS px at 96 DPI) window sizes per state.
 const (
 	ExpandedLogicalW = 340
 	ExpandedLogicalH = 440
-	PillLogicalW     = 288 // v7.8 much smaller floating bar
+	PillLogicalW     = 288 // much smaller floating bar
 	PillLogicalH     = 52
-	AskLogicalW      = 320 // v7.1 pill + Ask Orbital box only
-	AskLogicalH      = 236 // v7.23.3: brain row + connect strip + composer fit
-	OrbLogicalW      = 48  // v7.8 idle tiny orb, hover/wake expands
+	AskLogicalW      = 320 // pill + Ask Orbital box only
+	AskLogicalH      = 236 // brain row + connect strip + composer fit
+	OrbLogicalW      = 48  // idle tiny orb, hover/wake expands
 	OrbLogicalH      = 48
-	BigLogicalW      = 1100 // v7.23 big chat window (sidebar + chat)
+	BigLogicalW      = 1100 // big chat window (sidebar + chat)
 	BigLogicalH      = 720
 )
 
@@ -100,7 +100,7 @@ func ClampPhysicalSize(s PillState, dpi, screenW, screenH, w, h int) (int, int) 
 	}
 	// On a very small screen the screen cap wins over the band minimum.
 	// Panel/Ask never collapse to a strip (320x240 floor); the tiny
-	// orb/pill keep their own small floor so they stay tiny (v7.8).
+	// orb/pill keep their own small floor so they stay tiny.
 	if s == PillExpanded || s == PillAsk || s == PillBig {
 		if maxW < 320 {
 			maxW = 320
@@ -289,7 +289,7 @@ func ClampToVirtual(vx, vy, vw, vh, winW, winH, x, y int) (int, int) {
 	return clamp(x, vx, vx+max(0, vw-winW)), clamp(y, vy, vy+max(0, vh-winH))
 }
 
-// EaseOutCubic: native window morph progress (v7.28.15). Fast start,
+// EaseOutCubic: native window morph progress. Fast start,
 // gentle settle — the window grows like a water drop, never jumps.
 func EaseOutCubic(t float64) float64 {
 	if t <= 0 {

@@ -7,7 +7,7 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v7.28.3: bridge screenshot returned only the purple placeholder.
+// bridge screenshot returned only the purple placeholder.
 // Root causes: Orbital's own title counted as private, and mask
 // coverage double-counted overlapping rects.
 func TestOwnTitleNotPrivate(t *testing.T) {

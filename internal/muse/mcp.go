@@ -19,10 +19,10 @@ import (
 type Server struct {
 	Store     *config.Store
 	Approvals *security.Approvals
-	Token     func() string // DPAPI credstore pairing token (v4.4)
+	Token     func() string // DPAPI credstore pairing token
 	// IsStopped is the Stop latch; MCP actions refuse while stopped.
 	IsStopped func() bool
-	// v4.8 hands/eyes/voice callbacks wired by main.
+	// hands/eyes/voice callbacks wired by main.
 	Speak   func(text, lang string) error
 	Overlay func(kind string, x, y int, text string) error
 	OnStop  func()
@@ -31,16 +31,16 @@ type Server struct {
 	// brain status waiting vs connected).
 	OnCall func(tool string)
 	// NextCommand pops one user command queued in Orbital while the
-	// Muse brain is selected (v5.8); "" when the queue is empty.
+	// Muse brain is selected; "" when the queue is empty.
 	NextCommand func() string
 	// Gate serialises MCP actions with local dispatch/fast
 	// commands (FIFO + client-ID dedupe + stop generation).
 	// Nil uses system.DefaultActionGate().
 	Gate *system.ActionGate
-	// Reply (v6.1) delivers Muse's answer into Orbital chat as
+	// Reply delivers Muse's answer into Orbital chat as
 	// Orbital's own personality (+ optional speech).
 	Reply func(text string, speak bool, commandID string)
-	// v7.7 multi-frame screenshot store (frame_store.go): up to 4
+	// multi-frame screenshot store (frame_store.go): up to 4
 	// captured frames, 5m TTL, cleared on Stop. desktop_observe,
 	// capture_screen and capture_screen_chunk all cache here so a
 	// truncated caller can fetch the same frame in verified parts.
@@ -49,12 +49,12 @@ type Server struct {
 
 // ObserveJPEGBytes: v6.4 live tunnel still truncated ~32KB observe
 // JSON, so default observe/capture JPEG budget is 9KB (~12KB base64,
-// whole JSON <16KB). The exact frame is cached (v7.7) so a truncated
+// whole JSON <16KB). The exact frame is cached so a truncated
 // caller can re-fetch it via capture_screen_chunk parts; a fresh
 // chunk capture uses the larger FrameChunkJPEGBytes budget.
 const ObserveJPEGBytes = 9_000
 
-// approve (v4.2): same autonomy policy as local UI — ordinary
+// approve: same autonomy policy as local UI — ordinary
 // click/type/open/hotkey/media run immediately with no Allow card,
 // Safe Mode: ON restricted (tier>=2 asks), OFF unrestricted
 // Tier1-2; Tier3 + hard floor payment/personal/credentials always
@@ -363,7 +363,7 @@ var mcpTools = []toolDef{
 	},
 }
 
-// SetupPrompt is the exact paste-to-Muse pairing payload (v4.8): plain
+// SetupPrompt is the exact paste-to-Muse pairing payload: plain
 // instructions any AI agent can act on immediately over HTTPS JSON-RPC,
 // no custom-connector setup step required.
 func SetupPrompt(endpoint, token string) string {
@@ -407,7 +407,7 @@ func (rw *rpcWriter) Write(b []byte) (int, error) {
 	return rw.ResponseWriter.Write(b)
 }
 
-// writeRPC (v6.6): marshal fully first, set ALL headers (Content-Length,
+// writeRPC: marshal fully first, set ALL headers (Content-Length,
 // Connection: close) BEFORE WriteHeader, then a single Write + Flush.
 //
 // Root causes of live tunnel truncation (v6.4: observe cut at ~7.7KB of
@@ -748,7 +748,7 @@ func (s *Server) callTool(raw json.RawMessage, safeMode bool) (any, *rpcError) {
 		}
 		return textContent(out), nil
 	case "desktop_status":
-		// v6.6: status must NEVER drop the connection. Every contributor
+		// status must NEVER drop the connection. Every contributor
 		// is nil-checked and panic-isolated; failures become fields.
 		st := map[string]any{"version": config.Version,
 			"stopped": s.IsStopped != nil && s.IsStopped()}

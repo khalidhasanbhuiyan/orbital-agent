@@ -14,7 +14,7 @@ import (
 )
 
 const AppName = "OrbitalAgent"
-const Version = "7.28.16"
+const Version = "7.28.17"
 
 // DefaultRelayURL is the permanent relay endpoint baked in at build
 // time, e.g.:
@@ -53,7 +53,7 @@ type Config struct {
 	ScreenQuality         int                         `json:"screenQuality"`      // JPEG quality 35-90
 	ScreenMaxWidth        int                         `json:"screenMaxWidth"`     // max capture width (640-1920)
 	MuseEnabled           bool                        `json:"museEnabled"`        // enables /mcp HTTP bridge
-	MusePaired            bool                        `json:"musePaired"`         // v7.25 permanent pairing intent: auto-reconnect until explicit Disconnect
+	MusePaired            bool                        `json:"musePaired"`         // permanent pairing intent: auto-reconnect until explicit Disconnect
 	MuseToken             string                      `json:"museToken"`          // pairing bearer token for Muse MCP connector
 	UseLocalLLM           bool                        `json:"useLocalLlm"`        // optional Ollama/LM Studio auto-detect (still zero API key)
 	LocalLLMEndpoint      string                      `json:"localLlmEndpoint"`   // e.g. http://127.0.0.1:11434
@@ -62,10 +62,10 @@ type Config struct {
 	ActionSpeed           string                      `json:"actionSpeed"`        // "deliberate", "balanced" (default) or "fast"
 	CustomInstructions    string                      `json:"customInstructions"` // user's standing instructions for the agent (max 2000 chars)
 	GuideMode             bool                        `json:"guideMode"`          // show-only: overlay the target, never click/type
-	ControlMode           string                      `json:"controlMode"`        // v7.27 do|guide|readonly|background
-	SafetyLevel           string                      `json:"safetyLevel"`        // v7.27 smart|ask (ask = approve every mutating step)
-	DualCheck             bool                        `json:"dualCheck"`          // v7.27 second verifier before mutating steps
-	ShareScope            string                      `json:"shareScope"`         // v7.27 full|window|area capture scope
+	ControlMode           string                      `json:"controlMode"`        // do|guide|readonly|background
+	SafetyLevel           string                      `json:"safetyLevel"`        // smart|ask (ask = approve every mutating step)
+	DualCheck             bool                        `json:"dualCheck"`          // second verifier before mutating steps
+	ShareScope            string                      `json:"shareScope"`         // full|window|area capture scope
 	ShareWindow           string                      `json:"shareWindow,omitempty"`
 	ShareArea             [4]int                      `json:"shareArea,omitempty"` // normalized 0-1000 x,y,w,h
 	FirstRunCompleted     bool                        `json:"firstRunCompleted"`
@@ -73,17 +73,17 @@ type Config struct {
 	VoiceLangUserSet      bool                        `json:"voiceLangUserSet"` // user explicitly chose; else default auto
 	ScreenUserSet         bool                        `json:"screenUserSet"`    // user chose feed settings; RAM profile must not overwrite
 	AIActiveProvider      string                      `json:"aiActiveProvider"` // provider id used for chat fallback
-	BrainSelection        string                      `json:"brainSelection"`   // v5.8 manual brain: orbital|muse|<provider id>
+	BrainSelection        string                      `json:"brainSelection"`   // manual brain: orbital|muse|<provider id>
 	AIProviders           map[string]AIProviderConfig `json:"aiProviders,omitempty"`
 	WakeWord              bool                        `json:"wakeWord"`               // "Orbital" wake, default off
-	VoiceMode             string                      `json:"voiceMode"`              // v6.3: wake|manual (manual = mic fully off idle)
-	RelayURL              string                      `json:"relayUrl,omitempty"`     // stable WSS relay (v4.8)
+	VoiceMode             string                      `json:"voiceMode"`              // wake|manual (manual = mic fully off idle)
+	RelayURL              string                      `json:"relayUrl,omitempty"`     // stable WSS relay
 	WakeConsent           bool                        `json:"wakeConsent"`            // first-run mic-always consent
-	LearningEnabled       bool                        `json:"learningEnabled"`        // local lessons on/off (v7.5)
-	LearningShareConsent  bool                        `json:"learningShareConsent"`   // v7.23.3 anonymized learning share; agreement toggle default ON
+	LearningEnabled       bool                        `json:"learningEnabled"`        // local lessons on/off
+	LearningShareConsent  bool                        `json:"learningShareConsent"`   // anonymized learning share; agreement toggle default ON
 	LearningAgreementDone bool                        `json:"learningAgreementDone"`  // first-run agreement agreed; no collect/send before
-	LLMModelFile          string                      `json:"llmModelFile,omitempty"` // v7.6 selected GGUF file name in LocalAppData\Orbital\models
-	WakeAsked             bool                        `json:"wakeAsked"`              // wake consent card already shown (v5.4)
+	LLMModelFile          string                      `json:"llmModelFile,omitempty"` // selected GGUF file name in LocalAppData\Orbital\models
+	WakeAsked             bool                        `json:"wakeAsked"`              // wake consent card already shown
 }
 
 func Default() Config {
@@ -98,7 +98,7 @@ func Default() Config {
 		ScreenQuality:        68,
 		ScreenMaxWidth:       1280,
 		MuseEnabled:          false,
-		MuseToken:            "",    // stored in DPAPI credstore, never config (v4.4)
+		MuseToken:            "",    // stored in DPAPI credstore, never config
 		UseLocalLLM:          false, // Ollama opt-in only
 		LocalLLMEndpoint:     "http://127.0.0.1:11434",
 		LocalLLMModel:        "",
@@ -109,7 +109,7 @@ func Default() Config {
 		SafetyLevel:          "smart",
 		DualCheck:            true,
 		ShareScope:           "full",
-		VoiceLang:            "auto", // v4.6: Auto default (EN forced caused heard-sound failures)
+		VoiceLang:            "auto", // Auto default (EN forced caused heard-sound failures)
 		AIActiveProvider:     "orbital",
 		BrainSelection:       "orbital",
 		VoiceMode:            "manual",
@@ -262,7 +262,7 @@ func validateV3(c *Config) {
 	default:
 		c.ActionSpeed = "balanced"
 	}
-	// v7.27 control/safety/share modes; guideMode mirrors controlMode.
+	// control/safety/share modes; guideMode mirrors controlMode.
 	switch strings.ToLower(strings.TrimSpace(c.ControlMode)) {
 	case "guide", "readonly", "background":
 		c.ControlMode = strings.ToLower(strings.TrimSpace(c.ControlMode))
@@ -343,12 +343,12 @@ func (s *Store) Load() error {
 		cfg.GlassOpacity = 82
 	}
 	// MuseToken migrates to DPAPI credstore in main; empty here is fine.
-	// v4.6 migration: forced EN default broke Bangla/Banglish voice;
+	// migration: forced EN default broke Bangla/Banglish voice;
 	// unless the user explicitly chose a language, use Auto.
 	if !cfg.VoiceLangUserSet {
 		cfg.VoiceLang = "auto"
 	}
-	// v6.3: Default() pre-fills BrainSelection=orbital; an old config
+	// Default() pre-fills BrainSelection=orbital; an old config
 	// without the key must migrate from aiActiveProvider instead of
 	// silently resetting the user's brain to Orbital.
 	var rawKeys map[string]json.RawMessage
@@ -471,7 +471,7 @@ func (c Config) Safe() map[string]any {
 
 // SavedLanguage reads only the saved UI language (default "en") for
 // native dialogs/tray before the store exists. English by default;
-// Bangla only when the user selected it (v5.4).
+// Bangla only when the user selected it.
 func SavedLanguage() string {
 	data, err := os.ReadFile(filepath.Join(ConfigDir(), "config.json"))
 	if err != nil {

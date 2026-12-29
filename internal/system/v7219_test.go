@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// v7.21.9: helper codesign failure is its own code, the helper
+// helper codesign failure is its own code, the helper
 // is never run unsigned, and a missing packaged helper is
 // distinct from permission missing.
 func TestHelperSigningFailedDistinct(t *testing.T) {
@@ -51,7 +51,7 @@ func TestHelperSigningFailedDistinct(t *testing.T) {
 	}
 }
 
-// v7.21.9: health marker in Application Support with version,
+// health marker in Application Support with version,
 // never beside the executable inside the signed bundle; helper,
 // shell and Swift sources also compile/write only there.
 func TestHealthyMarkerInAppSupport(t *testing.T) {

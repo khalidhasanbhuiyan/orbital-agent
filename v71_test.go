@@ -8,7 +8,7 @@ import (
 	"orbital-agent/internal/ui"
 )
 
-// v7.1: pill mic starts voice; keyboard opens ONLY the Ask Orbital
+// pill mic starts voice; keyboard opens ONLY the Ask Orbital
 // box; expand icon beside keyboard opens the full panel; visible
 // Enter button + Enter key send. Chat history -/square kept, no
 // Chat button.

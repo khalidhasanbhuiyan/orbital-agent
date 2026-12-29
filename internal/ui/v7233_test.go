@@ -2,7 +2,7 @@ package ui
 
 import "testing"
 
-// v7.23.3: big is a normal window; floating states stay topmost.
+// big is a normal window; floating states stay topmost.
 func TestV7233NormalWindowExStyleAndZOrder(t *testing.T) {
 	if !IsNormalWindowState(PillBig) {
 		t.Fatal("big must be the normal-window state")

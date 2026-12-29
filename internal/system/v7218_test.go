@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v7.21.8: runtime must never write/recompile/chmod inside the
+// runtime must never write/recompile/chmod inside the
 // signed .app bundle. Packaged helper is used as-is; otherwise the
 // helper compiles into Application Support (config dir) only.
 func TestRuntimeNeverWritesInsideBundle(t *testing.T) {

@@ -323,7 +323,7 @@ func ClickGuard(x, y int, button string) (bool, string) {
 // ClickGuardTestPad is ClickGuard for the Settings action self-test pad
 // only: the pad lives inside Orbital's own panel by design, so the
 // own-pill refusal would make the self-test impossible (user photo
-// v4.5: "Refusing to click Orbital's own pill"). Bounds/button checks
+// "Refusing to click Orbital's own pill"). Bounds/button checks
 // still apply. Never use for agent/MCP clicks.
 func ClickGuardTestPad(x, y int, button string) (bool, string) {
 	return clickGuard(x, y, button, true)
@@ -354,7 +354,7 @@ func clickGuard(x, y int, button string, allowOwn bool) (bool, string) {
 		if x >= r.Min.X && x < r.Max.X && y >= r.Min.Y && y < r.Max.Y {
 			// Bounds alone misrefuse clicks on OTHER windows that
 			// overlap Orbital's rect but are topmost at the point
-			// (v7.28.3). Only refuse when Orbital is actually the
+			//. Only refuse when Orbital is actually the
 			// topmost window there.
 			if topmostOwnAt == nil || topmostOwnAt(x, y) {
 				return false, "Refusing to click Orbital's own pill."

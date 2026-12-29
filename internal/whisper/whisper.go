@@ -114,9 +114,9 @@ func (s modelSpec) downloadURL() string { return modelDownloadBaseURL + s.file }
 
 // Manager owns the whisper engine/model under <dataDir>/whisper:
 //
-//	whisper-cli.exe, *.dll        engine
-//	models/ggml-<id>.bin          models
-//	selected-model.txt            persisted model choice ("base"/"small")
+//	whisper-cli.exe, *.dll engine
+//	models/ggml-<id>.bin models
+//	selected-model.txt persisted model choice ("base"/"small")
 type Manager struct {
 	dataDir string
 
@@ -825,7 +825,7 @@ func (m *Manager) transcribeLocked(wav []byte, lang string, partial, boost bool)
 		m.mu.Unlock()
 	}()
 	args := []string{"-m", m.modelPath(spec), "-f", wavPath, "-l", langCode, "-nt",
-		// v7.28.1 voice accuracy (whisper.cpp, MIT): deterministic
+		// voice accuracy (whisper.cpp, MIT): deterministic
 		// decoding, vocabulary prompt bias for Orbital/app/Bangla-roman
 		// commands, non-speech token suppression, no-speech gate so
 		// fan/noise does not become fake words.

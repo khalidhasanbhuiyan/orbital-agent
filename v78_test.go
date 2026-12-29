@@ -8,7 +8,7 @@ import (
 	"orbital-agent/internal/ui"
 )
 
-// v7.8: much smaller floating bar, idle tiny orb docked top-right,
+// much smaller floating bar, idle tiny orb docked top-right,
 // hover/wake/click expands, cute lightweight animation, plus
 // collapsible AI Connect / Local LLM sections.
 func TestV78TinyPillAndOrb(t *testing.T) {
@@ -69,7 +69,7 @@ func TestV78IdleShrinkAndAnimation(t *testing.T) {
 		"state.recording || state.busy", // never hide recording controls
 		`if (state.mode === "orb") setMode("pill"); // hover expands`,
 		"initIdleShrink();",
-		`setMode("pill"); // v7.8 wake expands tiny orb`,
+		`setMode("pill"); // wake expands tiny orb`,
 		"initSections();", "body.inert = !expanded",
 	} {
 		if !strings.Contains(j, want) {

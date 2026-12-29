@@ -44,7 +44,7 @@ type Server struct {
 	pending     map[string]chan Envelope
 	pendingRoom map[string]string
 	queued      map[string][]Envelope    // long-poll queue per room
-	assemblies  map[string]*partAssembly // pending id -> part reassembly (v7.7)
+	assemblies  map[string]*partAssembly // pending id -> part reassembly
 	verifiers   map[string]string        // room -> sha256(relay secret) hex
 	secret      string                   // optional fixed operator secret
 }
@@ -151,7 +151,7 @@ func (s *Server) handleOrbitalWS(w http.ResponseWriter, r *http.Request) {
 		ws.Close()
 	}()
 	for {
-		// Text or binary envelope JSON both accepted (v7.7).
+		// Text or binary envelope JSON both accepted.
 		_, msg, err := ws.ReadMessage()
 		if err != nil {
 			return
@@ -523,7 +523,7 @@ func (s *Server) handleRespond(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad envelope", http.StatusBadRequest)
 		return
 	}
-	// Same part reassembly as the WS path (v7.7): 202 = part
+	// Same part reassembly as the WS path: 202 = part
 	// accepted, 200 + ack = complete/verified, 502 + ack =
 	// reassembly failed; single/unknown stays 204 (v1 compat).
 	ack, code := s.ingestResponse(room, env, nil)

@@ -40,7 +40,7 @@ func TestBrainSelectionEndToEnd(t *testing.T) {
 	if m.Selection() != "orbital" {
 		t.Fatalf("disconnect fallback %q", m.Selection())
 	}
-	// v7.0 B4: connecting never auto-selects, even from Orbital —
+	// B4: connecting never auto-selects, even from Orbital —
 	// explicit Orbital and default are indistinguishable in config.
 	m.markConnected("openrouter", "oauth")
 	if m.Selection() != "orbital" {

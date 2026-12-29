@@ -143,7 +143,7 @@ func (a *app) aiRoutes(mux *http.ServeMux) {
 }
 
 func (a *app) brainRoutes(mux *http.ServeMux) {
-	// v5.8 manual brain selector: Orbital / Muse AI / connected AI.
+	// manual brain selector: Orbital / Muse AI / connected AI.
 	mux.HandleFunc("/api/brain/selector", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"ok": true, "brainSelector": a.brainSelector(),
 			"providers": a.ai.Statuses()})
@@ -166,7 +166,7 @@ func (a *app) brainRoutes(mux *http.ServeMux) {
 		writeJSON(w, map[string]any{"ok": true, "brainSelector": a.brainSelector(),
 			"providers": a.ai.Statuses()})
 	})
-	// v5.5: direct Brain Update only. No manual brain add, file
+	// direct Brain Update only. No manual brain add, file
 	// picker, select or remove entry points — the built-in brain
 	// updates straight from the main account brain repo.
 	mux.HandleFunc("/api/brains", func(w http.ResponseWriter, r *http.Request) {

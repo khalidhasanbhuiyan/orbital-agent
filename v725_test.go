@@ -15,7 +15,7 @@ import (
 	"orbital-agent/internal/relay"
 )
 
-// v7.25 permanent pairing: Connect never rotates the token, paired
+// permanent pairing: Connect never rotates the token, paired
 // intent persists, brain/model change never disconnects, explicit
 // Disconnect revokes, label truthful vs bridge state.
 func TestV725PermanentPairing(t *testing.T) {

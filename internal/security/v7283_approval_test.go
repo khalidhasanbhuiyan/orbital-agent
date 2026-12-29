@@ -2,7 +2,7 @@ package security
 
 import "testing"
 
-// v7.28.3 user rule: ordinary click/type/open/hotkey/scroll zero
+// user rule: ordinary click/type/open/hotkey/scroll zero
 // approval in every mode; only genuinely risky asks.
 func TestOrdinaryZeroApprovalAllModes(t *testing.T) {
 	policies := []ApprovalPolicy{

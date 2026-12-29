@@ -166,7 +166,7 @@ func mapBrainV6Steps(p brainV6Plan) []brain.PlanStep {
 }
 
 // deterministicFallback: v5 hands when the model plan maps to no
-// executable steps (unknown/dropped actions). v7.22 gate fix:
+// executable steps (unknown/dropped actions).
 // previously only explicit imperatives fell back, so "next gan dao"
 // / "laptop slow hoye geche" replied claiming done with no action.
 func deterministicFallback(text string, plan brainV6Plan) ([]brain.PlanStep, string) {
@@ -269,7 +269,7 @@ func (a *app) orbitalBrainV6Reply(ctx context.Context, text string,
 			}
 			return fail("Stopped."), true
 		}
-		// Honest failure, no silent v5 fallback (selection truth).
+		// , no silent v5 fallback (selection truth).
 		if lang == "bn" {
 			return fail("Orbital Brain v" + meta.Version + " উত্তর দেয়নি। Brain Update আবার চালান, অথবা আগের ব্রেনে ফিরে যান।"), true
 		}
@@ -307,7 +307,7 @@ func (a *app) orbitalBrainV6Reply(ctx context.Context, text string,
 	// Gate 3: v5 wrong-trigger check. If v6 wants to execute but
 	// v5 is confident this is chat/clarify territory and the user
 	// gave no explicit imperative, ask instead of acting.
-	// v7.22 gate fix: real v5 chat labels (ChattyV5Intent) and no
+	// gate fix: real v5 chat labels (ChattyV5Intent) and no
 	// confidence bypass — v6 slips carried conf 0.96, so asking
 	// only when v6 was unsure never fired.
 	if wantExec && len(steps) > 0 && !explicit && !negated && !question {
@@ -358,7 +358,7 @@ func (a *app) orbitalBrainV6Reply(ctx context.Context, text string,
 			return fail("Which task should I do? Please say it specifically."), true
 		}
 		if explicit || wantExec {
-			// Honest failure — never claim done with no action.
+			// — never claim done with no action.
 			if lang == "bn" {
 				return fail("কাজটা trigger করতে পারিনি। আরেকটু নির্দিষ্ট করে বলুন — যেমন অ্যাপের নাম আর ঠিক কী করতে হবে।"), true
 			}

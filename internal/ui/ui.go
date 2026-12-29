@@ -34,8 +34,8 @@ type Callbacks struct {
 	OnQuit         func()        // tray "Quit"
 	OnSettings     func()        // tray "Settings"
 	OnReset        func()        // tray "Reset position"
-	OnCloseRequest func()        // v7.23.3 Alt+F4/WM_CLOSE gated: UI shows Allow/Cancel
-	Language       func() string // "en" (default) or "bn" — tray labels (v5.4)
+	OnCloseRequest func()        // Alt+F4/WM_CLOSE gated: UI shows Allow/Cancel
+	Language       func() string // "en" (default) or "bn" — tray labels
 }
 
 var (
@@ -54,11 +54,11 @@ type PillState string
 const (
 	PillOrb       PillState = "orb"       // collapsed orb, docked aside
 	PillBar       PillState = "pill"      // pill bar
-	PillAsk       PillState = "ask"       // pill bar + Ask Orbital box only (v7.1)
+	PillAsk       PillState = "ask"       // pill bar + Ask Orbital box only
 	PillExpanded  PillState = "expanded"  // full panel (startup state, v3.6)
 	PillListening PillState = "listening" // pill bar, mic live
 	PillWorking   PillState = "working"   // pill bar, agent acting
-	PillBig       PillState = "big"       // v7.23 big chat window (sidebar + chat + composer)
+	PillBig       PillState = "big"       // big chat window (sidebar + chat + composer)
 )
 
 // Valid reports whether s is a known pill state.

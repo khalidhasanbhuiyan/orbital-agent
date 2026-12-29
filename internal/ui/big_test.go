@@ -2,7 +2,7 @@ package ui
 
 import "testing"
 
-// v7.23 big chat window (Windows-only in JS; Go state shared).
+// big chat window (Windows-only in JS; Go state shared).
 func TestPillBigStateSizeTransitions(t *testing.T) {
 	if !PillBig.Valid() || PillBig != "big" {
 		t.Fatalf("PillBig = %q valid=%v", PillBig, PillBig.Valid())
@@ -36,7 +36,7 @@ func TestPillBigBandScreenClampCentre(t *testing.T) {
 	if w > 784 || h > 576 || w < 320 || h < 240 {
 		t.Errorf("big small-screen %dx%d out of clamp", w, h)
 	}
-	// v7.28.12 user drag-resize: any size above 720x480 min, screen cap only.
+	// user drag-resize: any size above 720x480 min, screen cap only.
 	if w, h := ClampPhysicalSize(PillBig, 96, 1920, 1080, 1500, 950); w != 1500 || h != 950 {
 		t.Errorf("big user size %dx%d, want kept 1500x950", w, h)
 	}

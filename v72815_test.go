@@ -9,9 +9,9 @@ import (
 	"orbital-agent/internal/ui"
 )
 
-// v7.28.15 smooth Liquid Glass morph.
+// smooth Liquid Glass morph.
 func TestV72815Morph(t *testing.T) {
-	if config.Version != "7.28.15" {
+	if config.Version != "7.28.17" {
 		t.Fatalf("version %q", config.Version)
 	}
 	css, _ := os.ReadFile("internal/web/static/style.css")

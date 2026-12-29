@@ -15,7 +15,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v7.2: OpenRouter refusal surfaces as provider restriction (no
+// OpenRouter refusal surfaces as provider restriction (no
 // partial), specific model picker persists + is used, Safe Mode
 // ON/OFF persists and gates adult search, chat+voice.
 func TestV72ProviderRefusalModelPickerSafeMode(t *testing.T) {
@@ -82,7 +82,7 @@ func TestV72ProviderRefusalModelPickerSafeMode(t *testing.T) {
 			orOpts, _ = pm["modelOptions"].([]any)
 		}
 	}
-	if len(orOpts) < 14 || orOpts[0] != "openrouter/free" { // v7.9 free-first catalog
+	if len(orOpts) < 14 || orOpts[0] != "openrouter/free" { // free-first catalog
 		t.Fatalf("openrouter modelOptions: %v", orOpts)
 	}
 	// Pick a specific model: persists across restart.
@@ -91,7 +91,7 @@ func TestV72ProviderRefusalModelPickerSafeMode(t *testing.T) {
 		t.Fatalf("picked model persisted %q", got)
 	}
 
-	// v7.23.3: model change voids Connected; test re-connects,
+	// model change voids Connected; test re-connects,
 	// then select (the UI picker does save->test->select).
 	if out := post("/api/ai/test", `{"provider":"openrouter"}`); out["ok"] != true {
 		t.Fatalf("test after model pick: %v", out)

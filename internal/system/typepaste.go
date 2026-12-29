@@ -7,7 +7,7 @@ import (
 	"unicode"
 )
 
-// Paste-based typing (v7.21): Bangla/mixed text with conjuncts
+// Paste-based typing: Bangla/mixed text with conjuncts
 // (juktakkhor) types reliably by clipboard paste where synthetic
 // keystrokes drop or reorder characters. Rules (Safin design):
 // verify focus first, never paste into a password field, always

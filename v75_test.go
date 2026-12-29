@@ -20,7 +20,7 @@ func TestV75ConnectStripAskAndNoForceExpand(t *testing.T) {
 	cssB, _ := os.ReadFile("internal/web/static/style.css")
 	jsB, _ := os.ReadFile("internal/web/static/app.js")
 	css, js := string(cssB), string(jsB)
-	// v7.28.1  ask/pill are HUD only — no model picker or
+	// ask/pill are HUD only — no model picker or
 	// connect strip there; connect surfaces in expanded/big.
 	if !strings.Contains(css, `body[data-mode="ask"] .connect-strip`) {
 		t.Fatal("connect strip must be hidden in Ask HUD")
@@ -116,9 +116,9 @@ func TestV75ConnectDeadRelayFallsBack(t *testing.T) {
 	if out["ok"] != true {
 		t.Fatalf("start %v", out)
 	}
-	// v7.7: dead relay falls back to tunnel for this attempt but the
+	// dead relay falls back to tunnel for this attempt but the
 	// permanent relay URL is KEPT for the next Connect.
-	// v7.25 permanent pairing: relay keeps retrying same room in
+	// permanent pairing: relay keeps retrying same room in
 	// background; tunnel fallback joins and owns the visible stage.
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {

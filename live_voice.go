@@ -7,7 +7,7 @@ import (
 	"orbital-agent/internal/voice"
 )
 
-// v7.15 Live Voice: a live-call mode in the web UI (persistent mic,
+// Live Voice: a live-call mode in the web UI (persistent mic,
 // continuous listening, barge-in over TTS). The server keeps the
 // honest session state so Stop/wake/UI-sync all agree: while Live
 // Voice owns the mic, the wake word never opens a second mic, and

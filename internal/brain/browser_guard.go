@@ -2,7 +2,7 @@ package brain
 
 import "strings"
 
-// v6.5 photo bug: Muse brain Ready, "open private window in
+// Muse brain Ready, "open private window in
 // browser" and "open browser" both -> "Opened ms-settings:defaultapps".
 // Root: deepMatch token overlap — clause token "browser" hit the
 // "Set Default Browser" knowledge entry (alias+title = raw 4) and the

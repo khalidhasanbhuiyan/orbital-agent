@@ -12,7 +12,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v5.8: manual brain selector — Orbital default, Muse selectable
+// manual brain selector — Orbital default, Muse selectable
 // with prompt, other AI only when connected; selection persists.
 func TestV58BrainSelector(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
@@ -67,7 +67,7 @@ func TestV58BrainSelector(t *testing.T) {
 	if out["engine"] != "muse-bridge" || a.museQueueLen() != 1 {
 		t.Fatalf("muse chat queue: %v q=%d", out, a.museQueueLen())
 	}
-	if cmd := a.nextMuseCommand(); !strings.HasPrefix(cmd, "notepad kholo") || a.museQueueLen() != 1 { // v6.7: picked, not deleted until reply
+	if cmd := a.nextMuseCommand(); !strings.HasPrefix(cmd, "notepad kholo") || a.museQueueLen() != 1 { // picked, not deleted until reply
 		t.Fatalf("next command %q", cmd)
 	}
 	// Connected provider becomes selectable + routes provider chat.

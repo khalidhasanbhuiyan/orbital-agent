@@ -115,7 +115,7 @@ type ghAsset struct {
 
 func expectedAssetNames() []string {
 	if runtime.GOOS == "windows" {
-		// Canonical asset first (v3.2), then older names for compat.
+		// Canonical asset first, then older names for compat.
 		// Canonical name first: every release ships OrbitalAgent.exe so
 		// even old versions (whose list ends at v3.2 + OrbitalAgent.exe)
 		// find the new build. Versioned names follow.

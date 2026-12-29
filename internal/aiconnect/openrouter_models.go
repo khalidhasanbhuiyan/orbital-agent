@@ -1,6 +1,6 @@
 package aiconnect
 
-// v7.9 OpenRouter model catalog. Verified against the public
+// OpenRouter model catalog. Verified against the public
 // OpenRouter models API on 2026-12-25: every Free entry below was
 // listed with zero prompt/completion pricing. Venice Uncensored and
 // Cydonia were NOT free at verification time (low-cost paid), so they
@@ -87,7 +87,7 @@ func openRouterFallbacks(model string) []string {
 	return out
 }
 
-// Catalog metadata enrichment (v7.21): every OpenRouter entry gets
+// Catalog metadata enrichment: every OpenRouter entry gets
 // the list's last-verified date and a truthful free/paid cost note;
 // the free router is the recommended default. Speed tiers are only
 // claimed where the model name itself states it (fast/lightning).

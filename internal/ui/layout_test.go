@@ -2,11 +2,11 @@ package ui
 
 import "testing"
 
-// v3.6 photo-evidence regression tests (pure logic; real Edge/Win32
+// photo-evidence regression tests (pure logic; real Edge/Win32
 // behaviour remains untested off the user's laptop).
 
 func TestStartupOpensExpandedPanel(t *testing.T) {
-	// v4.1 photo fix: open as pill only (460x84), no dark square below;
+	// photo fix: open as pill only (460x84), no dark square below;
 	// expanded panel only when user expands.
 	if StartupState != PillBar {
 		t.Fatalf("startup state %s, want pill", StartupState)

@@ -2,7 +2,7 @@ package brain
 
 import "strings"
 
-// v6.4 photo bug: brain=OpenRouter, "can you control computer?" ->
+// brain=OpenRouter, "can you control computer?" ->
 // "Opened control.exe"; "close control panel" -> opened it again.
 // Root: deepMatch exact-alias ("control panel") fired regardless of
 // verb/question form, NB intent guessed control_panel from the word
@@ -81,7 +81,7 @@ func containsPhraseTokens(text, phrase string) bool {
 
 // isExplainHow: explain/how-to requests are questions to answer,
 // never actions to execute ("explain how to open notepad").
-// v7.22 gate fix: bare "how" only counts anchored (start, or after
+// gate fix: bare "how" only counts anchored (start, or after
 // explain/tell/show me) — "find how to fix wifi online" is a search
 // command, not a question. kivabe/কীভাবে stay anywhere (chat guard).
 func isExplainHow(text string) bool {
@@ -102,7 +102,7 @@ func isExplainHow(text string) bool {
 
 // bareRefusal: a short refusal with no named app is a negation even
 // without an open/close verb ("no, don't do it", "na koro na",
-// "thak", "lagbe na"). v7.22 gate fix: previously mode=confirm
+// "thak", "lagbe na"). previously mode=confirm
 // opened CapCut on "no, don't do it".
 func bareRefusal(text string) bool {
 	toks := cleanTokens(text)
@@ -127,7 +127,7 @@ func bareRefusal(text string) bool {
 
 // chattyV5Intents: real Brain v5 labels that mean chat/question,
 // enumerated from the shipped 204-label model (chatReplies keys +
-// question/greeting labels). v7.22 gate fix: the old list
+// question/greeting labels). the old list
 // (clarify/chat*/greeting*/opinion/general_qa/knowledge) matched
 // zero real predictions. yes_reply/ok_ack excluded: confirmations
 // must still execute the discussed task.
@@ -160,7 +160,7 @@ func ChattyV5Intent(intent string) bool { return chattyV5Intents[intent] }
 
 // HardFloorUserText: payment/personal/credential/form-fill keywords
 // in the USER's text always ask before any execution, Safe Mode on
-// or off. v7.22 gate fix: the floor previously inspected only the
+// or off. the floor previously inspected only the
 // step target, so "amar personal info diye form fill koro" opened a
 // form URL without asking.
 func HardFloorUserText(text string) bool {
@@ -456,14 +456,14 @@ func IsExplicitImperative(text string) bool {
 		"khujo", "barao", "komao", "dekhao", "show", "connect", "save",
 		"copy", "paste", "minimize", "maximize", "switch", "press",
 		"shutdown", "restart", "reboot", "undo",
-		// v7.17: all instruction verbs trigger action planning.
+		// all instruction verbs trigger action planning.
 		"calculate", "compute", "solve", "hisab", "create", "make",
 		"delete", "remove", "rename", "move", "download", "install",
 		"send", "upload", "edit", "convert", "extract", "zip",
 		"unzip", "record", "take", "turn",
 		"enable", "disable", "print", "share", "reply", "call",
 		"message", "write", "draw", "fix", "clean"}
-	// v7.22 gate fix: noun-ambiguous set/change/update removed —
+	// gate fix: noun-ambiguous set/change/update removed —
 	// "YouTube er notun update ta niye kotha bolche" is chat, not a
 	// command. Real commands still execute via the model plan.
 	if hasWord(text, verbs...) {
@@ -480,7 +480,7 @@ func IsExplicitImperative(text string) bool {
 	}
 	// Bare known-app / deep-page name ("control panel", "wifi
 	// settings", "youtube") is a short imperative request.
-	// v7.22 gate fix: app-only, ≤2 words, no content words —
+	// gate fix: app-only, ≤2 words, no content words —
 	// "youtube dekhte valo lage" is chat, not a command.
 	if app := knownAppIn(text); app != "" && len(normWords(text)) <= 2 {
 		return true

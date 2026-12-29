@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v7.21.7: SCContentFilter.pointPixelScale is Float while
+// SCContentFilter.pointPixelScale is Float while
 // contentRect.width/height are CGFloat. Multiplying them directly
 // failed swiftc -typecheck on Swift 6.3.2 (macOS 26.5.1), so the
 // helper never compiled. The scale must be converted to CGFloat

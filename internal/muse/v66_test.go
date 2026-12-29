@@ -17,7 +17,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v6.6 live tunnel failures: desktop_observe IncompleteRead (~7.7KB of
+// live tunnel failures: desktop_observe IncompleteRead (~7.7KB of
 // ~10.5KB) and desktop_status "connection closed, no response" twice.
 // These tests speak raw TCP like cloudflared does and read slowly in
 // small chunks, so any framing/truncation bug shows up as a short body.

@@ -50,8 +50,8 @@ type Provider struct {
 	HelpBN            string      `json:"helpBn"`
 	DefaultBase       string      `json:"-"`
 	DefaultModel      string      `json:"defaultModel,omitempty"`
-	ModelOptions      []string    `json:"modelOptions,omitempty"` // pickable specific models (v7.2)
-	ModelCatalog      []ModelInfo `json:"modelCatalog,omitempty"` // friendly names/free/context (v7.9)
+	ModelOptions      []string    `json:"modelOptions,omitempty"` // pickable specific models
+	ModelCatalog      []ModelInfo `json:"modelCatalog,omitempty"` // friendly names/free/context
 	NeedsClientID     bool        `json:"needsClientId,omitempty"`
 	NeedsClientSecret bool        `json:"needsClientSecret,omitempty"`
 	NeedsProject      bool        `json:"needsProject,omitempty"`
@@ -314,7 +314,7 @@ func (m *Manager) cfg(provider string) config.AIProviderConfig {
 func brainSelection(c config.Config) string {
 	// BrainSelection is the manual choice and wins; AIActiveProvider
 	// is only its mirror / old-config migration source.
-	// v6.5: normalize so "Muse"/" muse " can never bypass the
+	// normalize so "Muse"/" muse " can never bypass the
 	// Muse queue and silently fall back to the local brain.
 	if v := strings.ToLower(strings.TrimSpace(c.BrainSelection)); v != "" {
 		return v
@@ -398,7 +398,7 @@ func (m *Manager) SetActive(provider string) error {
 	old := m.Selection()
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	if provider == "llm" {
-		// v7.6 Local LLM (GGUF): selectable always; chat path gives
+		// Local LLM (GGUF): selectable always; chat path gives
 		// an honest "download/select a model" error if none chosen.
 		_, err := m.Store.Update(func(c *config.Config) {
 			c.BrainSelection = "llm"
@@ -480,7 +480,7 @@ func (m *Manager) markConnected(provider, method string) {
 		pc.AuthMethod = method
 		pc.Connected = true
 		c.AIProviders[provider] = pc
-		// v7.0 B4: connecting/testing NEVER changes the selected
+		// B4: connecting/testing NEVER changes the selected
 		// brain. Selection is manual (v5.8 selector); an explicit
 		// Orbital choice is indistinguishable from the default in
 		// stored config, so auto-select on connect overrode it.
@@ -901,7 +901,7 @@ func (m *Manager) TestConnection(provider string) (bool, string) {
 	}
 	pc := m.cfg(provider)
 	if _, hasSecret := m.secret(provider); !hasSecret && provider != "ollama" {
-		m.markDisconnected(provider) // v7.23.3: failed test clears Connected
+		m.markDisconnected(provider) // failed test clears Connected
 		if provider == "huggingface" {
 			return false, pick("Paste a Hugging Face token first (huggingface.co/settings/tokens), then press Test. No client_id needed.", "আগে Hugging Face টোকেন পেস্ট করুন (huggingface.co/settings/tokens), তারপর Test চাপুন। client_id লাগবে না।")
 		}
@@ -1013,7 +1013,7 @@ func (m *Manager) Chat(systemPrompt, userText string) ChatResult {
 }
 
 // ChatFor chats with the captured selection; never re-reads it, so
-// switching brain mid-request cannot reroute the text (v7.5).
+// switching brain mid-request cannot reroute the text.
 func (m *Manager) ChatFor(provider, systemPrompt, userText string) ChatResult {
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	p, ok := providerByID(provider)

@@ -26,7 +26,7 @@ func auditServer(t *testing.T, mutate func(*config.Config)) *Server {
 // only in local brain plans.
 func TestMCPAskEveryTime(t *testing.T) {
 	s := auditServer(t, func(c *config.Config) { c.SafetyLevel = "ask"; c.DualCheck = false })
-	// Ordinary type/open/speak: zero approval in any mode (v7.28.3).
+	// Ordinary type/open/speak: zero approval in any mode.
 	if got := call(t, s, "type_text", map[string]any{"text": "hello"}); strings.Contains(got, "Approval required") {
 		t.Fatalf("ordinary type must not ask: %s", got)
 	}

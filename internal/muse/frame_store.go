@@ -13,7 +13,7 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v7.7 screenshot integrity: multi-frame store + chunk protocol v2.
+// screenshot integrity: multi-frame store + chunk protocol v2.
 //
 // The tunnel can truncate a large response mid-flight, so a screenshot
 // is only trustworthy when the caller can prove it holds every byte:

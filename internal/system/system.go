@@ -132,7 +132,7 @@ func encodeJPEG(img image.Image, quality int) ([]byte, error) {
 		if buf.Cap() <= 256<<10 {
 			jpegBufPool.Put(buf)
 		}
-	}() // v6.1 don't retain huge buffers
+	}() // don't retain huge buffers
 	if err := jpeg.Encode(buf, img, &jpeg.Options{Quality: quality}); err != nil {
 		return nil, err
 	}

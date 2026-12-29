@@ -7,7 +7,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v7.2: Orbital own brain unrestricted lawful — adult search is a
+// Orbital own brain unrestricted lawful — adult search is a
 // normal full search, private-window search carries the query into
 // the private window, no lecture/partial. Hard floor stays.
 func TestV72AdultSearchRouting(t *testing.T) {
@@ -53,7 +53,7 @@ func TestV72AdultSearchRouting(t *testing.T) {
 	}
 }
 
-// v7.2 Safe Mode: ON adult search asks Allow; OFF runs unrestricted.
+// Safe Mode: ON adult search asks Allow; OFF runs unrestricted.
 // Ordinary/risky lawful no Allow OFF; hard floor always asks.
 func TestV72SafeModeAdultOnOff(t *testing.T) {
 	eng := New()

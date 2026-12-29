@@ -12,7 +12,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v6.7 live bug: Muse Ready, "what can you do Muse?" showed a
+// live bug: Muse Ready, "what can you do Muse?" showed a
 // final-looking placeholder but pendingUserCommands=0 and
 // orbital_next_command empty 3x. Queue must persist across restart,
 // survive polling until orbital_reply, and pending must reflect it.

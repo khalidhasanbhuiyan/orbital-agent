@@ -183,7 +183,7 @@ type systemPowerStatus struct {
 // Init declares PerMonitorV2 DPI awareness (also in the embedded
 // manifest, orbital.manifest) BEFORE any window exists, so window sizes,
 // screen capture and mouse clicks are physical px at 100/125/150% alike.
-// v3.5 only called legacy SetProcessDPIAware (system-DPI), so the pill
+// only called legacy SetProcessDPIAware (system-DPI), so the pill
 // was sized/placed wrong on scaled displays. Falls back gracefully.
 func init() {
 	topmostOwnAt = func(x, y int) bool {
@@ -754,7 +754,7 @@ func Scroll(delta int) ActionResult {
 			Message:   "The screen changed before scrolling, so I did not scroll.",
 			MessageBN: "স্ক্রলের আগে স্ক্রিন বদলে গেছে, তাই স্ক্রল করিনি।"}
 	}
-	// Smooth eased scroll (v7.26): chunks sum exactly to delta;
+	// Smooth eased scroll: chunks sum exactly to delta;
 	// foreground rechecked between chunks, user takeover pauses.
 	CompanionEvent(cx, cy, "pulse")
 	for _, chunk := range ScrollChunks(delta) {
@@ -1049,8 +1049,8 @@ func OpenTarget(target string) ActionResult {
 		"photos": "ms-photos:", "store": "ms-windows-store:",
 		"microsoft store": "ms-windows-store:", "clock": "ms-clock:",
 	}
-	// v6.5 private/incognito window: try installed browsers in order.
-	// v7.2: "<browser>-private:<https-url>" carries the URL INTO the
+	// private/incognito window: try installed browsers in order.
+	// "<browser>-private:<https-url>" carries the URL INTO the
 	// private window (private search), never a normal window.
 	privateURL := ""
 	if i := strings.Index(strings.ToLower(t), "-private:"); i >= 0 {
@@ -1098,7 +1098,7 @@ func OpenTarget(target string) ActionResult {
 		// Bare filename ("report.pdf", "my notes.docx"): find it in
 		// Downloads/Documents/Desktop/Home and open the real path,
 		// instead of ShellExecute failing and the direct-launch
-		// fallback refusing a "non-bare program" (v7.28.3).
+		// fallback refusing a "non-bare program".
 		resolved = found
 	}
 	// Deep Windows pages carry arguments: "control.exe /name

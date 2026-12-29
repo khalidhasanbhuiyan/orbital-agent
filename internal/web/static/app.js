@@ -27,28 +27,28 @@
     mode: "expanded", // orb | pill | ask | expanded | big (v7.23 big chat window)
     live: false,
     connectState: "stopped", connectCopied: false, connectHint: false,
-    museConnected: false, maximized: false, // v7.23.3 connected strip-hide + titlebar state
+ museConnected: false, maximized: false, // connected strip-hide + titlebar state
     voiceReady: false,
     recording: false,
     busy: false,
     voiceSession: false,
-    voicePaused: false, // user tapped Voice to pause; no auto-restart
+ voicePaused: false, // user tapped Voice to pause; no auto-restart
     muted: false,
     pendingVoiceStart: false,
-    liveVoice: false, // v7.15 Live call session
+ liveVoice: false, // Live call session
     livePhase: "off", // off|listening|thinking|speaking|waiting
     pendingLiveStart: false,
     statusKey: "status_loading",
     orbState: "thinking",
     stopped: false,
-    voiceLang: "auto", // v4.6 Auto default
+    voiceLang: "auto", // Auto default
     aiProviders: [],
     brainUpdate: null,
     brainSelector: null,
-    llm: null, // Local LLM status; fetched only while Brain panel open/downloading
-    chatHistoryHidden: false, // - hides history, square shows it (persisted)
-    sections: { ai: false, llm: false }, // v7.8 collapsible, default collapsed
-    navPanel: null // sidebar entry that opened the current panel
+ llm: null, // Local LLM status; fetched only while Brain panel open/downloading
+ chatHistoryHidden: false, // - hides history, square shows it (persisted)
+ sections: { ai: false, llm: false }, // collapsible, default collapsed
+ navPanel: null // sidebar entry that opened the current panel
   };
 
   let orb = null;
@@ -61,7 +61,7 @@
   let retryFn = null;
   let chatAbort = null;
   let chatGen = 0; let attachments = [];
-  const museWaiting = {}; // v7.23 commandId -> {state, ageSec, seenAt} (ONE queue line, no bubbles)
+ const museWaiting = {}; // commandId -> {state, ageSec, seenAt} (ONE queue line, no bubbles)
   let speakAudio = null;
   let speakFinish = null;
   let startingRecording = false;
@@ -70,22 +70,22 @@
   let customInstructionsTimer = null;
   let lastEscAt = 0;
   let suppressClickUntil = 0;
-  // voice echo gate + native/UI sync + hard mic stop.
+ // voice echo gate + native/UI sync + hard mic stop.
   let speaking = false;
   let lastSpokenText = "";
   let lastSpeakEndedAt = 0;
-  let voiceGen = 0; // bumped on stop; invalidates pending getUserMedia
+ let voiceGen = 0; // bumped on stop; invalidates pending getUserMedia
   let seenStopSeq = null;
-  let seenCloseSeq = null; // v7.23.3 Alt+F4 gate requests
+ let seenCloseSeq = null; // Alt+F4 gate requests
   let lastLocalModeAt = 0;
   let uiSyncTimer = null;
   let uiSyncInflight = false;
   let connectInflight = false;
   let voiceInflight = false;
-  let approvalQueue = []; // FIFO of {approvalId, description, target}
+ let approvalQueue = []; // FIFO of {approvalId, description, target}
   let approvalShowingId = "";
   let speakGen = 0;
-  // v7.15 Live Voice globals (engine below, after voice section).
+ // Live Voice globals (engine below, after voice section).
   let liveSpeakGen = 0, liveSpeakQueue = [], liveSpeaking = false;
   let liveQueuedSentences = new Set();
   let liveWaitingMuseId = "", liveSupersededMuse = new Set();
@@ -93,7 +93,7 @@
   let transcribeGen = 0;
   let bootStarted = false;
 
-  // ---------- helpers ----------
+ // ---------- helpers ----------
 
   function t(key, vars) {
     const dict = I18N[state.lang] || I18N.en;
@@ -106,16 +106,16 @@
     return s;
   }
 
-  // Defensive cleanup: never let a web address or long secret-looking
-  // string reach the screen.
-  // v5.4: backend messages come in EN + BN pairs; show ONLY the
-  // selected UI language (English default, Bangla when selected).
+ // Defensive cleanup: never let a web address or long secret-looking
+ // string reach the screen.
+ // backend messages come in EN + BN pairs; show ONLY the
+ // selected UI language (English default, Bangla when selected).
   function pickMsg(obj) {
     if (!obj || typeof obj !== "object") return "";
     const bn = scrub(obj.messageBn), en = scrub(obj.message);
     return state.lang === "bn" ? (bn || en) : (en || bn);
   }
-  // Bilingual backend errors ("Bangla / English"): show one side only.
+ // Bilingual backend errors ("Bangla / English"): show one side only.
   function pickError(text) {
     const raw = scrub(text);
     const parts = raw.split(" / ");
@@ -133,8 +133,8 @@
       .trim();
   }
 
-  // v3.2 contract: backend returns flattened fields AND nested objects.
-  // Unwrap defensively so needs_download etc. can never be missed again.
+ // contract: backend returns flattened fields AND nested objects.
+ // Unwrap defensively so needs_download etc. can never be missed again.
   function unwrapConnect(data) {
     if (!data || typeof data !== "object") return {};
     return data.connect && typeof data.connect === "object" ? data.connect : data;
@@ -147,11 +147,11 @@
   function showToast(text, small) {
     const el = $("toast");
     el.textContent = text;
-    el.classList.toggle("small", !!small); // v7.4 cute mini toast
+    el.classList.toggle("small", !!small); // cute mini toast
     if (toastTimer) clearTimeout(toastTimer);
     if (toastExitTimer) { clearTimeout(toastExitTimer); toastExitTimer = null; }
     el.classList.remove("hidden", "toast-out");
-    // Restart the enter animation cleanly on re-trigger.
+ // Restart the enter animation cleanly on re-trigger.
     el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
     toastTimer = setTimeout(() => {
       toastTimer = null;
@@ -164,8 +164,8 @@
       }, 140);
     }, small ? 1600 : 3400);
   }
-  // Popover/palette exit (~70% of enter), then really hide.
-  // Pointer events off during exit so input is never held.
+ // Popover/palette exit (~70% of enter), then really hide.
+ // Pointer events off during exit so input is never held.
   function cancelPopExit(el) {
     if (el && el._popExitTimer) {
       clearTimeout(el._popExitTimer); el._popExitTimer = null;
@@ -188,13 +188,13 @@
     }, 126);
   }
 
-  // Plain-language error + one-tap retry. Never raw error text.
+ // Plain-language error + one-tap retry. Never raw error text.
   function showError(key, retry) {
     retryFn = typeof retry === "function" ? retry : null;
     $("errorText").textContent = t(key);
     $("btnRetry").classList.toggle("hidden", !retryFn);
     $("errorBox").classList.remove("hidden");
-    forceExpand(); // never clipped; approval/error break out of voice pill
+ forceExpand(); // never clipped; approval/error break out of voice pill
   }
   function hideError() {
     retryFn = null;
@@ -225,8 +225,8 @@
     return data;
   }
 
-  // Backend UI contract (window sizing / drag / on-screen highlight).
-  // Fail silently if the endpoint is absent.
+ // Backend UI contract (window sizing / drag / on-screen highlight).
+ // Fail silently if the endpoint is absent.
   function uiPost(path, body) {
     if (!state.csrf) return;
     fetch(path, {
@@ -249,9 +249,9 @@
     }
     uiPost("/api/ui/overlay", body);
   }
-  // Returns true when a circle was drawn. The overlay holds ONE
-  // command (last wins), so callers must not follow a circle with
-  // a note or the note replaces/clobbers the guide circle.
+ // Returns true when a circle was drawn. The overlay holds ONE
+ // command (last wins), so callers must not follow a circle with
+ // a note or the note replaces/clobbers the guide circle.
   function overlayTarget(data, text) {
     if (data && typeof data.x === "number" && typeof data.y === "number") {
       overlay("circle", {
@@ -272,13 +272,13 @@
     else dlg.removeAttribute("open");
   }
 
-  // ---------- mode / status ----------
+ // ---------- mode / status ----------
 
   function setMode(mode, fromServer) {
     if (mode !== "orb" && mode !== "pill" && mode !== "ask" &&
         mode !== "expanded" && mode !== "big") return;
-    // Windows-only big window (user correction): Mac keeps
-    // pill/expanded exactly as before, never enters big.
+ // Windows-only big window (user correction): Mac keeps
+ // pill/expanded exactly as before, never enters big.
     if (mode === "big" && state.platform && state.platform !== "windows") {
       mode = "expanded";
     }
@@ -289,7 +289,7 @@
     if (changed && document.body.classList) {
       document.body.setAttribute("data-from-mode", prevMode || "");
       document.body.classList.remove("morphing");
-      void document.body.offsetWidth; // restart water-drop morph
+ void document.body.offsetWidth; // restart water-drop morph
       document.body.classList.add("morphing");
       clearTimeout(setMode._morphTimer);
       setMode._morphTimer = setTimeout(() =>
@@ -297,8 +297,8 @@
     }
     if (mode === "pill" || mode === "big") prevSurfacedMode = mode;
     document.body.setAttribute("data-mode", mode);
-    // v7.1: ask = pill + Ask Orbital box ONLY; expanded = full panel.
-    // v7.23: big = sidebar + chat + composer, same DOM.
+ // ask = pill + Ask Orbital box ONLY; expanded = full panel.
+ // big = sidebar + chat + composer, same DOM.
     $("expanded").classList.toggle("hidden", mode !== "expanded" && mode !== "big");
     const askOpen = mode === "ask" || mode === "expanded" || mode === "big";
     $("chatForm").classList.toggle("hidden", !askOpen);
@@ -311,22 +311,22 @@
     requestAnimationFrame(() => { if (orb) orb.resize(); });
     if (changed && !fromServer) uiPost("/api/ui/state", { mode: mode });
     if (mode === "orb") { uiPost("/api/ui/typing", { typing: false }); $("notifyCard").classList.add("hidden"); if (paletteOpen()) closePalette(); } // clear typing guard
-    scheduleIdleShrink(); // v7.8 idle pill -> tiny orb (never big)
-    refreshLiveStream(); // MJPEG only while expanded/big + visible (battery)
+ scheduleIdleShrink(); // idle pill -> tiny orb (never big)
+ refreshLiveStream(); // MJPEG only while expanded/big + visible (battery)
   }
 
-  // v7.23 big-window helpers. prevSurfacedMode: orb click restores
-  // pill or big, whichever was last. voicePrevMode: voice shrinks
-  // big -> listening pill and restores on end/stop. workingRestoreBig:
-  // computer action shrinks big -> pill, restores after.
+ // big-window helpers. prevSurfacedMode: orb click restores
+ // pill or big, whichever was last. voicePrevMode: voice shrinks
+ // big -> listening pill and restores on end/stop. workingRestoreBig:
+ // computer action shrinks big -> pill, restores after.
   let prevSurfacedMode = "pill";
   let voicePrevMode = null;
   let workingRestoreBig = false;
-  const queueClearedIds = {}; // cleared-history ids: queue line never resurrects
-  let bigComposerHome = null; // placeholders for brain select + mic
+ const queueClearedIds = {}; // cleared-history ids: queue line never resurrects
+ let bigComposerHome = null; // placeholders for brain select + mic
 
-  // Composer order in big: [attach][input][brain select][mic][Enter].
-  // Same nodes reparented in/out; placeholders restore exact spots.
+ // Composer order in big: [attach][input][brain select][mic][Enter].
+ // Same nodes reparented in/out; placeholders restore exact spots.
   function layoutBigComposer(on) {
     if (typeof document === "undefined" ||
         typeof document.createComment !== "function") return;
@@ -352,15 +352,15 @@
     }
   }
 
-  // Approval/error/consent must never hide in the voice pill.
-  // C hybrid: pill is fully usable alone — Allow surfaces in the
-  // expanded panel; big only when voice/work started from big.
+ // Approval/error/consent must never hide in the voice pill.
+ // C hybrid: pill is fully usable alone — Allow surfaces in the
+ // expanded panel; big only when voice/work started from big.
   function forceExpand() {
     if (state.mode === "expanded" || state.mode === "big") return;
     setMode(voicePrevMode === "big" ? "big" : "expanded");
   }
-  // Ask HUD has no brain row / connect strip: anything that needs
-  // the connect strip surfaces the expanded panel (or big).
+ // Ask HUD has no brain row / connect strip: anything that needs
+ // the connect strip surfaces the expanded panel (or big).
   function focusComposer() {
     if (state.mode !== "big" && state.mode !== "expanded" && state.mode !== "ask") return;
     const input = $("chatInput");
@@ -385,10 +385,10 @@
     if (prev && state.mode === "pill" && !approvalShowingId) setMode(prev);
   }
 
-  // Sidebar active state (big only; harmless elsewhere). The
-  // entry that opened the panel stays active (Brain Update and
-  // Learned included); a panel opened by its own summary falls
-  // back to that panel's main entry.
+ // Sidebar active state (big only; harmless elsewhere). The
+ // entry that opened the panel stays active (Brain Update and
+ // Learned included); a panel opened by its own summary falls
+ // back to that panel's main entry.
   function syncNavThumb(el) {
     const side = $("bigSidebar"); if (!side) return;
     let thumb = side.querySelector(".nav-thumb");
@@ -451,8 +451,8 @@
     if (nlv) nlv.setAttribute("aria-pressed", state.liveVoice ? "true" : "false");
   }
 
-  // Recents: latest own messages, click scrolls to them. Truthful
-  // (built from the real chat stream, never invented history).
+ // Recents: latest own messages, click scrolls to them. Truthful
+ // (built from the real chat stream, never invented history).
   function renderRecents() {
     const list = $("navRecentList");
     if (!list) return;
@@ -487,8 +487,8 @@
       list.appendChild(b);
     }
   }
-  // Close confirm (Windows X / Alt+F4 / Quit): Allow = full quit
-  // teardown via /api/quit, Cancel = stay. Never silent.
+ // Close confirm (Windows X / Alt+F4 / Quit): Allow = full quit
+ // teardown via /api/quit, Cancel = stay. Never silent.
   function showCloseConfirm() {
     if (state.mode === "orb" || state.mode === "pill") {
       setMode(state.platform === "windows" ? "big" : "expanded");
@@ -512,7 +512,7 @@
     renderNav();
   }
 
-  // ONE queue line: count + state + oldest age, auto-clear empty.
+ // ONE queue line: count + state + oldest age, auto-clear empty.
   function queueAgeText(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
     if (sec < 60) return t("queue_age_s", { n: sec });
@@ -539,8 +539,8 @@
       el.classList.add("hidden");
       return;
     }
-    // Percentage only (no timer): honest estimate — waiting rises
-    // toward 40%, picked/working toward 95%, 100% only on reply.
+ // Percentage only (no timer): honest estimate — waiting rises
+ // toward 40%, picked/working toward 95%, 100% only on reply.
     const cap = picked ? 95 : 40;
     const pct = Math.min(cap, Math.max(2,
       Math.round(cap * (1 - Math.exp(-oldest / 45)))));
@@ -552,17 +552,17 @@
     el.classList.remove("hidden");
   }
 
-  // v7.8 SkyDive-like idle shrink: pill -> tiny transparent orb in
-  // the corner after 10s idle; hover/click/wake smoothly expands
-  // back. Never shrinks while recording/working/approval/typing/
-  // connecting/hovering/focused, so mic + recording controls stay
-  // reachable and are never hidden mid-task.
-  // ---------- Task state for the status line,
-  // Privacy Lens, animation throttle (reduced motion) ----------
-  // Truthful only: every line derives from real step/approval/
-  // pending/share state the backend already sent. No invented
-  // confidence percentages.
-  let taskState = null; // {phase, steps, uncertainKey, proofParts, at}
+ // SkyDive-like idle shrink: pill -> tiny transparent orb in
+ // the corner after 10s idle; hover/click/wake smoothly expands
+ // back. Never shrinks while recording/working/approval/typing/
+ // connecting/hovering/focused, so mic + recording controls stay
+ // reachable and are never hidden mid-task.
+ // ---------- Task state for the status line,
+ // Privacy Lens, animation throttle (reduced motion) ----------
+ // Truthful only: every line derives from real step/approval/
+ // pending/share state the backend already sent. No invented
+ // confidence percentages.
+ let taskState = null; // {phase, steps, uncertainKey, proofParts, at}
   function taskStepLabel(st) {
     const raw = state.lang === "bn"
       ? (st.labelBn || st.label) : (st.label || st.labelBn);
@@ -570,14 +570,14 @@
   }
   function renderTaskState() { /* clean UI: simple status + % only */ }
   function clearTaskState() { taskState = null; renderTaskState(); }
-  // Derive task state from a chat/control response.
+ // Derive task state from a chat/control response.
   function updateTaskState(data) {
     if (!data || typeof data !== "object") return;
     const steps = Array.isArray(data.steps) ? data.steps : [];
     const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     if (!steps.length && !data.needsApproval && !data.pendingMuseId) {
       if (taskState && taskState.phase === "shadow") return; // keep preview
-      taskState = null; renderTaskState(); return; // plain chat: no card
+ taskState = null; renderTaskState(); return; // plain chat: no card
     }
     const done = steps.filter((st) => st.status === "done").length;
     const failed = steps.some((st) =>
@@ -621,7 +621,7 @@
     }
     renderTaskState();
   }
-  // Privacy Lens: what screen scope is shared + whether Live is on.
+ // Privacy Lens: what screen scope is shared + whether Live is on.
   function renderPrivacyLens() {
     const scope = state.config.shareScope || "full";
     const label = t("privacy_lens") + ": " + t("share_" + scope) +
@@ -637,9 +637,9 @@
     if (badge) badge.textContent = state.live ? label : "";
   }
 
-  // Animation throttle + reduced motion: one matchMedia source of
-  // truth; CSS kills animation/transition, JS throttles waveform
-  // (~12fps), cursor light, and freezes the orb to a static frame.
+ // Animation throttle + reduced motion: one matchMedia source of
+ // truth; CSS kills animation/transition, JS throttles waveform
+ // (~12fps), cursor light, and freezes the orb to a static frame.
   const reducedMotionQuery = typeof window !== "undefined" &&
     window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reducedMotion() {
@@ -657,7 +657,7 @@
           if (n - orb.lastFrame > 250) { orb.raf = null; orb.tick(n); }
         }, 83);
       }
-      if (orb.wake) orb.wake(); // one static frame when reduced
+ if (orb.wake) orb.wake(); // one static frame when reduced
     }
   }
   function initReducedMotion() {
@@ -717,12 +717,12 @@
     if (state.voicePaused && !state.busy) return "paused";
     if (state.busy || WORKING_KEYS.indexOf(state.statusKey) !== -1) return "working";
     if (state.statusKey === "status_stopped") return "stopped";
-    if (state.flashPhase) return state.flashPhase; // verifying/done
+ if (state.flashPhase) return state.flashPhase; // verifying/done
     return "ready";
   }
 
-  // Skydive narration: after real steps finish, Verifying -> Done
-  // -> Ready (never shown for chat-only or failed/pending plans).
+ // Skydive narration: after real steps finish, Verifying -> Done
+ // -> Ready (never shown for chat-only or failed/pending plans).
   let flashTimer = null;
   function flashVerifyingDone() {
     if (taskState) setTaskUncertainty("status_uncertain_checking", "live");
@@ -742,7 +742,7 @@
   function renderStatus() {
     const p = phase();
     document.body.setAttribute("data-phase", p);
-    // Status strip: Ready / Listening / Thinking / Acting / Waiting.
+ // Status strip: Ready / Listening / Thinking / Acting / Waiting.
     const labelKey = p === "working"
       ? (state.statusKey === "status_acting" ? "status_short_acting"
          : "status_short_thinking")
@@ -758,7 +758,7 @@
     $("statusDetail").textContent =
       ((!state.recording || state.liveVoice) && detailKeys.indexOf(state.statusKey) !== -1)
         ? t(state.statusKey) : "";
-    // Stop is visible in the pill only while working/listening.
+ // Stop is visible in the pill only while working/listening.
     $("btnStopPill").classList.remove("hidden"); $("btnStopPill").classList.toggle("slot-hidden", !(state.recording || state.busy || state.stopped || state.liveVoice));
     renderStopToggle();
     $("btnMicMute").classList.toggle("hidden", !(state.recording || state.liveVoice));
@@ -792,9 +792,9 @@
     el.classList.toggle("hidden", !text);
   }
 
-  // ---------- language / theme / config ----------
+ // ---------- language / theme / config ----------
 
-  // Segmented/toggle buttons: .active and aria-pressed always agree.
+ // Segmented/toggle buttons: .active and aria-pressed always agree.
   function setPressed(el, on) {
     if (!el) return;
     el.classList.toggle("active", !!on);
@@ -802,9 +802,9 @@
     const seg = el.closest ? el.closest(".segmented") : null;
     if (seg) syncSegThumb(seg);
   }
-  // Sliding highlight thumb for every segmented control. Created
-  // once, moved with transform; ResizeObserver keeps it correct
-  // across resize/reflow/language change (event-driven, no loop).
+ // Sliding highlight thumb for every segmented control. Created
+ // once, moved with transform; ResizeObserver keeps it correct
+ // across resize/reflow/language change (event-driven, no loop).
   function syncSegThumb(seg) {
     const thumb = seg.querySelector(".seg-thumb");
     if (!thumb) return;
@@ -850,7 +850,7 @@
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
       el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
     });
-    // X fully quits on every platform (user rule); minimize hides.
+ // X fully quits on every platform (user rule); minimize hides.
     $("btnMinimize").setAttribute("aria-label", t("close_quit_aria"));
     $("btnMinimize").title = t("close_quit_aria");
     document.querySelectorAll("[data-i18n-title]").forEach((el) => {
@@ -872,16 +872,16 @@
     document.documentElement.style.setProperty("--greeting", JSON.stringify(t("greeting")));
     if (state.notifyRender) state.notifyRender();
     renderMaximizeBtn();
-    applyConfigToControls(); // segmented/share labels in new language
-    renderAttachments(); // chip remove title/aria in new language
-    renderDoctor(); // doctor names/details in new language
+ applyConfigToControls(); // segmented/share labels in new language
+ renderAttachments(); // chip remove title/aria in new language
+ renderDoctor(); // doctor names/details in new language
     if (typeof renderUpdateMessage === "function") renderUpdateMessage();
     if (paletteOpen()) renderPalette();
     renderTaskState();
     renderPrivacyLens();
     renderLLM();
     showBrainUpdate(state.brainUpdate);
-    setMode(state.mode); // refresh expand/collapse label
+ setMode(state.mode); // refresh expand/collapse label
   }
 
   function themeMode() {
@@ -924,9 +924,9 @@
     setPressed($("voiceLangAuto"), state.voiceLang === "auto");
     setPressed($("voiceLangEn"), state.voiceLang === "en");
     setPressed($("voiceLangBn"), state.voiceLang === "bn");
-    // Duplicate mode controls must agree: the Guide/Do segmented
-    // reflects the real control mode — in Read-only/Background
-    // NEITHER is active (Do used to light up falsely there).
+ // Duplicate mode controls must agree: the Guide/Do segmented
+ // reflects the real control mode — in Read-only/Background
+ // NEITHER is active (Do used to light up falsely there).
     const controlMode = state.config.controlMode ||
       (state.config.guideMode ? "guide" : "do");
     setPressed($("btnGuide"), controlMode === "guide");
@@ -937,8 +937,8 @@
     if ($("selShareScope")) $("selShareScope").value = shareScope;
     if ($("chkDualCheck")) $("chkDualCheck").checked = state.config.dualCheck !== false;
     if ($("shareWindowName") && document.activeElement !== $("shareWindowName")) $("shareWindowName").value = state.config.shareWindow || "";
-    // Window-title field only for window scope; area hint only
-    // for area scope, so the label always matches what is shared.
+ // Window-title field only for window scope; area hint only
+ // for area scope, so the label always matches what is shared.
     if ($("shareWindowRow")) $("shareWindowRow").classList.toggle("hidden", shareScope !== "window");
     if ($("shareAreaHint")) $("shareAreaHint").classList.toggle("hidden", shareScope !== "area");
     renderPrivacyLens();
@@ -951,15 +951,15 @@
     }
   }
 
-  // Dedicated patches ONLY: a full-config save races Safe/Guide toggles
-  // and can revert them. Callers pass exactly the field they changed.
+ // Dedicated patches ONLY: a full-config save races Safe/Guide toggles
+ // and can revert them. Callers pass exactly the field they changed.
   async function saveConfig(patch) {
     if (!patch || !Object.keys(patch).length) return false;
     try {
       const data = await api("/api/config", "POST", patch);
       if (data && data.config) mergeConfig(data.config);
       if (data && data.needsApproval && data.approvalId) {
-        // approval card decides (Tier-3 actions only).
+ // approval card decides (Tier-3 actions only).
         queueApproval(data);
       }
       applyConfigToControls();
@@ -996,7 +996,7 @@
     if (cfg.shareScope) state.config.shareScope = cfg.shareScope;
     if (typeof cfg.shareWindow === "string") state.config.shareWindow = cfg.shareWindow;
     if (Array.isArray(cfg.shareArea) && cfg.shareArea.length === 4) {
-      state.config.shareArea = cfg.shareArea.slice(); // custom area kept
+ state.config.shareArea = cfg.shareArea.slice(); // custom area kept
     }
     if (["deliberate", "balanced", "fast"].indexOf(cfg.actionSpeed) !== -1) {
       state.config.actionSpeed = cfg.actionSpeed;
@@ -1029,9 +1029,9 @@
     saveConfig({ theme: theme });
   }
   function setGuideMode(on) {
-    // Send BOTH fields: guideMode alone cannot leave Read-only/
-    // Background (backend keeps controlMode), which made the Do
-    // button look dead in those modes.
+ // Send BOTH fields: guideMode alone cannot leave Read-only/
+ // Background (backend keeps controlMode), which made the Do
+ // button look dead in those modes.
     const mode = on ? "guide" : "do";
     state.config.guideMode = !!on;
     state.config.controlMode = mode;
@@ -1044,15 +1044,15 @@
     saveConfig({ actionSpeed: speed });
   }
 
-  // ---------- approval card (chat + live click + bootstrap) ----------
+ // ---------- approval card (chat + live click + bootstrap) ----------
 
-  // ONE confirmation component for backend approvals AND local
-  // confirms (confirmDialog below): same card, same FIFO queue, so
-  // a local confirm waits behind a showing approval and vice versa.
-  // Item: {approvalId, description, descriptionBn, target, tier,
-  // consequence, consequenceBn, reversible, expiresInSec,
-  // _resolve (backend result) | _local + _confirmResolve (boolean)}.
-  // Backend approvals are Tier-3 unless the backend says otherwise.
+ // ONE confirmation component for backend approvals AND local
+ // confirms (confirmDialog below): same card, same FIFO queue, so
+ // a local confirm waits behind a showing approval and vice versa.
+ // Item: {approvalId, description, descriptionBn, target, tier,
+ // consequence, consequenceBn, reversible, expiresInSec,
+ // _resolve (backend result) | _local + _confirmResolve (boolean)}.
+ // Backend approvals are Tier-3 unless the backend says otherwise.
   function approvalTier(item) {
     const n = Number(item && item.tier);
     if (n === 1 || n === 2 || n === 3) return n;
@@ -1075,9 +1075,9 @@
     showNextApproval();
   }
   let localConfirmSeq = 0;
-  // confirmDialog({message, tier, consequence, reversible}) ->
-  // Promise<boolean>. Queues into the approval card (never a
-  // native window.confirm); no auto-cancel timer for local asks.
+ // confirmDialog({message, tier, consequence, reversible}) ->
+ // Promise<boolean>. Queues into the approval card (never a
+ // native window.confirm); no auto-cancel timer for local asks.
   function confirmDialog(opts) {
     const o = opts || {};
     return new Promise((resolve) => {
@@ -1091,8 +1091,8 @@
       });
     });
   }
-  // Stop paths clear the queue: settle local confirms as Cancel
-  // (and backend waiters as not-ok) so no caller hangs forever.
+ // Stop paths clear the queue: settle local confirms as Cancel
+ // (and backend waiters as not-ok) so no caller hangs forever.
   function clearApprovalQueue() {
     const items = approvalQueue;
     approvalQueue = []; approvalShowingId = "";
@@ -1147,15 +1147,15 @@
       approveBtn.classList.toggle("danger-btn", tier >= 3);
     }
     renderApprovalQueueCount();
-    // One clear card only: shadow/evidenceLine duplicates the ask.
+ // One clear card only: shadow/evidenceLine duplicates the ask.
     const statusCard = $("statusCard"); if (statusCard) statusCard.classList.add("hidden");
     card.classList.remove("hidden");
-    forceExpand(); // Allow/Deny never hidden in voice pill
-    // Backend approvals auto-cancel on their expiry (default 30s);
-    // local confirms wait for the user. Focus the CARD (not a
-    // button): Enter = Allow only while the confirmation has focus
-    // and only for tier 1/2 — tier 3 is click-only. Esc = Deny.
-    // Chat Enter can never decide by accident.
+ forceExpand(); // Allow/Deny never hidden in voice pill
+ // Backend approvals auto-cancel on their expiry (default 30s);
+ // local confirms wait for the user. Focus the CARD (not a
+ // button): Enter = Allow only while the confirmation has focus
+ // and only for tier 1/2 — tier 3 is click-only. Esc = Deny.
+ // Chat Enter can never decide by accident.
     const hint = $("approvalHint");
     clearApprovalTimer();
     if (item._local && !item.expiresInSec) {
@@ -1174,7 +1174,7 @@
         if (remain <= 0) {
           clearApprovalTimer();
           showToast(t("approval_timeout"));
-          decideApproval(false); // timeout = cancel, answer reaches backend
+ decideApproval(false); // timeout = cancel, answer reaches backend
         }
       }, 1000);
     }
@@ -1182,7 +1182,7 @@
   }
   let decidingApproval = false;
   async function decideApproval(approve) {
-    if (decidingApproval) return {}; // double-click guard
+ if (decidingApproval) return {}; // double-click guard
     decidingApproval = true;
     try { return await decideApprovalInner(approve); }
     finally { decidingApproval = false; }
@@ -1192,7 +1192,7 @@
     if (!item) return {};
     clearApprovalTimer();
     if (item._local) {
-      // Local confirm: no backend call, no toast — just the answer.
+ // Local confirm: no backend call, no toast — just the answer.
       approvalQueue.shift();
       approvalShowingId = "";
       $("approvalCard").classList.add("hidden");
@@ -1201,9 +1201,9 @@
       showNextApproval();
       return { ok: !!approve };
     }
-    // v7.28.8: card leaves IMMEDIATELY on Allow/Cancel. Backend
-    // work (update download/install) can take minutes; the card
-    // must not float while it runs. Re-queue only if send fails.
+ // card leaves IMMEDIATELY on Allow/Cancel. Backend
+ // work (update download/install) can take minutes; the card
+ // must not float while it runs. Re-queue only if send fails.
     approvalQueue.shift();
     approvalShowingId = "";
     $("approvalCard").classList.add("hidden");
@@ -1224,12 +1224,12 @@
     }
     if (item) {
       if (result && !result.ok && (result.messageBn || result.error)) {
-        // Expired/cancelled is not a denial — show the real reason.
+ // Expired/cancelled is not a denial — show the real reason.
         appendMessage(pickMsg(result) || scrub(result.error), "orbital");
         showToast(pickMsg(result) || scrub(result.error));
       }
       if (result && (result.message || result.messageBn)) appendMessage(pickMsg(result), "orbital");
-      if (result && result.nextApproval) queueApproval(result.nextApproval); // chained
+ if (result && result.nextApproval) queueApproval(result.nextApproval); // chained
       if (result && Array.isArray(result.approvals)) result.approvals.forEach(queueApproval);
       if (item._resolve) item._resolve(result);
     }
@@ -1252,14 +1252,14 @@
     });
   }
 
-  // Live screen option removed (v7.28.3 user rule): no Live menu,
-  // no screen stream panel. Screenshot capture for brains remains.
+ // Live screen option removed (v7.28.3 user rule): no Live menu,
+ // no screen stream panel. Screenshot capture for brains remains.
   function renderLiveState() { renderPrivacyLens(); renderNav(); }
   function refreshLiveStream() {}
   function setLiveStream() { state.live = false; }
   async function stopLive() { state.live = false; }
 
-  // ---------- attachments ----------
+ // ---------- attachments ----------
   function fmtSize(n) {
     n = Number(n) || 0;
     if (n < 1024) return n + " B";
@@ -1288,8 +1288,8 @@
         im.alt = "";
         chip.appendChild(im);
       }
-      // NOTE: never name this `t` — it shadowed the i18n t() and
-      // crashed chip rendering on x.title = t("remove").
+ // NOTE: never name this `t` — it shadowed the i18n t() and
+ // crashed chip rendering on x.title = t("remove").
       const label = document.createElement("span");
       label.className = "attach-chip-label";
       label.textContent = [a.name || "", fmtSize(a.size), a.type || ""]
@@ -1336,15 +1336,15 @@
       if (!d.ok) showToast(pickMsg(d) || pickError(d.error) || t("upload_failed"));
     } catch (e) { showToast(t("upload_failed")); }
   }
-  // Clear only the attachments that were actually sent; anything
-  // attached while the reply was in flight stays for the next send.
+ // Clear only the attachments that were actually sent; anything
+ // attached while the reply was in flight stays for the next send.
   function clearSentAttachments(ids) {
     if (!ids || !ids.length) return;
     attachments = attachments.filter((a) => ids.indexOf(a.id) === -1);
     renderAttachments();
   }
 
-  // ---------- doctor (Settings self-check) ----------
+ // ---------- doctor (Settings self-check) ----------
   let doctorData = null;
   let doctorLoading = false;
   function doctorDetail(c) {
@@ -1370,7 +1370,7 @@
       return label !== "share_" + raw ? label : raw;
     }
     if (c.name === "Brain") return brainDisplayName({ id: raw }, false);
-    return raw; // version / screen size / memory numbers
+ return raw; // version / screen size / memory numbers
   }
   function renderDoctor() {
     const btn = $("btnDoctor"), out = $("doctorResult");
@@ -1381,7 +1381,7 @@
       btn.textContent = doctorLoading ? t("doctor_checking") : t("doctor");
     }
     if (doctorLoading) { out.textContent = t("doctor_checking"); return; }
-    if (!doctorData) return; // leave idle/empty until first run
+ if (!doctorData) return; // leave idle/empty until first run
     const checks = doctorData.checks || [];
     if (!checks.length) { out.textContent = t("error_generic"); return; }
     out.textContent = checks.map((c) => {
@@ -1405,10 +1405,10 @@
     }
   }
 
-  // Undo/Replay are backend meta commands: ALWAYS /api/chat (never
-  // the selected LLM/Muse brain, which would just chat about it),
-  // with a Bangla bubble + Bangla command in Bangla UI so the
-  // reply comes back in Bangla too. Attachments are not consumed.
+ // Undo/Replay are backend meta commands: ALWAYS /api/chat (never
+ // the selected LLM/Muse brain, which would just chat about it),
+ // with a Bangla bubble + Bangla command in Bangla UI so the
+ // reply comes back in Bangla too. Attachments are not consumed.
   function sendMetaCommand(kind) {
     const bn = state.lang === "bn";
     const command = kind === "undo"
@@ -1420,10 +1420,10 @@
     });
   }
 
-  // ---------- chat (voice and text share this session) ----------
+ // ---------- chat (voice and text share this session) ----------
 
-  // Streaming reveal: reply text appears progressively like Muse
-  // chat (word chunks, ~25ms), never one sudden block (v7.28.3).
+ // Streaming reveal: reply text appears progressively like Muse
+ // chat (word chunks, ~25ms), never one sudden block.
   function streamReveal(el, text) {
     if (!el) return;
     const words = String(text || "").split(/(\s+)/);
@@ -1446,8 +1446,8 @@
     const div = document.createElement("div");
     div.className = "msg " + (who === "user" ? "user" : "orbital");
     div.textContent = String(text == null ? "" : text);
-    // Labelled message actions (big/expanded): Copy + Read aloud
-    // for Orbital, Edit (= re-run) for own messages.
+ // Labelled message actions (big/expanded): Copy + Read aloud
+ // for Orbital, Edit (= re-run) for own messages.
     const raw = String(text == null ? "" : text);
     if (raw) {
       const acts = document.createElement("div");
@@ -1472,18 +1472,18 @@
     }
     stream.appendChild(div);
     if (who === "user") renderRecents(); // sidebar Recents stay truthful
-    // Ask-only/pill: latest Orbital reply shows as the pill line, so
-    // the user never has to expand just to read the answer.
+ // Ask-only/pill: latest Orbital reply shows as the pill line, so
+ // the user never has to expand just to read the answer.
     if (who !== "user" && state.mode !== "expanded" && state.mode !== "big") {
       const txt = String(text == null ? "" : text);
       setInterim(txt.length > 140 ? txt.slice(0, 140) + "\u2026" : txt);
     }
-    while (stream.children.length > 30) stream.removeChild(stream.firstChild); // v6.3 slim DOM
-    // v6.2: chat has no own scrollbar — the panel is the one scroll
-    // area. Follow new messages only if chat is already in view, so
-    // reading Settings below is never yanked away.
+ while (stream.children.length > 30) stream.removeChild(stream.firstChild); // slim DOM
+ // chat has no own scrollbar — the panel is the one scroll
+ // area. Follow new messages only if chat is already in view, so
+ // reading Settings below is never yanked away.
     if (state.mode === "big" && !state.chatHistoryHidden) {
-      stream.scrollTop = stream.scrollHeight; // big: chatStream only scroll
+ stream.scrollTop = stream.scrollHeight; // big: chatStream only scroll
     }
     const panel = $("expanded");
     if (panel && state.mode === "expanded" && !state.chatHistoryHidden) {
@@ -1496,27 +1496,27 @@
     return div;
   }
 
-  // Short spoken reply. Resolves when playback ends (or fails silently).
+ // Short spoken reply. Resolves when playback ends (or fails silently).
   function speak(text) {
     const gen = ++speakGen;
     return new Promise(async (resolve) => {
       if (!text) return resolve();
-      // Never overlap two replies: cut the previous one first.
+ // Never overlap two replies: cut the previous one first.
       if (speakAudio) { try { speakAudio.pause(); } catch (e) {} speakAudio = null; }
       if (speakFinish) speakFinish();
-      // Mic gate: never listen while Orbital is talking.
+ // Mic gate: never listen while Orbital is talking.
       speaking = true;
       lastSpokenText = String(text);
-      if (state.recording && !state.liveVoice) cancelRecording(); // Live call: mic stays open for barge-in
+ if (state.recording && !state.liveVoice) cancelRecording(); // Live call: mic stays open for barge-in
       let done = false, blobUrl = "";
       const finish = () => {
         if (!done) {
           done = true;
           if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (e) {} blobUrl = ""; }
-          // A stale reply ending must not clear a newer reply's gate.
+ // A stale reply ending must not clear a newer reply's gate.
           if (gen === speakGen) {
             speaking = false;
-            lastSpeakEndedAt = Date.now(); // echo cooldown starts now
+ lastSpeakEndedAt = Date.now(); // echo cooldown starts now
           }
           if (speakFinish === finish) speakFinish = null;
           resolve();
@@ -1535,8 +1535,8 @@
           body: JSON.stringify({ text: String(text).slice(0, 600), lang: state.lang })
         });
         if (!res.ok) return finish();
-        // Stopped/interrupted/timed out while TTS was fetching:
-        // never start playing after the user already cut speech.
+ // Stopped/interrupted/timed out while TTS was fetching:
+ // never start playing after the user already cut speech.
         if (done || gen !== speakGen) return finish();
         const ctype = res.headers.get("Content-Type") || "";
         let src = "";
@@ -1546,7 +1546,7 @@
         } else if (ctype.indexOf("application/json") !== -1) {
           const data = await res.json().catch(() => ({}));
           if (done || gen !== speakGen) return finish();
-          if (data && data.ok === false && data.message) showToast(scrub(data.message)); // TTS / no Bangla voice
+ if (data && data.ok === false && data.message) showToast(scrub(data.message)); // TTS / no Bangla voice
           if (data && data.audioBase64) src = "data:audio/wav;base64," + data.audioBase64;
         }
         if (!src || done || gen !== speakGen) return finish();
@@ -1559,22 +1559,22 @@
     });
   }
 
-  // Interrupt whatever is running so a new command can steer.
+ // Interrupt whatever is running so a new command can steer.
   async function interruptCurrent() {
     chatGen++;
-    liveSpeakGen++; liveSpeakQueue = []; // queued sentences die with the turn
+ liveSpeakGen++; liveSpeakQueue = []; // queued sentences die with the turn
     if (chatAbort) { try { chatAbort.abort(); } catch (e) {} chatAbort = null; }
     if (speakAudio) { try { speakAudio.pause(); } catch (e) {} speakAudio = null; }
     if (speakFinish) speakFinish();
     if (approvalResolver) resolveApproval(false);
     overlay("clear");
     state.busy = false;
-    // Steering interrupt is local only; /api/stop is the latch (Stop btn).
+ // Steering interrupt is local only; /api/stop is the latch (Stop btn).
     await api("/api/voice/stop", "POST", {}).catch(() => {});
   }
 
-  // v7.4: Stop toggles to Resume IN THE SAME PLACE (pill icon and
-  // panel action button) — no separate Resume pill on top.
+ // Stop toggles to Resume IN THE SAME PLACE (pill icon and
+ // panel action button) — no separate Resume pill on top.
   function renderStopToggle() {
     const pill = $("btnStopPill"), act = $("btnStop"), label = $("stopLabel");
     if (pill) {
@@ -1598,21 +1598,21 @@
     if (state.stopped) ensureResumed(); else onStop();
   }
 
-  // Explicit user action (typed/sent/tapped) resumes a stopped Orbital.
+ // Explicit user action (typed/sent/tapped) resumes a stopped Orbital.
   async function ensureResumed() {
     if (!state.stopped) return;
     await api("/api/resume", "POST", {}).catch(() => {});
     state.stopped = false;
-    state.voicePaused = false; // Paused never lingers after Resume
+ state.voicePaused = false; // Paused never lingers after Resume
     renderStopToggle();
     renderVoiceState();
     setStatus("status_ready", "idle");
-    pollConnect(); // connection was kept; refresh truthful state
-    setTimeout(startWakeIfEnabled, 800); // wake resumes after Resume
+ pollConnect(); // connection was kept; refresh 
+ setTimeout(startWakeIfEnabled, 800); // wake resumes after Resume
   }
 
-  // Incremental SSE line parser: feed the growing buffer, get back
-  // complete events plus the partial tail to keep for the next chunk.
+ // Incremental SSE line parser: feed the growing buffer, get back
+ // complete events plus the partial tail to keep for the next chunk.
   function llmSSEEvents(buffer) {
     const events = [];
     let rest = String(buffer || "");
@@ -1628,8 +1628,8 @@
     return { events: events, rest: rest };
   }
 
-  // Local LLM streaming chat. Same AbortController as normal chat,
-  // so Stop / interruptCurrent abort the stream mid-answer.
+ // Local LLM streaming chat. Same AbortController as normal chat,
+ // so Stop / interruptCurrent abort the stream mid-answer.
   async function streamChatLLM(text, voice, signal, onToken, attachmentIds) {
     const res = await fetch("/api/chat/stream", {
       method: "POST",
@@ -1656,7 +1656,7 @@
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       for (;;) {
-        const chunk = await reader.read(); // Stop/interrupt aborts here
+ const chunk = await reader.read(); // Stop/interrupt aborts here
         if (chunk.done) break;
         buffer += decoder.decode(chunk.value, { stream: true });
         const parsed = llmSSEEvents(buffer);
@@ -1678,17 +1678,17 @@
     opts = opts || {};
     if (opts.live === undefined) opts.live = !!state.liveVoice;
     let clean = String(text || "").trim();
-    // Snapshot attachments for THIS send; cleared after a
-    // successful send, kept on error so Retry can resend them.
+ // Snapshot attachments for THIS send; cleared after a
+ // successful send, kept on error so Retry can resend them.
     const sentAttachments = opts.noAttachments ? [] : attachments.slice();
     const sentIds = sentAttachments.map((a) => a.id);
     if (!clean && sentAttachments.length) clean = t("attach_read_prompt");
     if (!clean) return;
     const displayText = opts.displayText || clean;
     hideError();
-    if (!opts.fromVoice) state.voicePaused = false; // typed send: Paused must not linger
+ if (!opts.fromVoice) state.voicePaused = false; // typed send: Paused must not linger
     await ensureResumed();
-    if (state.busy) await interruptCurrent(); // steer: stop current, run new
+ if (state.busy) await interruptCurrent(); // steer: stop current, run new
     if (state.recording && !opts.fromVoice && !state.liveVoice) cancelRecording();
     overlay("clear");
     appendMessage(displayText, "user");
@@ -1696,15 +1696,15 @@
     const gen = ++chatGen;
     chatAbort = typeof AbortController !== "undefined" ? new AbortController() : null;
     state.busy = true;
-    // v7.23 working shrink: a long computer action gets the big
-    // window out of the way (pill, Stop reachable); quick chat
-    // replies stay in big. Restored in finally if it shrank.
-    // v7.28.8 user fix: never shrink/flicker away while the brain
-    // works. Stay in the same window; focus returns to composer.
+ // working shrink: a long computer action gets the big
+ // window out of the way (pill, Stop reachable); quick chat
+ // replies stay in big. Restored in finally if it shrank.
+ // user fix: never shrink/flicker away while the brain
+ // works. Stay in the same window; focus returns to composer.
     let workingTimer = null;
     setStatus("status_thinking", "thinking");
-    // v4.7: show which AI provider/model is being asked, so it is
-    // visible that the text really goes there.
+ // show which AI provider/model is being asked, so it is
+ // visible that the text really goes there.
     const selBrain = opts.forceChat ? "orbital"
       : state.brainSelector && state.brainSelector.selection;
     const llmOption = selBrain === "llm"
@@ -1729,7 +1729,7 @@
         (activeAI.name || activeAI.id) + (activeAI.model ? " (" + activeAI.model + ")" : "") + t("thinking_suffix"),
         "orbital");
       thinkingEl.classList.add("thinking");
-      // Local LLM: the thinking bubble becomes the live answer bubble.
+ // Local LLM: the thinking bubble becomes the live answer bubble.
       if (selBrain === "llm") { streamEl = thinkingEl; streamEl.classList.add("streaming"); }
     }
     let ok = false;
@@ -1742,13 +1742,13 @@
             streamed += tok;
             if (streamEl) {
               streamEl.classList.remove("thinking");
-              streamEl.textContent = streamed; // textContent only, never markup
+ streamEl.textContent = streamed; // textContent only, never markup
               if (state.mode !== "expanded" && state.mode !== "big") {
                 setInterim(streamed.length > 140 ? "…" + streamed.slice(-140) : streamed);
               }
             }
-            // v7.15: speak complete reply sentences while the model
-            // is still generating (validated action runs after).
+ // speak complete reply sentences while the model
+ // is still generating (validated action runs after).
             if (opts.live && state.liveVoice) {
               const replySoFar = extractReplySoFar(streamed);
               if (replySoFar.length > liveReplySeen) {
@@ -1765,12 +1765,12 @@
           chatAbort ? chatAbort.signal : undefined);
       }
       if (gen !== chatGen) return;
-      clearSentAttachments(sentIds); // sent: chips clear, next send is clean
+ clearSentAttachments(sentIds); // sent: chips clear, next send is clean
       updateTaskState(data);
       let reply = data && data.reply ? String(data.reply) : streamed;
       if (data && data.pendingMuseId) {
-        // v7.23: ONE queue line (count+state+age), no waiting bubble.
-        // The reply appends as a normal bubble when it arrives.
+ // ONE queue line (count+state+age), no waiting bubble.
+ // The reply appends as a normal bubble when it arrives.
         if (thinkingEl && !streamEl) thinkingEl.remove();
         museWaiting[data.pendingMuseId] =
           { state: "waiting", ageSec: 0, seenAt: Date.now() };
@@ -1785,7 +1785,7 @@
         const el = streamEl || appendMessage(reply, "orbital");
         if (streamEl) {
           el.classList.remove("thinking");
-          el.textContent = reply; // final answer replaces streamed text
+ el.textContent = reply; // final answer replaces streamed text
           if (state.mode !== "expanded" && state.mode !== "big") {
             setInterim(reply.length > 140 ? reply.slice(0, 140) + "…" : reply);
           }
@@ -1803,8 +1803,8 @@
       const drewCircle = overlayTarget(data, reply);
       if (!drewCircle && data && Array.isArray(data.steps) &&
           data.steps.some((st) => st && st.status === "guide")) {
-        // Note only when there is no circle: the overlay holds one
-        // command, so a note after a circle would replace it.
+ // Note only when there is no circle: the overlay holds one
+ // command, so a note after a circle would replace it.
         overlay("note", { x: 0.5, y: 0.12, text: reply });
       }
       while (data && data.needsApproval && gen === chatGen) {
@@ -1814,7 +1814,7 @@
           reply = String(data.reply);
           appendMessage(reply, "orbital");
           overlayTarget(data, reply);
-          updateTaskState(data); // Shadow -> Live/Done
+ updateTaskState(data); // Shadow -> Live/Done
         }
       }
       stepsAllDone = !!(data && Array.isArray(data.steps) && data.steps.length &&
@@ -1825,8 +1825,8 @@
       const speakText = data && data.pendingMuseId ? String(data.speakText || "") : reply;
       if (opts.live && state.liveVoice) {
         if (data && data.pendingMuseId) {
-          // Muse relay is near-live, never fake-instant: short spoken
-          // ack, honest Waiting state, reply spoken when it arrives.
+ // Muse relay is near-live, never fake-instant: short spoken
+ // ack, honest Waiting state, reply spoken when it arrives.
           liveWaitingMuseId = data.pendingMuseId;
           if (speakText) liveEnqueueSpeak(speakText);
           await liveSpeakDrain();
@@ -1857,7 +1857,7 @@
       if (gen !== chatGen || (e && e.name === "AbortError")) return;
       const msg = e && e.data ? (pickMsg(e.data) || pickError(e.data.error)) : "";
       if (streamEl && streamed) {
-        // Keep the partial answer on screen; say plainly it stopped.
+ // Keep the partial answer on screen; say plainly it stopped.
         showToast(msg || t("llm_stream_incomplete"));
         setStatus("status_error", "idle");
         return;
@@ -1882,13 +1882,13 @@
         if (!opts.fromVoice && !opts.live) focusComposer();
         if (ok && stepsAllDone && !state.liveVoice) flashVerifyingDone();
         if (opts.live && state.liveVoice) {
-          // Live call: straight back to listening (Muse Waiting keeps
-          // its honest state; mic stays open either way).
+ // Live call: straight back to listening (Muse Waiting keeps
+ // its honest state; mic stays open either way).
           if (state.livePhase !== "waiting") liveEnterListening();
           else renderLiveVoice();
         } else if (opts.fromVoice && !state.recording) {
-          // v3.6: NO auto-restart after a voice command. Paused/Ready
-          // until the user taps Voice again.
+ // NO auto-restart after a voice command. Paused/Ready
+ // until the user taps Voice again.
           state.voicePaused = true;
           renderVoiceState();
           renderStatus();
@@ -1897,7 +1897,7 @@
     }
   }
 
-  // ---------- voice: setup download (small in-pill progress) ----------
+ // ---------- voice: setup download (small in-pill progress) ----------
 
   function renderVoiceState() {
     $("voiceState").textContent = state.liveVoice
@@ -1946,7 +1946,7 @@
           stopVoicePolling();
           renderVoiceDownload(null);
           showToast(t("voice_download_done"));
-          // Auto-resume listening right after one-time setup.
+ // Auto-resume listening right after one-time setup.
           if (state.pendingLiveStart) {
             state.pendingLiveStart = false;
             startLiveVoice();
@@ -1996,8 +1996,8 @@
   }
 
 
-  // Returns true when the mic can start now; otherwise the one-time setup
-  // runs with in-pill progress and listening auto-resumes when it finishes.
+ // Returns true when the mic can start now; otherwise the one-time setup
+ // runs with in-pill progress and listening auto-resumes when it finishes.
   async function ensureVoiceReady() {
     let vs;
     try {
@@ -2014,8 +2014,8 @@
       return false;
     }
     if (!vs || !(typeof vs.ready === "boolean" ? vs.ready : vs.engineReady)) {
-      // v4.6: first Voice tap auto-downloads/repairs (tap = consent),
-      // progress in pill, listening auto-resumes. No consent card block.
+ // first Voice tap auto-downloads/repairs (tap = consent),
+ // progress in pill, listening auto-resumes. No consent card block.
       const model = (vs && vs.selected) || "small";
       try {
         state.pendingVoiceStart = true;
@@ -2035,27 +2035,27 @@
     return true;
   }
 
-  // ---------- voice: record, waveform, silence endpointing ----------
+ // ---------- voice: record, waveform, silence endpointing ----------
 
   const recorder = {
     stream: null, ctx: null, source: null, processor: null,
     analyser: null, chunks: [], sampleRate: 48000,
     timer: null, levelTimer: null,
     speechSeen: false, lastSpeechAt: 0,
-    // v3.6 adaptive threshold: calibrate noise floor, track loudest tick
-    // for diagnosis. Constants mirror internal/voice/level.go (tested).
+ // adaptive threshold: calibrate noise floor, track loudest tick
+ // for diagnosis. Constants mirror internal/voice/level.go (tested).
     noiseSamples: [], noiseFloor: 0, maxRms: 0, maxPeak: 0,
     startedAt: 0, diagShown: false,
-    // Live interim transcript (v3.6): overlapping-window partials.
+ // Live interim transcript: overlapping-window partials.
     partialTimer: null, partialInflight: false, partialText: "", partialAbort: null, speechTicks: 0,
     partialGen: 0
   };
-  const PARTIAL_STEP_MS = 1100;   // chunk cadence (1-2s)
-  const PARTIAL_WINDOW_MS = 4000; // overlapping window sent each chunk
+ const PARTIAL_STEP_MS = 1100; // chunk cadence (1-2s)
+ const PARTIAL_WINDOW_MS = 4000; // overlapping window sent each chunk
   function normalizeWord(w) {
     return String(w || "").toLowerCase().replace(/^[.,!?;:"'()\[\]{}।…]+|[.,!?;:"'()\[\]{}।…]+$/g, "");
   }
-  // Mirror of voice.MergeTranscript (Go, tested): dedupe word overlap.
+ // Mirror of voice.MergeTranscript (Go, tested): dedupe word overlap.
   function mergeTranscript(prev, next) {
     prev = String(prev || "").trim();
     next = String(next || "").trim();
@@ -2080,7 +2080,7 @@
     }
     return prev + " " + next;
   }
-  // Last PARTIAL_WINDOW_MS of recorded audio as chunk views.
+ // Last PARTIAL_WINDOW_MS of recorded audio as chunk views.
   function partialWindowChunks() {
     const want = Math.floor(recorder.sampleRate * PARTIAL_WINDOW_MS / 1000);
     let total = 0;
@@ -2110,12 +2110,12 @@
         lang: state.voiceLang || "auto",
         partial: true
       }, ctl ? ctl.signal : undefined).finally(() => clearTimeout(deadline));
-      // Stale chunk (paused/stopped/finished meanwhile): never revive.
+ // Stale chunk (paused/stopped/finished meanwhile): never revive.
       if (gen !== voiceGen || !state.recording) return;
       const text = String((data && data.text) || "").trim();
       if (text) {
         recorder.partialText = mergeTranscript(recorder.partialText, text);
-        // Same-to-same live words in front of the user, while speaking.
+ // Same-to-same live words in front of the user, while speaking.
         setInterim(recorder.partialText);
       }
     } catch (e) {
@@ -2129,17 +2129,17 @@
   function schedulePartial(gen, first) {
     if (recorder.partialTimer) clearTimeout(recorder.partialTimer);
     recorder.partialTimer = setTimeout(() => {
-      if (gen !== voiceGen || !state.recording) return; // stale: no restart
+ if (gen !== voiceGen || !state.recording) return; // stale: no restart
       sendPartial(gen);
       schedulePartial(gen, false);
-    }, first ? 500 : PARTIAL_STEP_MS); // first partial ~700ms
+ }, first ? 500 : PARTIAL_STEP_MS); // first partial ~700ms
   }
   function cancelPartial() {
     if (recorder.partialAbort) { try { recorder.partialAbort.abort(); } catch (e) {} recorder.partialAbort = null; }
   }
-  const SILENCE_MS = 950; // pause after speech that ends the utterance
-  const MIN_SPEECH_RMS = 0.006, MAX_SPEECH_RMS = 0.02; // v3.5 fixed: 0.018
-  const MIN_SPEECH_PEAK = 0.03, MAX_SPEECH_PEAK = 0.09; // v3.5 fixed: 0.09
+ const SILENCE_MS = 950; // pause after speech that ends the utterance
+ const MIN_SPEECH_RMS = 0.006, MAX_SPEECH_RMS = 0.02; // fixed: 0.018
+ const MIN_SPEECH_PEAK = 0.03, MAX_SPEECH_PEAK = 0.09; // fixed: 0.09
   const NO_SIGNAL_RMS = 0.002;
   function speechThreshold(noiseFloor) {
     let rms = Math.min(MAX_SPEECH_RMS,
@@ -2178,24 +2178,24 @@
       liveMic.stream.getTracks().forEach((tr) => { tr.enabled = !state.muted; });
     }
     if (!state.muted) { recorder.lastSpeechAt = Date.now(); liveMic.lastSpeechAt = Date.now(); }
-    renderMute(); // unmute never auto-starts the mic; tap Voice
+ renderMute(); // unmute never auto-starts the mic; tap Voice
   }
 
   let lastWaveLevel = -1;
   let lastWaveAt = 0;
   let smoothWaveLevel = 0;
   function setWaveformLevel(level, force) {
-    if (reducedMotion() && !force) level = 0.25; // static bars, no motion
+ if (reducedMotion() && !force) level = 0.25; // static bars, no motion
     const now = Date.now();
-    // force = teardown reset: throttle/delta must not leave bars raised.
-    if (!force && now - lastWaveAt < 80) return; // throttle to ~12fps
-    // Skip only once smoothing has converged to the level, so a
-    // constant level still decays/attacks to rest instead of
-    // freezing part-way raised.
+ // force = teardown reset: throttle/delta must not leave bars raised.
+ if (!force && now - lastWaveAt < 80) return; // throttle to ~12fps
+ // Skip only once smoothing has converged to the level, so a
+ // constant level still decays/attacks to rest instead of
+ // freezing part-way raised.
     if (!force && Math.abs(level - smoothWaveLevel) < 0.01) return;
     lastWaveAt = now;
     lastWaveLevel = level;
-    // Attack/release: voice onsets jump fast, decay falls gently.
+ // Attack/release: voice onsets jump fast, decay falls gently.
     if (force) smoothWaveLevel = level;
     else smoothWaveLevel += (level - smoothWaveLevel) *
       (level > smoothWaveLevel ? 0.65 : 0.25);
@@ -2211,14 +2211,14 @@
 
   async function startRecording() {
     if (state.recording || startingRecording) return;
-    if (wakeStream || wakeBusy) suspendWakeForVoice(); // never dual mic
-    if (speaking) return; // mic gated while Orbital talks
+ if (wakeStream || wakeBusy) suspendWakeForVoice(); // never dual mic
+ if (speaking) return; // mic gated while Orbital talks
     const cooldownLeft = 700 - (Date.now() - lastSpeakEndedAt);
     if (lastSpeakEndedAt && cooldownLeft > 0) {
       const gen0 = voiceGen;
       setTimeout(() => {
-        // Only the same user-initiated session may proceed; a pause/stop
-        // meanwhile (generation bump) cancels this stale callback.
+ // Only the same user-initiated session may proceed; a pause/stop
+ // meanwhile (generation bump) cancels this stale callback.
         if (gen0 === voiceGen && state.voiceSession && !state.muted &&
             !state.voicePaused) startRecording();
       }, cooldownLeft + 50);
@@ -2245,21 +2245,21 @@
       });
     } catch (e) {
       startingRecording = false;
-      if (gen !== voiceGen) return; // paused/stopped meanwhile: no stale error
+ if (gen !== voiceGen) return; // paused/stopped meanwhile: no stale error
       state.voiceSession = false;
-      // Bangla diagnosis: no device vs permission blocked (v3.6).
+ // Bangla diagnosis: no device vs permission blocked.
       showError(micDiagKey(e && e.name, 0, false), startVoiceSession);
       setStatus("status_error", "idle");
       return;
     }
     startingRecording = false;
     if (gen !== voiceGen || speaking) {
-      // Stopped (Esc-Esc) while mic permission was pending: kill tracks.
+ // Stopped (Esc-Esc) while mic permission was pending: kill tracks.
       stream.getTracks().forEach((tr) => tr.stop());
       return;
     }
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) { // no WebAudio: never leak a live mic stream
+ if (!Ctx) { // no WebAudio: never leak a live mic stream
       stream.getTracks().forEach((tr) => tr.stop());
       state.voiceSession = false;
       showError("mic_no_device", startVoiceSession);
@@ -2301,7 +2301,7 @@
     renderVoiceState();
     setInterim(t("listening_live"));
     setStatus("status_listening", "listening");
-    schedulePartial(gen, true); // first partial ~700ms, then 1.6s
+ schedulePartial(gen, true); // first partial ~700ms, then 1.6s
 
     const buf = new Uint8Array(recorder.analyser.frequencyBinCount);
     recorder.levelTimer = setInterval(() => {
@@ -2318,8 +2318,8 @@
       setWaveformLevel(state.muted ? 0 : Math.min(1, Math.sqrt(rms) * 2.2 + peak * 0.5));
       if (state.muted) { setMicMeter(0, false); return; }
       const now = Date.now();
-      // Calibrate room noise from the first ~5 ticks; the minimum is the
-      // floor so speaking immediately cannot raise it (level.go parity).
+ // Calibrate room noise from the first ~5 ticks; the minimum is the
+ // floor so speaking immediately cannot raise it (level.go parity).
       if (recorder.noiseSamples.length < 5) {
         recorder.noiseSamples.push(rms);
         recorder.noiseFloor = Math.min(0.01,
@@ -2329,42 +2329,42 @@
       recorder.maxPeak = Math.max(recorder.maxPeak, peak);
       const thr = speechThreshold(recorder.noiseFloor);
       const isSpeech = rms > thr.rms || peak > thr.peak;
-      setMicMeter(rms, isSpeech); // live RMS bar in the pill (v3.6)
+ setMicMeter(rms, isSpeech); // live RMS bar in the pill
       if (isSpeech) {
         recorder.speechTicks = (recorder.speechTicks || 0) + 1;
-        if (recorder.speechTicks >= 2) recorder.speechSeen = true; // sustained, not a click
+ if (recorder.speechTicks >= 2) recorder.speechSeen = true; // sustained, not a click
         recorder.lastSpeechAt = now;
       } else {
         recorder.speechTicks = 0;
       }
       if (false) {
       } else if (recorder.speechSeen && now - recorder.lastSpeechAt >= SILENCE_MS) {
-        finishRecording(); // natural endpoint: pause after speech
+ finishRecording(); // natural endpoint: pause after speech
       } else if (!recorder.speechSeen && !recorder.diagShown &&
                  now - recorder.startedAt > 6000) {
-        // Listening but nothing arriving: say WHY, in Bangla, while still
-        // listening — no-signal (wrong/muted mic) vs too-quiet.
+ // Listening but nothing arriving: say WHY, in Bangla, while still
+ // listening — no-signal (wrong/muted mic) vs too-quiet.
         recorder.diagShown = true;
         if (!recorder.partialText) {
           setInterim(t(micDiagKey("", recorder.maxRms, false)));
         }
       }
-    }, 140); // battery: was 80ms
+ }, 140); // battery: was 80ms
     recorder.timer = setTimeout(() => {
       if (!state.recording) return;
       if (recorder.speechSeen) { finishRecording(); return; }
-      // 30s of nothing: stop and diagnose instead of silently looping
-      // "Listening" forever (photo 2).
+ // 30s of nothing: stop and diagnose instead of silently looping
+ // "Listening" forever (photo 2).
       const key = micDiagKey("", recorder.maxRms, false);
       state.voiceSession = false;
       cancelRecording();
       showError(key, startVoiceSession);
       setStatus("status_error", "idle");
-    }, 30000); // 30s voice cap
+ }, 30000); // 30s voice cap
   }
 
   function teardownMic() {
-    cancelPartial(); // cancel-on-final/pause
+ cancelPartial(); // cancel-on-final/pause
     if (recorder.partialTimer) clearTimeout(recorder.partialTimer);
     recorder.partialTimer = null;
     if (recorder.timer) clearTimeout(recorder.timer);
@@ -2445,10 +2445,10 @@
     return btoa(bin);
   }
 
-  // Second line of defence: a transcript that is mostly Orbital's own last
-  // reply is echo, not a command (short commands are never swallowed).
+ // Second line of defence: a transcript that is mostly Orbital's own last
+ // reply is echo, not a command (short commands are never swallowed).
   function isEchoTranscript(text) {
-    // Exact/near-exact match within 6s after TTS ends only.
+ // Exact/near-exact match within 6s after TTS ends only.
     if (!lastSpeakEndedAt || Date.now() - lastSpeakEndedAt > 6000) return false;
     const norm = (s) => String(s || "").toLowerCase().replace(/[.,!?;:"'()\[\]{}।…]/g, "").replace(/\s+/g, " ").trim();
     const a = norm(text), b = norm(lastSpokenText);
@@ -2470,11 +2470,11 @@
         audioBase64: audioBase64,
         lang: state.voiceLang || "auto"
       });
-      if (gen !== transcribeGen) return; // stopped meanwhile: drop result
+ if (gen !== transcribeGen) return; // stopped meanwhile: drop result
       let text = String((data && data.text) || "").trim();
       if (!text) text = String(partialText || "").trim(); // live words count
       if (!text) {
-        // Diagnosis, then Paused — NO auto-restart; user taps Voice.
+ // Diagnosis, then Paused — NO auto-restart; user taps Voice.
         state.voicePaused = true;
         showError(micDiagKey("", recorder.maxRms, recorder.speechSeen),
           startVoiceSession);
@@ -2491,23 +2491,23 @@
         renderVoiceState();
         return;
       }
-      // Heard: final transcript shown EDITABLE in the chat box first,
-      // status Heard: '...', brief pause, then Working on the (possibly
-      // edited) text. Listening -> Heard -> Working, always visible.
+ // Heard: final transcript shown EDITABLE in the chat box first,
+ // status Heard: '...', brief pause, then Working on the (possibly
+ // edited) text. Listening -> Heard -> Working, always visible.
       $("chatInput").value = text;
       showAskBox();
       setInterim(t("heard_prefix") + "\u201c" + text + "\u201d");
       setStatus("status_heard", "thinking");
       await new Promise((r) => setTimeout(r, 700));
-      if (gen !== transcribeGen) return; // paused/stopped while Heard
+ if (gen !== transcribeGen) return; // paused/stopped while Heard
       const edited = $("chatInput").value.trim() || text;
       $("chatInput").value = "";
       await sendChat(edited, { fromVoice: true });
     } catch (e) {
-      if (gen !== transcribeGen) return; // stopped meanwhile: drop stale error
+ if (gen !== transcribeGen) return; // stopped meanwhile: drop stale error
       state.voicePaused = true;
       const d = (e && e.data) || {};
-      if (d.message) { // distinct Bangla: engine/model/audio/timeout/empty
+ if (d.message) { // distinct Bangla: engine/model/audio/timeout/empty
         appendMessage(scrub(d.message), "orbital");
         showToast(scrub(d.message));
         if (d.code === "engine_missing" || d.code === "model_missing" || d.code === "model_corrupt") {
@@ -2522,13 +2522,13 @@
   async function finishRecording() {
     if (!state.recording) return;
     state.recording = false;
-    state.voiceSession = false; // silence endpoint ends it: no auto-restart
+ state.voiceSession = false; // silence endpoint ends it: no auto-restart
     const partialText = recorder.partialText;
     teardownMic();
     renderVoiceState();
     const wav = encodeWav16k(recorder.chunks, recorder.sampleRate);
     recorder.chunks = [];
-    if (wav.length <= 44 + 3200 && !partialText) { // under ~0.1s of audio
+ if (wav.length <= 44 + 3200 && !partialText) { // under ~0.1s of audio
       state.voicePaused = true;
       showError(micDiagKey("", recorder.maxRms, recorder.speechSeen),
         startVoiceSession);
@@ -2538,7 +2538,7 @@
     }
     lastAudioBase64 = bytesToBase64(wav);
     const lastRec = $("lastRecAudio");
-    if (lastRec) { // Settings diagnostics: replay last recording
+ if (lastRec) { // Settings diagnostics: replay last recording
       if (lastRec.src && lastRec.src.indexOf("blob:") === 0) {
         try { URL.revokeObjectURL(lastRec.src); } catch (e) {}
       }
@@ -2548,11 +2548,11 @@
     await transcribeAndSend(lastAudioBase64, partialText);
   }
 
-  // Pause toggle (v3.6 bug fix): tapping Voice/orb while recording stops
-  // the mic IMMEDIATELY — tracks stopped, generation bumped so no stale
-  // callback (partial/cooldown/poll/transcribe) can restart it, status
-  // Paused with a clear button state. Tap again to resume. Live words
-  // heard so far stay in the chat box, editable, never lost.
+ // Pause toggle (v3.6 bug fix): tapping Voice/orb while recording stops
+ // the mic IMMEDIATELY — tracks stopped, generation bumped so no stale
+ // callback (partial/cooldown/poll/transcribe) can restart it, status
+ // Paused with a clear button state. Tap again to resume. Live words
+ // heard so far stay in the chat box, editable, never lost.
   function pauseVoice() {
     if (state.liveVoice) { stopLiveVoice(true); return; }
     voiceGen++;
@@ -2561,8 +2561,8 @@
     state.pendingVoiceStart = false;
     state.voicePaused = true;
     const heard = recorder.partialText;
-    cancelRecording(); // teardownMic stops every track + partial timer
-    exitVoicePill(); // v7.23 back to big/pill where voice started
+ cancelRecording(); // teardownMic stops every track + partial timer
+ exitVoicePill(); // back to big/pill where voice started
     if (heard) {
       $("chatInput").value = heard;
       showAskBox();
@@ -2573,11 +2573,11 @@
     setStatus("status_paused", "paused");
     renderVoiceState();
     renderStatus();
-    setTimeout(startWakeIfEnabled, 800); // wake resumes after voice
+ setTimeout(startWakeIfEnabled, 800); // wake resumes after voice
   }
 
-  // Only called from an explicit user tap path (startVoiceSession);
-  // silence/error/reply paths never call this (no auto-restart).
+ // Only called from an explicit user tap path (startVoiceSession);
+ // silence/error/reply paths never call this (no auto-restart).
   async function resumeListening() {
     const gen = voiceGen;
     if (!state.voiceSession || state.voicePaused || state.muted ||
@@ -2590,29 +2590,29 @@
     }
   }
 
-  // Tap orb / Voice: immediately Listening. While Working, this interrupts
-  // the current command and listens for the steering command instead.
+ // Tap orb / Voice: immediately Listening. While Working, this interrupts
+ // the current command and listens for the steering command instead.
   async function startVoiceSession() {
-    if (state.liveVoice) return; // Live call already listening
+ if (state.liveVoice) return; // Live call already listening
     hideError();
     await ensureResumed();
-    enterVoicePill(); // v7.23 big -> compact listening pill
-    suspendWakeForVoice(); // manual Voice owns the mic; wake resumes after
+ enterVoicePill(); // big -> compact listening pill
+ suspendWakeForVoice(); // manual Voice owns the mic; wake resumes after
     state.voiceSession = true;
     state.voicePaused = false;
     if (state.muted) setMuted(false);
     if (state.recording) return;
     if (state.busy) await interruptCurrent();
-    await resumeListening(); // explicit tap only
+ await resumeListening(); // explicit tap only
   }
 
-  // Settings mic test (v3.6): record 3s with a live level meter, play it
-  // back, and grade the level — so "mic not working" is diagnosable in
-  // one tap (no device / permission / no signal / too quiet / ok).
+ // Settings mic test: record 3s with a live level meter, play it
+ // back, and grade the level — so "mic not working" is diagnosable in
+ // one tap (no device / permission / no signal / too quiet / ok).
   let micTesting = false;
   async function runMicTest() {
     if (micTesting || state.recording) return;
-    suspendWakeForVoice(); // mic test owns the mic; wake resumes after
+ suspendWakeForVoice(); // mic test owns the mic; wake resumes after
     micTesting = true;
     const btn = $("btnMicTest"), result = $("micTestResult");
     const meter = $("micTestMeter"), fill = $("micTestFill");
@@ -2687,7 +2687,7 @@
         audio.src = URL.createObjectURL(
           new Blob([wav], { type: "audio/wav" }));
         audio.classList.remove("hidden");
-        audio.play().catch(() => {}); // controls stay for manual replay
+ audio.play().catch(() => {}); // controls stay for manual replay
       }
     } catch (e) {
       result.textContent = t(micDiagKey(e && e.name, 0, false));
@@ -2706,27 +2706,27 @@
   function onOrbTap() {
     if (Date.now() < suppressClickUntil) return;
     if (state.mode === "orb") { setMode(prevSurfacedMode); return; } // pill/big restore
-    if (state.recording) pauseVoice(); // tap again = pause, mic off now
+ if (state.recording) pauseVoice(); // tap again = pause, mic off now
     else startVoiceSession();
   }
   function onVoiceButton() {
-    if (state.recording) pauseVoice(); // Kotha bolun toggle: pause/resume
+ if (state.recording) pauseVoice(); // Kotha bolun toggle: pause/resume
     else startVoiceSession();
   }
 
 
-  // ---------- v7.15 Live Voice: live-call mode, all brains ----------
-  // One persistent mic for the whole call (echo cancellation on).
-  // Listening -> utterance (900ms silence ends it) -> selected brain
-  // decides/acts exactly as instructed -> spoken reply -> listening
-  // again, until Live call is tapped off or Stop. Talking while
-  // Orbital thinks/speaks/waits barges in: speech stops at once, the
-  // current turn is aborted, and the pre-roll ring keeps your first
-  // words. Orbital Brain answers instantly; Local LLM sentences are
-  // spoken while it still generates, then its validated action runs;
-  // provider AI answers then speaks; Muse is near-live via the relay
-  // queue (honest Waiting state, reply spoken on arrival). Approval
-  // cards still need a tap — Safe Mode is never bypassed by voice.
+ // ---------- v7.15 Live Voice: live-call mode, all brains ----------
+ // One persistent mic for the whole call (echo cancellation on).
+ // Listening -> utterance (900ms silence ends it) -> selected brain
+ // decides/acts exactly as instructed -> spoken reply -> listening
+ // again, until Live call is tapped off or Stop. Talking while
+ // Orbital thinks/speaks/waits barges in: speech stops at once, the
+ // current turn is aborted, and the pre-roll ring keeps your first
+ // words. Orbital Brain answers instantly; Local LLM sentences are
+ // spoken while it still generates, then its validated action runs;
+ // provider AI answers then speaks; Muse is near-live via the relay
+ // queue (honest Waiting state, reply spoken on arrival). Approval
+ // cards still need a tap — Safe Mode is never bypassed by voice.
   const liveMic = {
     stream: null, ctx: null, source: null, analyser: null, processor: null,
     gen: 0, levelTimer: null, partialTimer: null, partialInflight: false,
@@ -2738,12 +2738,12 @@
   };
   let liveDrainWaiters = [];
   const LIVE_SILENCE_MS = 750;
-  const LIVE_PREROLL_MS = 800; // RAM: shorter pre-roll ring
+ const LIVE_PREROLL_MS = 800; // RAM: shorter pre-roll ring
 
-  // Single-writer session actor: every phase change goes through
-  // liveSetPhase; session id + turn epoch make stale async
-  // completions (partial/final transcript, TTS, Muse reply, LLM
-  // sentences) drop instead of reviving an interrupted turn.
+ // Single-writer session actor: every phase change goes through
+ // liveSetPhase; session id + turn epoch make stale async
+ // completions (partial/final transcript, TTS, Muse reply, LLM
+ // sentences) drop instead of reviving an interrupted turn.
   const LIVE_TRANSITIONS = {
     off: ["listening", "off"],
     listening: ["thinking", "speaking", "listening", "off"],
@@ -2751,7 +2751,7 @@
     speaking: ["listening", "waiting", "thinking", "speaking", "off"],
     waiting: ["listening", "speaking", "thinking", "waiting", "off"]
   };
-  const LIVE_SPEAK_QUEUE_CAP = 12; // bounded TTS queue (drop oldest unsent)
+ const LIVE_SPEAK_QUEUE_CAP = 12; // bounded TTS queue (drop oldest unsent)
   let liveSessionId = 0, liveEpoch = 0, liveCandidateEpoch = -1;
   function liveTransitionAllowed(from, to) {
     return (LIVE_TRANSITIONS[from] || []).indexOf(to) !== -1;
@@ -2773,7 +2773,7 @@
     renderLiveVoice();
     return true;
   }
-  function liveForceOff() { // Stop/error: new session, all stale dropped
+ function liveForceOff() { // Stop/error: new session, all stale dropped
     liveSessionId++; liveEpoch++; liveCandidateEpoch = -1;
     state.livePhase = "off";
   }
@@ -2794,8 +2794,8 @@
     }
   }
 
-  // Sentence splitter for spoken replies (EN + Bangla danda). A long
-  // unpunctuated tail is chunked so speech can start early.
+ // Sentence splitter for spoken replies (EN + Bangla danda). A long
+ // unpunctuated tail is chunked so speech can start early.
   function splitSentences(text, final) {
     const s = String(text || "");
     const out = [];
@@ -2805,7 +2805,7 @@
       if (".!?।…".indexOf(c) === -1) continue;
       if (c === "." && /\d/.test(s[i - 1] || "") && /\d/.test(s[i + 1] || "")) continue;
       const next = s[i + 1];
-      if (next && !/\s/.test(next)) continue; // example.com, v7.15
+ if (next && !/\s/.test(next)) continue; // example.com, v7.15
       const sent = s.slice(start, i + 1).trim();
       if (sent.length >= 2) out.push(sent);
       start = i + 1;
@@ -2819,8 +2819,8 @@
     return { sentences: out, rest: rest };
   }
 
-  // Incremental "reply" field from streamed Local LLM JSON tokens, so
-  // complete sentences can be spoken before generation/action ends.
+ // Incremental "reply" field from streamed Local LLM JSON tokens, so
+ // complete sentences can be spoken before generation/action ends.
   function extractReplySoFar(raw) {
     const s = String(raw || "");
     const i = s.indexOf('"reply"');
@@ -2856,7 +2856,7 @@
     const clean = String(text || "").trim().slice(0, 600);
     if (!clean || !state.liveVoice) return;
     const key = clean.toLowerCase().replace(/[.,!?;:।…\s]+/g, " ").trim();
-    if (liveQueuedSentences.has(key)) return; // never speak a sentence twice
+ if (liveQueuedSentences.has(key)) return; // never speak a sentence twice
     if (liveQueuedSentences.size > 64) liveQueuedSentences.clear();
     liveQueuedSentences.add(key);
     liveBoundedPush(liveSpeakQueue, clean, LIVE_SPEAK_QUEUE_CAP);
@@ -2873,9 +2873,9 @@
         liveMic.speakStartedAt = Date.now();
         setStatus("status_live_speaking", "speaking");
         renderLiveVoice();
-        await speak(sent); // mic stays open: barge-in can cut this off
+ await speak(sent); // mic stays open: barge-in can cut this off
       }
-    } finally { // a throw must never wedge the queue/drain waiters
+ } finally { // a throw must never wedge the queue/drain waiters
       liveSpeaking = false;
       const waiters = liveDrainWaiters; liveDrainWaiters = [];
       waiters.forEach((resolve) => resolve());
@@ -2942,8 +2942,8 @@
     if (state.liveVoice && liveMic.stream) return;
     hideError();
     await ensureResumed();
-    enterVoicePill(); // v7.23 big -> compact listening pill
-    suspendWakeForVoice(); // Live call owns the mic; wake resumes after
+ enterVoicePill(); // big -> compact listening pill
+ suspendWakeForVoice(); // Live call owns the mic; wake resumes after
     if (state.recording && !state.liveVoice) pauseVoice();
     if (state.muted) setMuted(false);
     if (!liveMic.stream && state.livePhase === "off") {
@@ -2955,11 +2955,11 @@
     liveSetPhase("listening");
     renderLiveVoice(); renderStatus();
     if (!(await ensureVoiceReady())) {
-      state.pendingLiveStart = true; // one-time setup, then auto-start
+ state.pendingLiveStart = true; // one-time setup, then auto-start
       renderLiveVoice();
       return;
     }
-    if (!state.liveVoice) return; // tapped off during setup
+ if (!state.liveVoice) return; // tapped off during setup
     await liveOpenMic();
   }
 
@@ -2975,7 +2975,7 @@
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       });
     } catch (e) {
-      if (gen !== liveMic.gen || !state.liveVoice) return; // tapped off meanwhile
+ if (gen !== liveMic.gen || !state.liveVoice) return; // tapped off meanwhile
       state.liveVoice = false; liveForceOff();
       state.voiceSession = false; state.recording = false;
       renderLiveVoice(); renderStatus();
@@ -2988,7 +2988,7 @@
       return;
     }
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) { // no WebAudio: never leak a live mic stream
+ if (!Ctx) { // no WebAudio: never leak a live mic stream
       stream.getTracks().forEach((tr) => tr.stop());
       state.liveVoice = false; liveForceOff();
       state.voiceSession = false; state.recording = false;
@@ -3020,14 +3020,14 @@
       }
       if (state.livePhase === "listening") {
         liveMic.chunks.push(chunk);
-        // Idle silence is not kept; speech is capped by endpointing.
-        liveTrimChunks(liveMic.speechSeen ? 20 : 1.5); // RAM cap
+ // Idle silence is not kept; speech is capped by endpointing.
+ liveTrimChunks(liveMic.speechSeen ? 20 : 1.5); // RAM cap
       }
     };
     liveMic.source.connect(liveMic.analyser);
     liveMic.source.connect(liveMic.processor);
     liveMic.processor.connect(ctx.destination);
-    state.recording = true; // waveform/mute/Stop stay visible in call
+ state.recording = true; // waveform/mute/Stop stay visible in call
     api("/api/voice/live", "POST", { on: true }).catch(() => {});
     if (liveMic.levelTimer) clearInterval(liveMic.levelTimer);
     liveMic.levelTimer = setInterval(liveLevelTick, 120);
@@ -3077,12 +3077,12 @@
     liveTeardownMic();
     if (!silent) api("/api/voice/live", "POST", { on: false }).catch(() => {});
     renderLiveVoice(); renderVoiceState(); renderStatus();
-    exitVoicePill(); // v7.23 restore big/pill where the call started
+ exitVoicePill(); // restore big/pill where the call started
     if (announce) {
       setInterim("");
       setStatus("status_ready", "idle");
       showToast(t("live_voice_off"));
-      setTimeout(startWakeIfEnabled, 800); // wake resumes after call
+ setTimeout(startWakeIfEnabled, 800); // wake resumes after call
     }
   }
 
@@ -3092,7 +3092,7 @@
         liveMic.levelBuf.length !== liveMic.analyser.frequencyBinCount) {
       liveMic.levelBuf = new Uint8Array(liveMic.analyser.frequencyBinCount);
     }
-    const buf = liveMic.levelBuf; // reused: no 14/s allocation in a call
+ const buf = liveMic.levelBuf; // reused: no 14/s allocation in a call
     liveMic.analyser.getByteTimeDomainData(buf);
     let peak = 0, sum = 0;
     for (let i = 0; i < buf.length; i++) {
@@ -3120,12 +3120,12 @@
         liveMic.lastSpeechAt = now;
       } else liveMic.speechTicks = 0;
       if (liveMic.speechSeen && now - liveMic.lastSpeechAt >= LIVE_SILENCE_MS) {
-        liveFinishUtterance(); // natural pause ends the utterance
+ liveFinishUtterance(); // natural pause ends the utterance
       } else if (liveMic.speechSeen && now - liveMic.startedAt > 30000) {
-        liveFinishUtterance(); // 30s utterance cap
+ liveFinishUtterance(); // 30s utterance cap
       } else if (!liveMic.speechSeen && now - liveMic.startedAt > 30000) {
-        // Continuous call: silence never ends it. Diagnose once, keep
-        // listening (wrong/muted mic must not look like a dead call).
+ // Continuous call: silence never ends it. Diagnose once, keep
+ // listening (wrong/muted mic must not look like a dead call).
         if (!liveMic.diagShown) {
           liveMic.diagShown = true;
           if (!liveMic.partialText) {
@@ -3138,10 +3138,10 @@
       }
       return;
     }
-    // Thinking / speaking / waiting: barge-in monitor. Higher bar
-    // while Orbital itself is talking (speaker echo), sustained
-    // speech only, short grace after each sentence starts. Approval
-    // cards are exempt: Allow/Deny stays a deliberate tap.
+ // Thinking / speaking / waiting: barge-in monitor. Higher bar
+ // while Orbital itself is talking (speaker echo), sustained
+ // speech only, short grace after each sentence starts. Approval
+ // cards are exempt: Allow/Deny stays a deliberate tap.
     if (approvalShowingId) { liveMic.bargeTicks = 0; return; }
     const talking = state.livePhase === "speaking" || speaking;
     if (talking && now - liveMic.speakStartedAt < 300) return;
@@ -3152,7 +3152,7 @@
                               : Math.max(thr.peak * 1.3, 0.06);
     if (rms > bargeRms || peak > bargePeak) {
       liveMic.bargeTicks++;
-      if (liveMic.bargeTicks >= 3) liveBargeIn(); // ~210ms sustained
+ if (liveMic.bargeTicks >= 3) liveBargeIn(); // ~210ms sustained
     } else liveMic.bargeTicks = 0;
   }
 
@@ -3162,17 +3162,17 @@
       if (liveSupersededMuse.size >= 20) {
         liveSupersededMuse.delete(liveSupersededMuse.values().next().value);
       }
-      liveSupersededMuse.add(liveWaitingMuseId); // shown, not spoken
+ liveSupersededMuse.add(liveWaitingMuseId); // shown, not spoken
       liveWaitingMuseId = "";
     }
-    stopLiveSpeech(); // TTS queue flushed, speech cuts immediately
-    liveEpoch++; liveCandidateEpoch = -1; // in-flight candidate is stale
+ stopLiveSpeech(); // TTS queue flushed, speech cuts immediately
+ liveEpoch++; liveCandidateEpoch = -1; // in-flight candidate is stale
     if (liveMic.partialAbort) {
       try { liveMic.partialAbort.abort(); } catch (e) {}
       liveMic.partialAbort = null;
     }
     const wasBusy = state.busy;
-    liveResetUtterance(true); // pre-roll keeps the first words
+ liveResetUtterance(true); // pre-roll keeps the first words
     liveMic.speechSeen = true;
     liveMic.startedAt = Date.now() - 600;
     liveMic.lastSpeechAt = Date.now();
@@ -3181,7 +3181,7 @@
     setStatus("status_live_listening", "listening");
     renderStatus();
     scheduleLivePartial(liveMic.gen, true);
-    if (wasBusy) interruptCurrent(); // abort generation/provider turn
+ if (wasBusy) interruptCurrent(); // abort generation/provider turn
   }
 
   function scheduleLivePartial(gen, first) {
@@ -3191,7 +3191,7 @@
           state.livePhase !== "listening") return;
       liveSendPartial(gen);
       scheduleLivePartial(gen, false);
-    }, first ? 1000 : 2800); // partial whisper: half as often (RAM/CPU)
+ }, first ? 1000 : 2800); // partial whisper: half as often (RAM/CPU)
   }
   async function liveSendPartial(gen) {
     const sid = liveSessionId, epoch = liveEpoch;
@@ -3224,7 +3224,7 @@
       const text = String((data && data.text) || "").trim();
       if (text) {
         liveMic.partialText = mergeTranscript(liveMic.partialText, text);
-        setInterim(liveMic.partialText); // live words, while speaking
+ setInterim(liveMic.partialText); // live words, while speaking
       }
     } catch (e) { /* partials are best-effort; final still runs */ }
     finally { liveMic.partialInflight = false; }
@@ -3233,8 +3233,8 @@
   async function liveFinishUtterance() {
     if (!state.liveVoice || state.livePhase !== "listening" ||
         !liveMic.speechSeen) return;
-    // VAD endpoint -> exactly one candidate utterance per epoch;
-    // a second endpoint/barge can never dispatch it twice.
+ // VAD endpoint -> exactly one candidate utterance per epoch;
+ // a second endpoint/barge can never dispatch it twice.
     const sid = liveSessionId, epoch = ++liveEpoch;
     if (liveCandidateEpoch === epoch) return;
     liveCandidateEpoch = epoch;
@@ -3265,7 +3265,7 @@
       if (!text) text = String(partialText || "").trim();
       if (!text) {
         showToast(t(micDiagKey("", maxRms, true)));
-        liveEnterListening(); // call continues, say it again
+ liveEnterListening(); // call continues, say it again
         return;
       }
       if (isWakeStop(text)) { await onStop(); return; }
@@ -3275,8 +3275,8 @@
         return;
       }
       setInterim(t("heard_prefix") + "\u201c" + text + "\u201d");
-      // Exact instruction to the selected brain only; reply spoken,
-      // then sendChat returns the call to listening/waiting.
+ // Exact instruction to the selected brain only; reply spoken,
+ // then sendChat returns the call to listening/waiting.
       await sendChat(text, { fromVoice: true, live: true });
     } catch (e) {
       if (!liveIsCurrent(sid, epoch) || gen !== liveMic.gen) return;
@@ -3294,7 +3294,7 @@
     }
   }
 
-  // ---------- connect Muse ----------
+ // ---------- connect Muse ----------
 
   let connectRenderSig = "";
   function renderConnectState() {
@@ -3303,7 +3303,7 @@
       state.museConnected ? 1 : 0, state.connectHint ? 1 : 0].join("|");
     if (sig === connectRenderSig) return;
     connectRenderSig = sig;
-    // Stage persists with error+Retry; never disappears silently.
+ // Stage persists with error+Retry; never disappears silently.
     $("connectState").textContent = s === "ready" ? t("state_ready")
       : s === "connecting" ? t("connect_connecting") : "";
     $("btnConnect").classList.toggle("active", s === "ready" || s === "connecting");
@@ -3312,9 +3312,9 @@
     const brainDisc = $("btnBrainDisconnect");
     if (brainDisc) brainDisc.disabled = !(s === "ready" || s === "connecting");
     const strip = $("connectStrip");
-    // v7.23.3: once Muse really connected (verified + call under
-    // this token generation) the Copy/Diagnostics strip hides;
-    // Disconnect stays reachable in the Brain panel.
+ // once Muse really connected (verified + call under
+ // this token generation) the Copy/Diagnostics strip hides;
+ // Disconnect stays reachable in the Brain panel.
     const showStrip = (s === "ready" && !state.museConnected) ||
       s === "connecting" || s === "failed" || state.connectHint;
     if (strip) strip.classList.toggle("hidden", !showStrip);
@@ -3345,12 +3345,12 @@
       const suffix = c.errorCode ? " (" + c.errorCode + ")" : "";
       state.connectStageBn = (c.stageBn || c.messageBn || "") + suffix;
       state.connectStageEn = (c.stage || c.message || "") + suffix;
-      // v7.5: never force-expand on background failure (strip in panel)
+ // never force-expand on background failure (strip in panel)
     }
     renderConnectState();
-    // Brain dropdown label must follow the bridge (uiSync poll):
-    // without this it stayed "not connected" after auto-reconnect
-    // reached Ready, until some unrelated manual refresh.
+ // Brain dropdown label must follow the bridge (uiSync poll):
+ // without this it stayed "not connected" after auto-reconnect
+ // reached Ready, until some unrelated manual refresh.
     if (state.connectState !== prevConnectState ||
         state.museConnected !== prevMuseConnected) refreshBrainSelector();
     return c;
@@ -3366,9 +3366,9 @@
     connectPollTick = 0;
     connectPollTimer = setInterval(async () => {
       if (connectInflight || document.hidden) return;
-      // v7.23.3: Ready is not terminal until Muse actually calls:
-      // fast while connecting, slow (~5s) while Ready-but-waiting,
-      // stop once connected (strip hides, uiSync keeps truth).
+ // Ready is not terminal until Muse actually calls:
+ // fast while connecting, slow (~5s) while Ready-but-waiting,
+ // stop once connected (strip hides, uiSync keeps truth).
       if (state.connectState === "ready") {
         if (state.museConnected) { stopConnectPolling(); return; }
         connectPollTick++;
@@ -3382,7 +3382,7 @@
           refreshBrainSelector();
           setStatus("status_connected", "idle");
           if (state.museConnected) stopConnectPolling();
-          // else: slow poll continues until Muse calls
+ // else: slow poll continues until Muse calls
         } else if (CONNECT_TERMINAL.indexOf(state.connectState) !== -1) {
           stopConnectPolling();
           if (state.connectState === "needs_download") {
@@ -3395,7 +3395,7 @@
           }
         }
       } catch (e) {
-        // Transient poll error != failed: keep polling (v7.5).
+ // Transient poll error != failed: keep polling.
         connectPollFails++;
         if (connectPollFails >= 5) {
           stopConnectPolling();
@@ -3404,10 +3404,10 @@
           showError("connect_retry", onConnectButton);
         }
       } finally { connectInflight = false; }
-    }, 700); // v5.7 live connect stage
+ }, 700); // live connect stage
   }
   function askConnectConsent(sizeMb) {
-    if (connectConsentResolver) return Promise.resolve(false); // single-flight
+ if (connectConsentResolver) return Promise.resolve(false); // single-flight
     return new Promise((resolve) => {
       connectConsentResolver = resolve;
       $("connectConsentText").textContent =
@@ -3432,12 +3432,12 @@
   }
   let startConnectInflight = false;
   async function startConnect(consent) {
-    if (startConnectInflight) return; // no double start
+ if (startConnectInflight) return; // no double start
     startConnectInflight = true;
     try { await startConnectInner(consent); } finally { startConnectInflight = false; }
   }
   async function startConnectInner(consent) {
-    // Click feedback immediately: Connecting before any network wait.
+ // Click feedback immediately: Connecting before any network wait.
     state.connectState = "connecting";
     renderConnectState();
     setStatus("status_connecting", "thinking");
@@ -3447,7 +3447,7 @@
       await connectConsentFlow(c.sizeMb);
     } else if (state.connectState === "ready") {
       setStatus("status_connected", "idle");
-      pollConnect(); // slow-poll until Muse actually calls
+ pollConnect(); // slow-poll until Muse actually calls
     } else if (state.connectState === "failed") {
       setStatus("status_error", "idle");
       showError("connect_retry", onConnectButton);
@@ -3458,7 +3458,7 @@
     }
   }
   async function onConnectButton() {
-    surfaceConnectStrip(); // strip lives in expanded/big, not Ask
+ surfaceConnectStrip(); // strip lives in expanded/big, not Ask
     await ensureResumed();
     if (state.connectState === "ready") { pollConnect(); return; }
     if (state.connectState === "connecting") { pollConnect(); return; }
@@ -3487,7 +3487,7 @@
         await navigator.clipboard.writeText(text).then(() => { copied = true; }).catch(() => {});
       }
       if (!copied) {
-        // Off-screen fallback; the value is never shown on the page.
+ // Off-screen fallback; the value is never shown on the page.
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.style.position = "fixed";
@@ -3503,8 +3503,8 @@
     }
   }
   async function configureMuse() {
-    // One flow: connect -> wait Ready -> copy bridge (with the
-    // Orbital Connection side-chat instruction) -> open Muse.
+ // One flow: connect -> wait Ready -> copy bridge (with the
+ // Orbital Connection side-chat instruction) -> open Muse.
     const btn = $("btnMuseConfigure"); if (btn) btn.disabled = true;
     try {
       showToast(t("configure_wait"), true);
@@ -3541,20 +3541,20 @@
     showToast(t("connect_disconnected"));
   }
 
-  // ---------- stop everything ----------
+ // ---------- stop everything ----------
 
   async function onStop() {
-    stopLiveVoice(false); // Stop ends the Live call (mic + speech off)
+ stopLiveVoice(false); // Stop ends the Live call (mic + speech off)
     voiceGen++; speakGen++; transcribeGen++;
     state.stopped = true;
-    stopWake(); // Stop = wake mic fully off, in-flight wake invalidated
+ stopWake(); // Stop = wake mic fully off, in-flight wake invalidated
     renderStopToggle();
     if (state.mode === "orb") setMode("pill");
     state.voiceSession = false;
     state.voicePaused = true;
     state.pendingVoiceStart = false;
     stopVoicePolling();
-    // Pause does not disconnect Muse: keep connect state/polling.
+ // Pause does not disconnect Muse: keep connect state/polling.
     connectRenderSig = ""; renderConnectState();
     cancelRecording();
     renderVoiceState();
@@ -3571,10 +3571,10 @@
     showToast(t("stopped_toast"));
   }
 
-  // ---------- updates (Updates panel, separate from Settings) ----------
+ // ---------- updates (Updates panel, separate from Settings) ----------
 
-  // Thin live progress bar (v5.6): real download bytes/% first,
-  // then install milestone %. Minimal 3px bar + small label.
+ // Thin live progress bar: real download bytes/% first,
+ // then install milestone %. Minimal 3px bar + small label.
   function fmtMB(bytes) {
     if (!bytes || bytes <= 0) return "";
     return (bytes / 1048576).toFixed(1) + " MB";
@@ -3634,7 +3634,7 @@
         setUpdateMessage(() => t("update_none") +
           (cur ? " (v" + cur + (lat ? " / " + t("update_latest_word") + " v" + lat : "") + ")" : ""));
       } else if (data && (data.error || data.state === "error" || data.state === "not_configured" || data.stopped || !data.state)) {
-        // Check failed: say so in Bangla, never "already newest".
+ // Check failed: say so in Bangla, never "already newest".
         setUpdateMessage(() => pickMsg(data) || t("update_failed"));
       } else if (data && data.state === "checking") {
         setUpdateMessage(() => t("update_checking"));
@@ -3651,7 +3651,7 @@
     updatePoll = setInterval(async () => {
       try {
         const p = await api("/api/update/status", "POST", {});
-        if (document.hidden) return; // hidden poll guard
+ if (document.hidden) return; // hidden poll guard
         if (p && p.phase && p.phase !== "idle") {
           renderThinProgress("update", p);
           setUpdateMessage(() => pickMsg(p) || t("update_applying"));
@@ -3672,7 +3672,7 @@
       const data = await api("/api/update/apply", "POST", {});
       if (data && data.needsApproval && data.approvalId) {
         setUpdateMessage(() => scrub(state.lang === "bn" ? (data.descriptionBn || data.description) : data.description) || t("update_applying"));
-        queueApproval(data); // version+hash shown on approval card
+ queueApproval(data); // version+hash shown on approval card
         pollUpdateProgress();
       } else {
         setUpdateMessage(() => pickMsg(data) || t("update_none"));
@@ -3683,7 +3683,7 @@
       $("btnApplyUpdate").disabled = false;
     }
   }
-  // ---------- v5.8 manual brain selector ----------
+ // ---------- v5.8 manual brain selector ----------
   function brainDisplayName(o, short) {
     if (!o) return "";
     if (o.id === "orbital") return short ? t("brain_short_orbital") : t("brain_orbital");
@@ -3709,8 +3709,8 @@
     let label = brainDisplayName(o, false);
     if (o.model && o.id !== "orbital" && o.id !== "muse") label += " · " + prettyModel(o.model);
     if (isUnrestrictedModel(o.model)) label += " · \uD83D\uDD13 " + t("model_unrestricted");
-    // v7.25 truthful label: map backend status, never blanket
-    // "not connected" for a ready/waiting bridge.
+ // : map backend status, never blanket
+ // "not connected" for a ready/waiting bridge.
     if (!o.connected) {
       const st = o.status || "not_connected";
       if (st === "ready" || st === "waiting") label += " — " + t("brain_ready");
@@ -3726,16 +3726,16 @@
     const data = state.brainSelector;
     const options = (data && data.options) || [];
     const selection = (data && data.selection) || "orbital";
-    // v6.3: ui/state poll must not rebuild the dropdown every few
-    // seconds (it closed/reset the user's open selection). Rebuild
-    // only when something actually changed, never while focused.
+ // ui/state poll must not rebuild the dropdown every few
+ // seconds (it closed/reset the user's open selection). Rebuild
+ // only when something actually changed, never while focused.
     const sig = selection + "|" + state.lang + "|" + options.map((o) =>
       o.id + ":" + (o.connected ? 1 : 0) + ":" + (o.selectable ? 1 : 0) +
       ":" + (o.status || "") + ":" + (o.model || "")).join(",");
-    // v6.8: badge/hint ALWAYS update (header must show the actual
-    // selected brain). Only rebuilding the option list is skipped
-    // while focused — the old early return left "Muse" in the
-    // header after selecting OpenRouter.
+ // badge/hint ALWAYS update (header must show the actual
+ // selected brain). Only rebuilding the option list is skipped
+ // while focused — the old early return left "Muse" in the
+ // header after selecting OpenRouter.
     const rebuild = sig !== brainSelectorSig &&
       !(document.activeElement === sel && brainSelectorSig !== "" && sel.options.length);
     if (rebuild) {
@@ -3750,24 +3750,24 @@
         sel.appendChild(opt);
       });
     }
-    // Truthful dropdown: always the backend selection, so a failed
-    // select visibly reverts instead of pretending it worked.
+ // : always the backend selection, so a failed
+ // select visibly reverts instead of pretending it worked.
     if (document.activeElement !== sel || rebuild) sel.value = selection;
     const active = options.find((o) => o.id === selection);
     const badge = $("brainBadge");
     if (badge) {
-      // v6.0 pill badge is SHORT only (e.g. "Muse") so it can never
-      // overlap the mic/keyboard/X icons; full label stays in title+panel.
+ // pill badge is SHORT only (e.g. "Muse") so it can never
+ // overlap the mic/keyboard/X icons; full label stays in title+panel.
       badge.textContent = active ? brainDisplayName(active, true) + (isUnrestrictedModel(active.model) ? " \uD83D\uDD13" : "") : "";
       badge.title = active ? t("brain_active_label", { n: brainOptionLabel(active) }) : "";
     }
-    // Minimal composer: Connect only for Muse brain (or live connect).
+ // Minimal composer: Connect only for Muse brain (or live connect).
     const bc = $("btnConnect");
     if (bc) bc.classList.toggle("hidden", !(selection === "muse" || state.connectState === "ready" || state.connectState === "connecting"));
   }
   let brainSelectorInflight = false;
   async function refreshBrainSelector() {
-    if (brainSelectorInflight) return; // coalesce uiSync + pollConnect
+ if (brainSelectorInflight) return; // coalesce uiSync + pollConnect
     brainSelectorInflight = true;
     const d = await api("/api/brain/selector", "GET", null, timeoutSignal(4000)).catch(() => null);
     brainSelectorInflight = false;
@@ -3778,8 +3778,8 @@
       renderAIProviders();
     }
   }
-  // Provider select attempt: save (when payload given) -> real
-  // test -> select only if the test passes. Failure reverts.
+ // Provider select attempt: save (when payload given) -> real
+ // test -> select only if the test passes. Failure reverts.
   async function providerSaveTestSelect(providerId, payload) {
     await ensureResumed();
     if (payload) {
@@ -3795,7 +3795,7 @@
     if (td && td.providers) { state.aiProviders = td.providers; }
     if (!td || !td.ok) {
       showToast(pickMsg(td) || t("brain_connect_first"));
-      renderAIProviders(); refreshBrainSelector(); // revert to truth
+ renderAIProviders(); refreshBrainSelector(); // revert to truth
       return false;
     }
     const d = await api("/api/brain/select", "POST", { brain: providerId }).catch(() => null);
@@ -3808,11 +3808,11 @@
   }
   async function onBrainSelect(ev) {
     const brain = ev.target.value;
-    await ensureResumed(); // selecting a brain is an explicit action
+ await ensureResumed(); // selecting a brain is an explicit action
     const opt = ((state.brainSelector && state.brainSelector.options) || [])
       .find((o) => o.id === brain);
-    // Provider with a saved credential but not Connected: attempt
-    // a real test first; select only on success, revert on failure.
+ // Provider with a saved credential but not Connected: attempt
+ // a real test first; select only on success, revert on failure.
     if (opt && opt.kind === "provider" && !opt.connected && opt.selectable) {
       const ok = await providerSaveTestSelect(brain, null);
       if (!ok) {
@@ -3833,8 +3833,8 @@
       const active = (d.brainSelector.options || []).find((o) => o.id === d.brainSelector.selection);
       if (d.ok && active) showToast(t("brain_selected", { n: brainDisplayName(active, true) }), true);
       if (d.ok && brain === "muse") {
-        // v7.23.3 auto-connect: selecting Muse starts the bridge
-        // itself (no extra Connect tap), unless already connected.
+ // auto-connect: selecting Muse starts the bridge
+ // itself (no extra Connect tap), unless already connected.
         state.connectHint = false;
         connectRenderSig = ""; renderConnectState();
         if (!state.museConnected && state.connectState !== "ready" &&
@@ -3867,13 +3867,13 @@
     focusComposer();
   }
 
-  // ---------- v7.8 collapsible sections (AI Connect / Local LLM) ----------
-  // One-line header (title + live status + chevron); body animates
-  // open/closed. Default collapsed; the user's choice persists in
-  // localStorage across restart/update. Collapsed body is inert, so
-  // no hidden button/input can be tapped, tabbed to, or steal focus
-  // from Ask/mic. Status stays truthful in the header while collapsed
-  // (provider in use / selected model + size + RAM / download %).
+ // ---------- v7.8 collapsible sections (AI Connect / Local LLM) ----------
+ // One-line header (title + live status + chevron); body animates
+ // open/closed. Default collapsed; the user's choice persists in
+ // localStorage across restart/update. Collapsed body is inert, so
+ // no hidden button/input can be tapped, tabbed to, or steal focus
+ // from Ask/mic. Status stays truthful in the header while collapsed
+ // (provider in use / selected model + size + RAM / download %).
   const SECTION_DEFS = {
     ai: { box: "aiBox", toggle: "aiSectionToggle", body: "aiSectionBody",
       status: "aiSectionStatus", key: "orbital.section.aiExpanded" },
@@ -3889,14 +3889,14 @@
     const box = $(def.box), toggle = $(def.toggle), body = $(def.body);
     if (box) box.classList.toggle("expanded", !!expanded);
     if (toggle) toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
-    if (body) body.inert = !expanded; // hidden controls unreachable
+ if (body) body.inert = !expanded; // hidden controls unreachable
     if (persist !== false) {
       try { localStorage.setItem(def.key, expanded ? "1" : "0"); } catch (e) {}
     }
     if (name === "ai" && expanded && typeof refreshProviderCredits === "function") refreshProviderCredits(); // fresh credit on expand
     if (name === "llm") {
-      // Fresh status on open; stop idle polling when collapsed
-      // (a running download keeps polling + header % either way).
+ // Fresh status on open; stop idle polling when collapsed
+ // (a running download keeps polling + header % either way).
       if (expanded && llmPanelOpen()) refreshLLM();
       else scheduleLLMPoll();
     }
@@ -3904,7 +3904,7 @@
   function initSections() {
     Object.keys(SECTION_DEFS).forEach((name) => {
       const def = SECTION_DEFS[name];
-      let expanded = false; // default collapsed, even if storage fails
+ let expanded = false; // default collapsed, even if storage fails
       try { expanded = localStorage.getItem(def.key) === "1"; } catch (e) {}
       setSectionExpanded(name, expanded, false);
       const toggle = $(def.toggle);
@@ -3912,10 +3912,10 @@
         setSectionExpanded(name, !sectionExpanded(name)));
     });
   }
-  // v7.23.3 Brain and Settings are separate panels. Brain panel:
-  // brain select/connect + AI Connect + Local LLM + Brain Update +
-  // learned. Settings panel: everything else. Opening one closes
-  // the other; guide paths never dead-end at a collapsed section.
+ // Brain and Settings are separate panels. Brain panel:
+ // brain select/connect + AI Connect + Local LLM + Brain Update +
+ // learned. Settings panel: everything else. Opening one closes
+ // the other; guide paths never dead-end at a collapsed section.
   function openPanel(boxId, targetId) {
     state.navPanel = boxId === "settingsBox" ? "navSettings"
       : boxId === "updatesPanelBox" ? "btnUpdateIcon" : "navBrain";
@@ -3932,15 +3932,15 @@
   function openBrainPanel(targetId) { openPanel("brainPanelBox", targetId); }
   function openSettingsPanel(targetId) { openPanel("settingsBox", targetId); }
   function openUpdatesPanel(targetId) { openPanel("updatesPanelBox", targetId); }
-  // Nav entries are true toggles: click expands, click again
-  // minimizes back to chat (Settings/Brain/Update alike).
+ // Nav entries are true toggles: click expands, click again
+ // minimizes back to chat (Settings/Brain/Update alike).
   function togglePanel(boxId) {
     const box = $(boxId);
     if (box && box.open) { closePanels(); focusComposer(); return; }
     openPanel(boxId);
   }
   function openBrainSection(name, targetId) {
-    // AI Connect / Local LLM live in the Brain panel, not Settings.
+ // AI Connect / Local LLM live in the Brain panel, not Settings.
     openBrainPanel(targetId);
     if (name) setSectionExpanded(name, true);
     const def = name && SECTION_DEFS[name];
@@ -3966,8 +3966,8 @@
       setSectionStatus("ai", text);
       return;
     }
-    // Muse "connected" in providers is only MuseEnabled (bridge
-    // connecting counts); the brain selector is the truth for it.
+ // Muse "connected" in providers is only MuseEnabled (bridge
+ // connecting counts); the brain selector is the truth for it.
     const connected = providers.filter((p) => p.connected && p.id !== "orbital" && p.auth !== "bridge");
     if (connected.length === 1) {
       setSectionStatus("ai",
@@ -4019,17 +4019,17 @@
       : t("llm_summary_none"));
   }
 
-  // ---------- AI Connect (Brain panel, collapsed section) ----------
+ // ---------- AI Connect (Brain panel, collapsed section) ----------
   function el(tag, cls, text) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
   }
-  // API credit lives ONLY in the Brain panel provider cards
-  // (never orb/header). Backend credit: {supported, remaining,
-  // used, currency, noteEn/noteBn, fetchedAt, low}. fetchedAt may
-  // be epoch seconds/ms or an ISO string; shown as local HH:MM.
+ // API credit lives ONLY in the Brain panel provider cards
+ // (never orb/header). Backend credit: {supported, remaining,
+ // used, currency, noteEn/noteBn, fetchedAt, low}. fetchedAt may
+ // be epoch seconds/ms or an ISO string; shown as local HH:MM.
   function creditAsOf(fetchedAt) {
     let ms = NaN;
     if (typeof fetchedAt === "number") ms = fetchedAt;
@@ -4038,7 +4038,7 @@
         ? Number(fetchedAt) : Date.parse(fetchedAt);
     }
     if (!isFinite(ms) || ms <= 0) return "";
-    if (ms < 1e12) ms *= 1000; // epoch seconds -> ms
+ if (ms < 1e12) ms *= 1000; // epoch seconds -> ms
     const d = new Date(ms);
     if (isNaN(d.getTime())) return "";
     const hh = String(d.getHours()).padStart(2, "0");
@@ -4062,13 +4062,13 @@
     if (c.low) txt += (txt ? " · " : "") + t("credit_low");
     creditLine.textContent = txt;
   }
-  const creditInflight = {}; // provider -> promise (dedupe refreshes)
+ const creditInflight = {}; // provider -> promise (dedupe refreshes)
   function fetchCreditLine(creditLine) {
     const provider = creditLine && creditLine.dataset
       ? creditLine.dataset.provider : "";
     if (!provider) return;
     if (creditInflight[provider]) {
-      // A fetch is already running: paint this (newer) line from it.
+ // A fetch is already running: paint this (newer) line from it.
       creditInflight[provider].then((c) => {
         if (creditLine.isConnected !== false) paintCreditLine(creditLine, c);
       });
@@ -4083,8 +4083,8 @@
         return c;
       });
   }
-  // Targeted refresh of the visible Brain-panel credit lines
-  // (Brain panel open / AI Connect expand) without a full rerender.
+ // Targeted refresh of the visible Brain-panel credit lines
+ // (Brain panel open / AI Connect expand) without a full rerender.
   function refreshProviderCredits() {
     const list = $("aiProviderList");
     if (!list || !list.querySelectorAll) return;
@@ -4094,7 +4094,7 @@
     renderAISectionStatus();
     const list = $("aiProviderList");
     if (!list) return;
-    // Preserve typed inputs + open details across poll rerenders.
+ // Preserve typed inputs + open details across poll rerenders.
     const savedInputs = {};
     list.querySelectorAll("input").forEach((inp, i) => { if (inp.value) savedInputs[i] = inp.value; });
     const openIdx = [];
@@ -4102,8 +4102,8 @@
     while (list.firstChild) list.removeChild(list.firstChild);
     (state.aiProviders || []).forEach((p) => {
       const card = el("div", "provider-card");
-      // One-line row: name + status badge. Description and config inputs
-      // are collapsed so the list never stretches the panel (v3.6 photo).
+ // One-line row: name + status badge. Description and config inputs
+ // are collapsed so the list never stretches the panel (v3.6 photo).
       const head = el("div", "provider-head");
       const museOpt = p.id === "muse" && state.brainSelector
         ? (state.brainSelector.options || []).find((o) => o.id === "muse") : null;
@@ -4137,8 +4137,8 @@
       const editable = ["openrouter","huggingface","gemini","openai","anthropic","ollama","openai-compatible"].indexOf(p.id) !== -1;
       if (editable) {
         addInput("baseUrl", "text", t("ai_base_ph"), p.baseUrl);
-        // v7.2 model picker: pick a specific model (OpenRouter etc.),
-        // not only auto; custom name still typeable below.
+ // model picker: pick a specific model (OpenRouter etc.),
+ // not only auto; custom name still typeable below.
         if (Array.isArray(p.modelOptions) && p.modelOptions.length) {
           const sel = document.createElement("select");
           sel.className = "model-select";
@@ -4166,7 +4166,7 @@
           (p.modelCatalog || []).forEach((info) => {
             if (!info.unavailable) return;
             const o = document.createElement("option");
-            o.disabled = true; // greyed with reason, never selectable
+ o.disabled = true; // greyed with reason, never selectable
             o.textContent = info.name + " — " + info.unavailable;
             sel.appendChild(o);
           });
@@ -4177,8 +4177,8 @@
           inputs.modelSelect = sel;
           config.appendChild(sel);
           const modelInput = addInput("model", "text", t("ai_model_ph"), p.model);
-          // Raw model ID stays out of the normal UI: the text field
-          // only appears for a custom model.
+ // Raw model ID stays out of the normal UI: the text field
+ // only appears for a custom model.
           const syncModelInput = () => {
             modelInput.classList.toggle("hidden", sel.value !== "__custom");
           };
@@ -4190,9 +4190,9 @@
             const prevModel = p.model;
             modelInput.value = sel.value;
             syncModelInput();
-            // v7.23.3: picking a model with a saved credential
-            // saves -> tests -> selects it as the brain. Failure
-            // reverts the picker; no credential = just stage it.
+ // picking a model with a saved credential
+ // saves -> tests -> selects it as the brain. Failure
+ // reverts the picker; no credential = just stage it.
             const hasCredential = p.keySaved || p.connected ||
               (inputs.apiKey && inputs.apiKey.value.trim() !== "");
             if (!hasCredential) return;
@@ -4200,9 +4200,9 @@
             const ok = await providerSaveTestSelect(p.id, collect());
             sel.disabled = false;
             if (!ok) {
-              // Backend kept the picked model (a failed test does
-              // not roll it back): show backend truth, not a
-              // visual revert to prevModel the server no longer has.
+ // Backend kept the picked model (a failed test does
+ // not roll it back): show backend truth, not a
+ // visual revert to prevModel the server no longer has.
               const bp = (state.aiProviders || []).find((x) => x.id === p.id);
               const curModel = (bp && bp.model) || prevModel;
               sel.value = p.modelOptions.indexOf(curModel) !== -1
@@ -4307,19 +4307,19 @@
         const waiting = data.providers.some((p) => p.oauthState === "waiting");
         if (!waiting || tries > 90) { clearInterval(aiPollTimer); aiPollTimer = null; }
       } else if (tries > 90) { clearInterval(aiPollTimer); aiPollTimer = null; }
-    }, 3000); // no sub-second polling
+ }, 3000); // no sub-second polling
   }
 
 
-  // ---------- Local LLM (GGUF) model manager ----------
-  // Polls ONLY while the Brain panel is open or a download runs —
-  // never idle polling (battery). Progress updates in place; the
-  // lists rebuild only when their signature changes, so a poll can
-  // never eat a tap or steal focus from the add-path input (which
-  // lives in static HTML and is never rebuilt).
+ // ---------- Local LLM (GGUF) model manager ----------
+ // Polls ONLY while the Brain panel is open or a download runs —
+ // never idle polling (battery). Progress updates in place; the
+ // lists rebuild only when their signature changes, so a poll can
+ // never eat a tap or steal focus from the add-path input (which
+ // lives in static HTML and is never rebuilt).
   let llmPollTimer = null;
   let llmRenderSig = "";
-  let llmBusy = false; // a POST action is in flight
+ let llmBusy = false; // a POST action is in flight
   let llmGpuBusy = false;
   let llmPrevDownloadId = "";
   let llmCancelRequested = false;
@@ -4385,7 +4385,7 @@
     $("llmHint").textContent = t("llm_hint") + (llm.totalRamGb
       ? " · " + t("llm_ram_total", { size: Math.round(Number(llm.totalRamGb) * 10) / 10 })
       : "");
-    // Thin progress bar + Cancel, updated in place every poll.
+ // Thin progress bar + Cancel, updated in place every poll.
     $("llmDownloadBox").classList.toggle("hidden", !dlActive);
     if (dlActive) {
       let pct = Number(dl.percent);
@@ -4415,7 +4415,7 @@
     unloadBtn.classList.toggle("hidden", !llm.loadedModel);
     unloadBtn.disabled = llmBusy;
     $("btnLlmAdd").disabled = llmBusy;
-    // Lists: rebuild only on a real change (not on progress ticks).
+ // Lists: rebuild only on a real change (not on progress ticks).
     const sig = JSON.stringify([
       state.lang, llmBusy, dlActive ? dl.id : "",
       llm.selectedModel || "", llm.loadedModel || "",
@@ -4501,7 +4501,7 @@
     const dl = llm.downloading;
     const active = llmDownloadActive(dl);
     if (llmPrevDownloadId && !active) {
-      // A download we were watching just finished.
+ // A download we were watching just finished.
       if (llmCancelRequested) {
         llmCancelRequested = false;
         showToast(t("llm_download_cancelled"));
@@ -4514,7 +4514,7 @@
         refreshBrainSelector();
       }
     } else if (dl && !active && (dl.state === "error" || dl.state === "failed")) {
-      // Failed before we ever saw it running: say so once, not per poll.
+ // Failed before we ever saw it running: say so once, not per poll.
       const key = String(dl.id) + "|" + llmErrorText(dl.error);
       if (key !== llmLastErrorKey) {
         llmLastErrorKey = key;
@@ -4530,14 +4530,14 @@
     const d = await api("/api/llm/status", "GET", null,
       timeoutSignal(4000)).catch(() => null);
     if (d && d.llm) applyLLMStatus(d.llm);
-    else scheduleLLMPoll(); // keep watching while open/downloading
+ else scheduleLLMPoll(); // keep watching while open/downloading
     return d;
   }
 
   function scheduleLLMPoll() {
     if (llmPollTimer) { clearTimeout(llmPollTimer); llmPollTimer = null; }
     const downloading = !!(state.llm && llmDownloadActive(state.llm.downloading));
-    if (!llmSectionOpen() && !downloading && !llmGpuBusy) return; // no idle polling
+ if (!llmSectionOpen() && !downloading && !llmGpuBusy) return; // no idle polling
     llmPollTimer = setTimeout(async () => {
       llmPollTimer = null;
       if (document.hidden) { scheduleLLMPoll(); return; }
@@ -4545,15 +4545,15 @@
     }, downloading || llmGpuBusy ? 700 : 3000);
   }
 
-  // Shared POST helper: applies returned status, honest error toast.
+ // Shared POST helper: applies returned status, honest error toast.
   async function llmAction(path, body, failKey) {
     if (llmBusy) return null;
     llmBusy = true;
     llmRenderSig = "";
     renderLLM();
-    scheduleLLMPoll(); // progress keeps moving even if the POST blocks
+ scheduleLLMPoll(); // progress keeps moving even if the POST blocks
     const failToast = (d) => {
-      // A user-cancelled download already got its own toast.
+ // A user-cancelled download already got its own toast.
       if (path === "/api/llm/download" && Date.now() - llmCancelAt < 20000) return;
       showToast((d && (pickMsg(d) || pickError(d.error))) || t(failKey || "error_generic"));
     };
@@ -4580,7 +4580,7 @@
   }
 
   async function llmDownload(item) {
-    // Size is on the button AND in this confirm, before any consent.
+ // Size is on the button AND in this confirm, before any consent.
     let msg = t("llm_download_confirm", {
       n: item.name || item.id, size: fmtLLMSize(item.sizeBytes)
     });
@@ -4601,7 +4601,7 @@
     llmCancelAt = Date.now();
     await api("/api/llm/download/cancel", "POST", {}).catch(() => null);
     await refreshLLM();
-    // If the transition toast already fired, the flag is cleared.
+ // If the transition toast already fired, the flag is cleared.
     if (llmCancelRequested &&
         !(state.llm && llmDownloadActive(state.llm.downloading))) {
       llmCancelRequested = false;
@@ -4612,7 +4612,7 @@
   async function llmSelect(m) {
     const d = await llmAction("/api/llm/select", { file: m.file }, "error_generic");
     if (d) {
-      refreshBrainSelector(); // brain selection is now Local LLM
+ refreshBrainSelector(); // brain selection is now Local LLM
       showToast(t("brain_selected", { n: t("brain_short_llm") }), true);
     }
   }
@@ -4643,7 +4643,7 @@
 
   async function llmGpuEngine() {
     if (llmGpuBusy || llmBusy) return;
-    const size = fmtLLMSize(31 * 1048576); // ~31 MB, shown before consent
+ const size = fmtLLMSize(31 * 1048576); // ~31 MB, shown before consent
     if (!await confirmDialog({ message: t("llm_gpu_confirm", { size: size }), tier: 2,
       consequence: t("confirm_download_consequence"), reversible: true })) return;
     llmGpuBusy = true;
@@ -4658,8 +4658,8 @@
       } else if (state.llm && state.llm.gpuEngineInstalled) {
         showToast(t("llm_gpu_done"));
       }
-      // Otherwise it downloads in the background: polling shows the
-      // progress bar and the button hides itself when installed.
+ // Otherwise it downloads in the background: polling shows the
+ // progress bar and the button hides itself when installed.
     } catch (e) {
       const d = e && e.data;
       showToast((d && (pickMsg(d) || pickError(d.error))) || t("llm_gpu_failed"));
@@ -4676,9 +4676,9 @@
     if (d) showToast(t("llm_unloaded"));
   }
 
-  // ---------- Brain update: one click (v5.5) ----------
-  // Click = check latest -> download (progress) -> verify -> auto
-  // install -> confirm latest. No manual brain add/file steps.
+ // ---------- Brain update: one click ----------
+ // Click = check latest -> download (progress) -> verify -> auto
+ // install -> confirm latest. No manual brain add/file steps.
   function showBrainUpdate(st) {
     if (!st) return;
     state.brainUpdate = st;
@@ -4746,13 +4746,13 @@
     }
   }
 
-  // ---------- wake word (isolated; failure never breaks voice/chat) ----------
-  // Generation counter: stopWake() bumps wakeGen, so any in-flight
-  // getUserMedia / listen / wake-check await that resolves afterwards
-  // is stale — it kills any stream it just opened and never reschedules,
-  // triggers, or reopens the mic. Manual mode / Stop = mic fully off.
+ // ---------- wake word (isolated; failure never breaks voice/chat) ----------
+ // Generation counter: stopWake() bumps wakeGen, so any in-flight
+ // getUserMedia / listen / wake-check await that resolves afterwards
+ // is stale — it kills any stream it just opened and never reschedules,
+ // triggers, or reopens the mic. Manual mode / Stop = mic fully off.
   let wakeTimer = null, wakeStream = null, wakeCtx = null, wakeBusy = false;
-  let wakeGen = 0, wakeFailures = 0; // error backoff: no 250ms mic retry storm
+ let wakeGen = 0, wakeFailures = 0; // error backoff: no 250ms mic retry storm
   function wakeEnabled() {
     return state.config.voiceMode === "wake" && !!state.config.wakeWord &&
       !!state.config.wakeConsent && !state.stopped && !state.liveVoice;
@@ -4770,28 +4770,28 @@
     if (wakeCtx) { wakeCtx.close().catch(() => {}); wakeCtx = null; }
   }
   function stopWake() {
-    wakeGen++; // invalidate every in-flight wake await
+ wakeGen++; // invalidate every in-flight wake await
     if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = null; }
     releaseWakeMic();
     renderWake();
   }
-  // Suspend (not disable) wake while manual voice / a wake command owns
-  // the mic: no dual mic, and wake resumes by itself once recording,
-  // speech and work are all done. Stop/Manual clear this timer via
-  // stopWake(), so a suspension can never resurrect a stopped mic.
+ // Suspend (not disable) wake while manual voice / a wake command owns
+ // the mic: no dual mic, and wake resumes by itself once recording,
+ // speech and work are all done. Stop/Manual clear this timer via
+ // stopWake(), so a suspension can never resurrect a stopped mic.
   function suspendWakeForVoice() {
     stopWake();
     if (wakeEnabled()) scheduleWake(3000);
   }
   function scheduleWake(delay) {
-    if (wakeTimer) return; // one pending wake check only
+ if (wakeTimer) return; // one pending wake check only
     wakeTimer = setTimeout(() => { wakeTimer = null; startWakeIfEnabled(); }, delay);
   }
   async function wakeLoop() {
-    if (wakeBusy) { scheduleWake(300); return; } // single-flight, claimed before any await
-    if (!wakeEnabled()) { stopWake(); return; } // manual/stopped: mic fully off
+ if (wakeBusy) { scheduleWake(300); return; } // single-flight, claimed before any await
+ if (!wakeEnabled()) { stopWake(); return; } // manual/stopped: mic fully off
     if (state.recording || speaking || state.busy || micTesting) {
-      releaseWakeMic(); // never hold a second mic beside manual voice
+ releaseWakeMic(); // never hold a second mic beside manual voice
       scheduleWake(3000);
       return;
     }
@@ -4805,26 +4805,26 @@
           batterySaver = !b.charging && b.level < 0.2;
         }
       } catch (e) {}
-      // v6.3: battery saver = slower duty cycle (below), never a full
-      // stop; hidden/minimized/orb still listens for "Orbital".
+ // battery saver = slower duty cycle (below), never a full
+ // stop; hidden/minimized/orb still listens for "Orbital".
       if (gen !== wakeGen || !wakeEnabled()) return;
       if (!wakeStream) {
-        // Arm explicit voice session; shell grants only if a real
-        // native user action authenticated this session (wake-enable
-        // click) or it is a continuation within the session cap.
+ // Arm explicit voice session; shell grants only if a real
+ // native user action authenticated this session (wake-enable
+ // click) or it is a continuation within the session cap.
         try { window.webkit && window.webkit.messageHandlers.orbital.postMessage("voice-session-start"); } catch (e) {}
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
         if (gen !== wakeGen || !wakeEnabled()) {
-          stream.getTracks().forEach((tr) => tr.stop()); // stopped while permission pending: no leak
+ stream.getTracks().forEach((tr) => tr.stop()); // stopped while permission pending: no leak
           return;
         }
         wakeStream = stream;
         const Ctx = window.AudioContext || window.webkitAudioContext;
         wakeCtx = new Ctx();
         if (wakeCtx.resume) await wakeCtx.resume().catch(() => {});
-        if (gen !== wakeGen || !wakeEnabled()) return; // stopWake already released mic/ctx
+ if (gen !== wakeGen || !wakeEnabled()) return; // stopWake already released mic/ctx
       }
       const ctx = wakeCtx, stream = wakeStream;
       const source = ctx.createMediaStreamSource(stream);
@@ -4837,17 +4837,17 @@
       source.connect(analyser); source.connect(processor); processor.connect(ctx.destination);
       const buf = new Uint8Array(analyser.frequencyBinCount);
       let maxRms = 0, quietTicks = 0;
-      const listenMs = batterySaver ? 1200 : 1600; // duty cycle
+ const listenMs = batterySaver ? 1200 : 1600; // duty cycle
       const t0 = Date.now();
       await new Promise((resolve) => {
         const tick = () => {
-          if (gen !== wakeGen) { resolve(); return; } // stopped mid-listen: end now
+ if (gen !== wakeGen) { resolve(); return; } // stopped mid-listen: end now
           analyser.getByteTimeDomainData(buf);
           let sum = 0;
           for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
           const rms = Math.sqrt(sum / buf.length);
           maxRms = Math.max(maxRms, rms);
-          // Instant feel: speech then ~420ms silence ends chunk early.
+ // Instant feel: speech then ~420ms silence ends chunk early.
           if (maxRms > 0.008 && rms < 0.004 && Date.now() - t0 > 700) quietTicks++; else quietTicks = 0;
           if (Date.now() - t0 >= listenMs || quietTicks >= 3) resolve(); else setTimeout(tick, 140);
         };
@@ -4855,39 +4855,39 @@
       });
       try { processor.disconnect(); source.disconnect(); } catch (e) {}
       if (gen !== wakeGen || !wakeEnabled()) return;
-      // Energy gate: only speech-like chunks go to whisper keyword check.
-      if (maxRms > 0.012 && chunks.length) { // strict: clear voice only
+ // Energy gate: only speech-like chunks go to whisper keyword check.
+ if (maxRms > 0.012 && chunks.length) { // strict: clear voice only
         const wav = encodeWav16k(chunks, ctx.sampleRate);
         const data = await api("/api/voice/wake-check", "POST", {
           audioBase64: bytesToBase64(wav),
-          // Energy-derived, NOT ASR confidence: calibrated so normal
-          // speech (maxRms ~0.02-0.05) clears the server gate; the
-          // exact-token/short-chunk rules do the false-wake work.
+ // Energy-derived, NOT ASR confidence: calibrated so normal
+ // speech (maxRms ~0.02-0.05) clears the server gate; the
+ // exact-token/short-chunk rules do the false-wake work.
           confidence: Math.min(1, 0.65 + maxRms * 3)
         }, timeoutSignal(12000)).catch(() => ({}));
-        if (gen !== wakeGen || !wakeEnabled()) return; // stopped/manual meanwhile: never trigger
+ if (gen !== wakeGen || !wakeEnabled()) return; // stopped/manual meanwhile: never trigger
         if (data && data.wake) {
           if (state.recording || speaking || state.busy || micTesting) {
-            releaseWakeMic(); // manual voice already owns the mic
+ releaseWakeMic(); // manual voice already owns the mic
             scheduleWake(3000);
             return;
           }
           wakeHit = true;
-          // v5.4: calling "Orbital" immediately opens + listens.
-          // Backend already unhid/expanded the native window.
+ // calling "Orbital" immediately opens + listens.
+ // Backend already unhid/expanded the native window.
           stopWake();
           const ackGen = wakeGen;
-          setMode("pill"); // v7.8 wake expands tiny orb -> pill, not full panel
+          setMode("pill"); // wake expands tiny orb -> pill, not full panel
           const cmd = String(data.command || "").trim();
           if (cmd.length > 2) {
-            // "Orbital, notepad kholo" — act on the words already said.
+ // "Orbital, notepad kholo" — act on the words already said.
             setInterim(t("heard_prefix") + "\u201c" + cmd + "\u201d");
-            scheduleWake(3000); // wake resumes after the command finishes
+ scheduleWake(3000); // wake resumes after the command finishes
             sendChat(cmd, { fromVoice: true });
           } else {
-            // Hey-Google style: short spoken ack, AWAITED to its end,
-            // then Listening (starting during speech dropped the
-            // session: resumeListening refuses while speaking).
+ // Hey-Google style: short spoken ack, AWAITED to its end,
+ // then Listening (starting during speech dropped the
+ // session: resumeListening refuses while speaking).
             await speak(state.lang === "bn" ? "হ্যাঁ, বলো" : "Yes, I'm listening");
             if (ackGen !== wakeGen || state.stopped || state.recording) return;
             startVoiceSession();
@@ -4899,32 +4899,32 @@
     } catch (e) { wakeFailures++; /* isolated: retry later, voice/chat unaffected */ }
     finally { wakeBusy = false; }
     if (!wakeHit && gen === wakeGen && wakeEnabled()) {
-      // Permission/no-device errors back off to 30s instead of
-      // re-asking for the mic every 250ms forever.
+ // Permission/no-device errors back off to 30s instead of
+ // re-asking for the mic every 250ms forever.
       const backoff = wakeFailures ? Math.min(30000, 2000 * wakeFailures) : 0;
       scheduleWake(Math.max(batterySaver ? 3500 : 250, backoff));
     }
   }
   function startWakeIfEnabled() {
     renderWake();
-    if (!wakeEnabled()) { stopWake(); return; } // manual: mic fully off
+ if (!wakeEnabled()) { stopWake(); return; } // manual: mic fully off
     if (state.recording || speaking || state.busy || micTesting) {
       releaseWakeMic();
-      scheduleWake(3000); // resume when manual voice/work ends
+ scheduleWake(3000); // resume when manual voice/work ends
       return;
     }
     if (wakeBusy) { scheduleWake(300); return; }
-    if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = null; } // explicit start beats a deferral
+ if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = null; } // explicit start beats a deferral
     wakeLoop();
   }
 
-  // ---------- touchpad / mouse-wheel scroll (v7.28.1) ----------
-  // User device: Brain panel only scrolled by dragging its scrollbar;
-  // two-finger touchpad did nothing. WebView2 precision-touchpad wheel
-  // events can be lost over nested <details> cards, and
-  // overscroll-behavior:contain trapped chaining. Handle wheel
-  // ourselves: nearest scrollable ancestor that can still move in the
-  // delta direction wins, otherwise chain outward to the panel.
+ // ---------- touchpad / mouse-wheel scroll ----------
+ // Brain panel only scrolled by dragging its scrollbar;
+ // two-finger touchpad did nothing. WebView2 precision-touchpad wheel
+ // events can be lost over nested <details> cards, and
+ // overscroll-behavior:contain trapped chaining. Handle wheel
+ // ourselves: nearest scrollable ancestor that can still move in the
+ // delta direction wins, otherwise chain outward to the panel.
   function initWheelScroll() {
     function canScroll(el, dy, dx) {
       const st = getComputedStyle(el);
@@ -4937,11 +4937,11 @@
       return false;
     }
     document.addEventListener("wheel", (ev) => {
-      if (ev.ctrlKey || ev.metaKey) return; // zoom gesture: leave alone
+ if (ev.ctrlKey || ev.metaKey) return; // zoom gesture: leave alone
       if (ev.target.closest && ev.target.closest("select, textarea")) return;
       let dy = ev.deltaY, dx = ev.deltaX;
-      if (ev.deltaMode === 1) { dy *= 33; dx *= 33; }        // lines
-      else if (ev.deltaMode === 2) { dy *= innerHeight; dx *= innerWidth; } // pages
+ if (ev.deltaMode === 1) { dy *= 33; dx *= 33; } // lines
+ else if (ev.deltaMode === 2) { dy *= innerHeight; dx *= innerWidth; } // pages
       if (!dy && !dx) return;
       let el = ev.target instanceof Element ? ev.target : null;
       while (el && el !== document.body) {
@@ -4952,8 +4952,8 @@
         }
         el = el.parentElement;
       }
-      // No scrollable ancestor under cursor (e.g. over composer/sidebar
-      // while a panel is open): scroll the open panel / chat instead.
+ // No scrollable ancestor under cursor (e.g. over composer/sidebar
+ // while a panel is open): scroll the open panel / chat instead.
       const panel = document.querySelector(
         "#brainPanelBox[open], #settingsBox[open], #updatesPanelBox[open], .chat-stream, .expanded");
       if (panel && canScroll(panel, dy, dx)) {
@@ -4963,11 +4963,11 @@
     }, { passive: false });
   }
 
-  // ---------- drag by the explicit grip handle / header / orb ----------
-  // v3.6: only these handles start a drag (buttons never do), pointer
-  // capture keeps it tracking outside the pill, and deltas are scaled by
-  // devicePixelRatio because Go moves the window in physical px — at
-  // 125/150% unscaled deltas made the window lag the cursor.
+ // ---------- drag by the explicit grip handle / header / orb ----------
+ // only these handles start a drag (buttons never do), pointer
+ // capture keeps it tracking outside the pill, and deltas are scaled by
+ // devicePixelRatio because Go moves the window in physical px — at
+ // 125/150% unscaled deltas made the window lag the cursor.
 
   function initDrag() {
     const pill = $("pill");
@@ -4992,8 +4992,8 @@
       moved = false;
       startX = lastX = ev.screenX;
       startY = lastY = ev.screenY;
-      // v7.5: NO capture yet — immediate capture retargeted click
-      // away from orb/waveform. Capture only after real movement.
+ // NO capture yet — immediate capture retargeted click
+ // away from orb/waveform. Capture only after real movement.
     });
     pill.addEventListener("pointermove", (ev) => {
       if (!dragging) return;
@@ -5014,7 +5014,7 @@
       try { if (ev && pill.hasPointerCapture(ev.pointerId)) pill.releasePointerCapture(ev.pointerId); } catch (e) {}
       if (moved) {
         flush(true);
-        suppressClickUntil = Date.now() + 250; // drag must not trigger orb tap
+ suppressClickUntil = Date.now() + 250; // drag must not trigger orb tap
       } else {
         pendingDx = 0;
         pendingDy = 0;
@@ -5024,7 +5024,7 @@
     pill.addEventListener("pointercancel", endDrag);
   }
 
-  // ---------- cursor-following light (subtle) ----------
+ // ---------- cursor-following light (subtle) ----------
 
   function initCursorLight() {
     let pending = false;
@@ -5032,7 +5032,7 @@
     window.addEventListener("pointermove", (ev) => {
       const now = Date.now();
       if (pending || document.hidden || state.mode === "orb" || reducedMotion() ||
-          now - lastLightAt < 50 || // throttle cursor light to ~20fps
+ now - lastLightAt < 50 || // throttle cursor light to ~20fps
           document.documentElement.dataset.theme !== "glass") return;
       lastLightAt = now;
       pending = true;
@@ -5047,12 +5047,12 @@
     }, { passive: true });
   }
 
-  // ---------- wiring ----------
+ // ---------- wiring ----------
 
-  // v7.1 keyboard icon: opens ONLY the Ask Orbital text box in front
-  // of the pill — nothing else opens until the expand icon beside the
-  // keyboard is clicked (full panel). Clicking keyboard again closes
-  // the Ask box back to the plain pill bar.
+ // keyboard icon: opens ONLY the Ask Orbital text box in front
+ // of the pill — nothing else opens until the expand icon beside the
+ // keyboard is clicked (full panel). Clicking keyboard again closes
+ // the Ask box back to the plain pill bar.
   function toggleTextRow(show) {
     if (show === false) return;
     if (state.mode === "expanded" || state.mode === "big") { $("chatInput").focus(); return; }
@@ -5060,16 +5060,16 @@
     setMode("ask");
     $("chatInput").focus();
   }
-  // Voice-heard path: show transcript in the Ask box only, never
-  // force the full panel open.
+ // Voice-heard path: show transcript in the Ask box only, never
+ // force the full panel open.
   function showAskBox() {
     if (state.mode === "pill" || state.mode === "orb") setMode("ask");
     else $("chatForm").classList.remove("hidden"); // expanded/big composer stays
   }
 
-  // Chat history minimize/extend: "-" hides the history area (Ask box
-  // and buttons remain, space freed), the square shows it again.
-  // Persisted in localStorage; storage failure never breaks the UI.
+ // Chat history minimize/extend: "-" hides the history area (Ask box
+ // and buttons remain, space freed), the square shows it again.
+ // Persisted in localStorage; storage failure never breaks the UI.
   const CHAT_HISTORY_KEY = "orbital.chatHistoryHidden";
   function renderChatHistory() {
     const hidden = !!state.chatHistoryHidden;
@@ -5086,12 +5086,12 @@
       clearBtn.title = t("chat_history_clear");
     }
   }
-  // Small delete beside -/square (user: chuto kore, no jam):
-  // confirm, then clear UI bubbles AND stored history on the
-  // backend (engine memory + undelivered replies). v7.23: pending
-  // Muse ids are marked cleared so the ONE queue line never
-  // resurrects for them via uiSync; new commands show again, and a
-  // late reply still appends as a normal bubble.
+ // Small delete beside -/square (user: chuto kore, no jam):
+ // confirm, then clear UI bubbles AND stored history on the
+ // backend (engine memory + undelivered replies). v7.23: pending
+ // Muse ids are marked cleared so the ONE queue line never
+ // resurrects for them via uiSync; new commands show again, and a
+ // late reply still appends as a normal bubble.
   async function clearChatHistory() {
     if (!await confirmDialog({ message: t("chat_history_clear_confirm"), tier: 3,
       consequence: t("confirm_history_consequence"), reversible: false })) return;
@@ -5113,8 +5113,8 @@
     try { localStorage.setItem(CHAT_HISTORY_KEY, hidden ? "1" : "0"); } catch (e) {}
     renderChatHistory();
   }
-  // Recent text persistence (v7.28.4): restore stored chat on load;
-  // survives restart/update. New chat clears only the view.
+ // Recent text persistence: restore stored chat on load;
+ // survives restart/update. New chat clears only the view.
   let storedRecents = [];
   async function restoreChatHistory() {
     try {
@@ -5134,7 +5134,7 @@
     renderChatHistory();
   }
 
-  // Ctrl+K palette: every action by name, filter + arrows/Enter/click.
+ // Ctrl+K palette: every action by name, filter + arrows/Enter/click.
   let paletteIndex = 0;
   let paletteReturnFocus = null;
   function paletteActions() {
@@ -5251,8 +5251,8 @@
     initSegThumbs();
     const lens = $("privacyLens");
     if (lens) lens.addEventListener("click", () => {
-      // Toggle: click expands Privacy Lens settings, click again
-      // minimizes it back to chat (same control).
+ // Toggle: click expands Privacy Lens settings, click again
+ // minimizes it back to chat (same control).
       const settings = $("settingsBox");
       if (settings && settings.open) {
         settings.open = false;
@@ -5264,8 +5264,8 @@
       lens.setAttribute("aria-expanded", "true");
       const sel = $("selShareScope"); if (sel) sel.focus();
     });
-    initSections(); // v7.8 default collapsed, persisted choice
-    initIdleShrink(); // v7.8 idle pill -> tiny orb, hover expands
+ initSections(); // default collapsed, persisted choice
+ initIdleShrink(); // idle pill -> tiny orb, hover expands
     loadChatHistoryHidden();
     restoreChatHistory();
     $("btnChatHistoryToggle").addEventListener("click", () =>
@@ -5277,17 +5277,17 @@
     $("btnMic").addEventListener("click", onVoiceButton); // pill mic = voice mode
     $("btnTextToggle").addEventListener("click", () => toggleTextRow());
     $("btnExpand").addEventListener("click", () => {
-      // Windows: expand = big chat window. Mac: expanded as before.
+ // Windows: expand = big chat window. Mac: expanded as before.
       if (state.platform === "windows") {
         setMode(state.mode === "big" ? "pill" : "big");
       } else {
         setMode(state.mode === "expanded" ? "pill" : "expanded");
       }
     });
-    // v7.23.3 big titlebar (Windows normal window): orb button ->
-    // orb mode, - real minimize to taskbar, square maximize toggle,
-    // X -> Allow/Cancel confirm -> full quit. Mac untouched: these
-    // buttons only show in big (Windows-only mode).
+ // big titlebar (Windows normal window): orb button ->
+ // orb mode, - real minimize to taskbar, square maximize toggle,
+ // X -> Allow/Cancel confirm -> full quit. Mac untouched: these
+ // buttons only show in big (Windows-only mode).
     $("btnToOrb").addEventListener("click", () => setMode("orb"));
     $("btnBigMinimize").addEventListener("click", async () => {
       if (state.platform === "windows" && state.mode === "big") {
@@ -5309,8 +5309,8 @@
       } finally { maximizeBusy = false; $("btnBigMaximize").disabled = false; }
     });
     $("btnMinimize").addEventListener("click", () => {
-      // Windows: X asks Allow/Cancel first. Mac: X fully quits
-      // as before (user rule, unchanged).
+ // Windows: X asks Allow/Cancel first. Mac: X fully quits
+ // as before (user rule, unchanged).
       if (state.platform === "windows") { showCloseConfirm(); return; }
       api("/api/quit", "POST", {}).catch(() => {});
       showToast(t("quit_btn"));
@@ -5322,7 +5322,7 @@
     });
     $("btnCloseCancel").addEventListener("click", () =>
       closeDialog($("closeConfirmDialog")));
-    // Sidebar hierarchy: primary / Brain group / Recents / profile.
+ // Sidebar hierarchy: primary / Brain group / Recents / profile.
     $("navChat").addEventListener("click", () => {
       closePanels();
       clearTaskState();
@@ -5349,7 +5349,7 @@
     });
     const brainDisc = $("btnBrainDisconnect");
     if (brainDisc) brainDisc.addEventListener("click", disconnectConnect);
-    // Search, suggestion chips, palette.
+ // Search, suggestion chips, palette.
     $("navSearch").addEventListener("input", (ev) => {
       const q = (ev.target.value || "").toLowerCase();
       $("chatStream").querySelectorAll(".msg").forEach((m) => {
@@ -5411,10 +5411,10 @@
     if ($("selShareScope")) $("selShareScope").addEventListener("change", async (e) => {
       const scope = e.target.value;
       state.config.shareScope = scope;
-      applyConfigToControls(); // label/hint match the new scope at once
+ applyConfigToControls(); // label/hint match the new scope at once
       renderPrivacyLens();
-      // No shareArea in the patch: a custom area set before is
-      // preserved, never reset to the center default here.
+ // No shareArea in the patch: a custom area set before is
+ // preserved, never reset to the center default here.
       const ok = await saveConfig({ shareScope: scope,
         shareWindow: ($("shareWindowName") || {}).value || "" });
       if (ok) showToast(t("share_saved", { n: t("share_" + scope) }), true);
@@ -5456,8 +5456,8 @@
       const text = input.value;
       input.value = "";
       input.style.height = "auto"; // shrink after send
-      // Sending from Ask-only stays Ask-only (reply shows as pill
-      // line); the full panel opens only via the expand icon.
+ // Sending from Ask-only stays Ask-only (reply shows as pill
+ // line); the full panel opens only via the expand icon.
       sendChat(text);
     });
 
@@ -5467,7 +5467,7 @@
       if (fn) fn();
     });
     $("btnErrorDismiss").addEventListener("click", () => {
-      hideError(); // no auto-restart after error; tap Voice to retry
+ hideError(); // no auto-restart after error; tap Voice to retry
     });
 
     $("btnApprove").addEventListener("click", () => resolveApproval(true));
@@ -5547,8 +5547,8 @@
       await api("/api/learning/clear", "POST", {}).catch(() => null);
       showToast(t("learning_cleared")); renderLearned();
     });
-    // v7.23.3 opt-in learning share (Settings): consent default
-    // OFF; queue visible/deletable; send only consented+connected.
+ // opt-in learning share (Settings): consent default
+ // OFF; queue visible/deletable; send only consented+connected.
     async function renderLearnShare() {
       const box = $("learnShareList");
       const d = await api("/api/learning/share", "GET").catch(() => null);
@@ -5588,7 +5588,7 @@
       if (box) { box.classList.add("privacy-highlight");
         setTimeout(() => box.classList.remove("privacy-highlight"), 2500); }
     });
-    // v7.23.4 update notification: bell + badge, click = info.
+ // update notification: bell + badge, click = info.
     const notifyState = { app: null, brain: null };
     function renderNotify() {
       const items = [];
@@ -5618,8 +5618,8 @@
         const d = await api("/api/update/check", "POST", {});
         if (d && d.available) notifyState.app = scrub(d.latestVersion || d.version) || "";
         else if (d && d.state === "up_to_date") notifyState.app = null;
-        // error/checking: keep the last known badge, never clear it
-        // on a transient failure.
+ // error/checking: keep the last known badge, never clear it
+ // on a transient failure.
       } catch (e) {}
       try {
         const d = await api("/api/brains/update/check", "POST", {});
@@ -5699,8 +5699,8 @@
     const vmWake = $("voiceModeWake"), vmManual = $("voiceModeManual");
     if (vmWake) vmWake.addEventListener("change", () => { if (vmWake.checked) onVoiceMode("wake"); });
     if (vmManual) vmManual.addEventListener("change", () => { if (vmManual.checked) onVoiceMode("manual"); });
-    // v5.4 first-run wake consent card: clear ask once, never silent
-    // always-on mic; after Yes, calling "Orbital" just works.
+ // first-run wake consent card: clear ask once, never silent
+ // always-on mic; after Yes, calling "Orbital" just works.
     const wakeAskYes = $("btnWakeAskYes"), wakeAskNo = $("btnWakeAskNo");
     if (wakeAskYes) wakeAskYes.addEventListener("click", async () => {
       $("wakeAskCard").classList.add("hidden");
@@ -5715,7 +5715,7 @@
     });
     if (wakeAskNo) wakeAskNo.addEventListener("click", async () => {
       $("wakeAskCard").classList.add("hidden");
-      stopWake(); // declined: mic fully off
+ stopWake(); // declined: mic fully off
       state.config.wakeAsked = true;
       await saveConfig({ wakeAsked: true });
     });
@@ -5753,8 +5753,8 @@
       saveConfig({ customInstructions: ev.target.value });
     });
     $("chkSafeMode").addEventListener("change", async (ev) => {
-      // Dedicated patch: toggle applies at once and persists (v4.2);
-      // a full saveConfig() could race and revert it.
+ // Dedicated patch: toggle applies at once and persists;
+ // a full saveConfig() could race and revert it.
       state.config.safeMode = ev.target.checked;
       try {
         const data = await api("/api/config", "POST", { safeMode: ev.target.checked });
@@ -5776,11 +5776,11 @@
     });
     $("btnBrainUpdate").addEventListener("click", brainUpdateOneClick);
     $("brainSelect").addEventListener("change", onBrainSelect);
-    // Option labels are not rebuilt while the dropdown is focused;
-    // rebuild on blur so a status change during focus is not stale.
+ // Option labels are not rebuilt while the dropdown is focused;
+ // rebuild on blur so a status change during focus is not stale.
     $("brainSelect").addEventListener("blur", () => renderBrainSelector());
-    // Local LLM manager: status fetched only while the Brain panel
-    // is open (or a download is running — scheduleLLMPoll enforces).
+ // Local LLM manager: status fetched only while the Brain panel
+ // is open (or a download is running — scheduleLLMPoll enforces).
     $("settingsBox").addEventListener("toggle", () => {
       renderNav();
       if (llmPanelOpen()) refreshLLM();
@@ -5801,7 +5801,7 @@
     $("btnLlmGpu").addEventListener("click", llmGpuEngine);
     $("btnLlmUnload").addEventListener("click", llmUnload);
     $("btnBrainRollback").addEventListener("click", brainRollback);
-    // Typing guard wired: native Esc-Esc ignores Esc while typing here.
+ // Typing guard wired: native Esc-Esc ignores Esc while typing here.
     document.addEventListener("focusin", (ev) => {
       const t2 = ev.target;
       if (t2 && (t2.tagName === "INPUT" || t2.tagName === "TEXTAREA" || t2.isContentEditable)) {
@@ -5814,10 +5814,10 @@
       if (!still) uiPost("/api/ui/typing", { typing: false });
     });
     document.addEventListener("visibilitychange", () => { refreshLiveStream(); });
-    // v4.6 outside-click collapse: focus loss (click outside Orbital)
-    // collapses expanded/ask -> pill, unless recording/working/
-    // approval/typing. v7.23 big NEVER collapses on outside click.
-    // Native mouse hook does the same; guards sync to Go.
+ // outside-click collapse: focus loss (click outside Orbital)
+ // collapses expanded/ask -> pill, unless recording/working/
+ // approval/typing. v7.23 big NEVER collapses on outside click.
+ // Native mouse hook does the same; guards sync to Go.
     const collapseGuards = () => {
       const ae = document.activeElement;
       const typing = !!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" ||
@@ -5854,10 +5854,10 @@
       $("btnCancelUpdate").classList.add("hidden");
     });
 
-    // Approval keyboard: Esc = Deny. Enter = Allow only when the
-    // confirmation card itself has focus and the item is tier 1/2;
-    // tier 3 is click-only, so Enter/Space on the focused Allow
-    // button must not activate it either.
+ // Approval keyboard: Esc = Deny. Enter = Allow only when the
+ // confirmation card itself has focus and the item is tier 1/2;
+ // tier 3 is click-only, so Enter/Space on the focused Allow
+ // button must not activate it either.
     document.addEventListener("keydown", (ev) => {
       if (!approvalShowingId) return;
       const card = $("approvalCard");
@@ -5868,17 +5868,17 @@
           card && card.contains(document.activeElement)) {
         const tier = approvalTier(approvalQueue[0]);
         if (tier >= 3) {
-          ev.preventDefault(); ev.stopPropagation(); // click only
+ ev.preventDefault(); ev.stopPropagation(); // click only
         } else if (ev.key === "Enter") {
           ev.preventDefault(); ev.stopPropagation();
           resolveApproval(true);
         }
-        // tier 1/2 Space keeps native button behaviour.
+ // tier 1/2 Space keeps native button behaviour.
       }
     }, true);
 
-    // Esc twice within 1s (not while typing) stops everything.
-    // Ctrl+Shift+Space is handled natively; ignored here.
+ // Esc twice within 1s (not while typing) stops everything.
+ // Ctrl+Shift+Space is handled natively; ignored here.
     document.addEventListener("keydown", (ev) => {
       if (ev.key !== "Escape" || ev.repeat) return; // ignore key-repeat
       const target = ev.target;
@@ -5896,23 +5896,23 @@
     });
   }
 
-  // Native Esc-Esc / tray stop reaches the browser via stopSeq polling:
-  // mic tracks are stopped, voice session ends, speech is cut.
+ // Native Esc-Esc / tray stop reaches the browser via stopSeq polling:
+ // mic tracks are stopped, voice session ends, speech is cut.
   function hardStopLocal() {
     stopLiveVoice(false, true);
     voiceGen++; speakGen++; transcribeGen++;
     state.stopped = true;
-    stopWake(); // native Stop = wake mic fully off
+ stopWake(); // native Stop = wake mic fully off
     renderStopToggle();
     clearApprovalQueue();
     state.voiceSession = false;
     state.voicePaused = true;
     state.pendingVoiceStart = false;
     stopVoicePolling();
-    // Pause does not disconnect Muse: keep connect state/polling.
+ // Pause does not disconnect Muse: keep connect state/polling.
     connectRenderSig = ""; renderConnectState();
     if (state.live) { setLiveStream(false); state.live = false; renderLiveState(); }
-    cancelRecording(); // teardownMic stops every track
+ cancelRecording(); // teardownMic stops every track
     renderVoiceState();
     if (speakAudio) { try { speakAudio.pause(); } catch (e) {} speakAudio = null; }
     if (speakFinish) speakFinish();
@@ -5924,14 +5924,14 @@
     renderStatus();
   }
 
-  // Poll native pill state: Ctrl+Shift+Space/tray resize the window in Go;
-  // the inner UI follows the same state so they can never be inverse (#2).
+ // Poll native pill state: Ctrl+Shift+Space/tray resize the window in Go;
+ // the inner UI follows the same state so they can never be inverse (#2).
   function startUiSync() {
     if (uiSyncTimer) return;
     const tick = async () => {
-      // Adaptive coalesced polling: 2s surfaced, 5s orb, paused hidden.
+ // Adaptive coalesced polling: 2s surfaced, 5s orb, paused hidden.
       uiSyncTimer = setTimeout(tick, document.hidden ? 30000 : (Object.keys(museWaiting).length || state.busy) ? 400 : state.mode === "orb" ? 15000 : 3000); // fast while waiting for Muse reply
-      if (!state.csrf || uiSyncInflight) return; // hidden: slow 30s poll still catches Alt+F4/tray
+ if (!state.csrf || uiSyncInflight) return; // hidden: slow 30s poll still catches Alt+F4/tray
       uiSyncInflight = true;
       try {
         const data = await api("/api/ui/state", "GET", null, timeoutSignal(4000));
@@ -5943,7 +5943,7 @@
           }
         }
         if (typeof data.stopped === "boolean" && data.stopped !== state.stopped) {
-          if (data.stopped) hardStopLocal(); // Paused everywhere, consistent
+ if (data.stopped) hardStopLocal(); // Paused everywhere, consistent
           else {
             state.stopped = false;
             state.voicePaused = false;
@@ -5959,7 +5959,7 @@
           if (seenCloseSeq === null) seenCloseSeq = data.closeRequestSeq;
           else if (data.closeRequestSeq !== seenCloseSeq) {
             seenCloseSeq = data.closeRequestSeq;
-            showCloseConfirm(); // Alt+F4 gated natively
+ showCloseConfirm(); // Alt+F4 gated natively
           }
         }
         if (typeof data.settingsSeq === "number") {
@@ -5974,12 +5974,12 @@
           applyConfigToControls();
         }
         if (Array.isArray(data.approvals)) {
-          data.approvals.forEach((item) => queueApproval(item)); // folded into uiSync
+ data.approvals.forEach((item) => queueApproval(item)); // folded into uiSync
         }
         if (data.connect) applyConnectStatus(data.connect);
         if (Array.isArray(data.musePending)) {
-          // v7.23 ONE queue line: rebuild pending set from server
-          // (count+state+age), auto-clear when empty, no bubbles.
+ // ONE queue line: rebuild pending set from server
+ // (count+state+age), auto-clear when empty, no bubbles.
           const seen = {};
           data.musePending.forEach((p) => {
             if (!p || !p.id) return;
@@ -6009,8 +6009,8 @@
               liveWaitingMuseId = "";
             }
             if (r.speak && state.liveVoice) {
-              // Muse reply spoken in the call — unless the user already
-              // barged in with a newer command (superseded: shown only).
+ // Muse reply spoken in the call — unless the user already
+ // barged in with a newer command (superseded: shown only).
               if (r.commandId && liveSupersededMuse.has(r.commandId)) {
                 liveSupersededMuse.delete(r.commandId);
               } else if (!state.busy && !liveMic.speechSeen &&
@@ -6022,7 +6022,7 @@
                   if (state.liveVoice && !state.busy) liveEnterListening();
                 });
               } else {
-                livePendingMuseSpeak = r.text; // after the current turn
+ livePendingMuseSpeak = r.text; // after the current turn
               }
             } else if (r.speak) speak(r.text);
           });
@@ -6037,7 +6037,7 @@
     uiSyncTimer = setTimeout(tick, 2000);
   }
 
-  // ---------- Mac permissions (Settings only, no nagging) ----------
+ // ---------- Mac permissions (Settings only, no nagging) ----------
   async function refreshMacPermissions(force) {
     const box = $("macPermBox"), list = $("macPermList");
     if (!box || !list) return;
@@ -6068,21 +6068,21 @@
     });
   }
 
-  // ---------- boot ----------
+ // ---------- boot ----------
 
   async function boot() {
-    if (bootStarted) return; // idempotent
+ if (bootStarted) return; // idempotent
     bootStarted = true;
     orb = new window.OrbitalOrb($("orbCanvas"));
     wire();
-    applyReducedMotion(); // freeze orb if reduced motion is on
+ applyReducedMotion(); // freeze orb if reduced motion is on
     initWheelScroll();
     initDrag();
     initCursorLight();
     applyI18n();
     applyTheme();
     applyConfigToControls();
-    // v7.23.1: server pillMode decides (Windows big, Mac pill); no pill flash
+ // server pillMode decides (Windows big, Mac pill); no pill flash
     setStatus("status_loading", "thinking");
     try {
       let data=null,lastErr=null; for(let i=0;i<6;i++){try{data=await api("/api/bootstrap","GET",null,timeoutSignal(5000));break;}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,700*(i+1)));}} if(!data) throw lastErr||new Error("bootstrap"); const bb=$("bootBanner"); if(bb) bb.remove();
@@ -6119,7 +6119,7 @@
       if (data.brainUpdate) showBrainUpdate(data.brainUpdate);
       if (data.stopped) {
         state.stopped = true;
-        state.voicePaused = true; // Paused from boot, not Ready
+ state.voicePaused = true; // Paused from boot, not Ready
         renderStopToggle();
       }
       if (typeof data.maximized === "boolean") {
@@ -6129,23 +6129,23 @@
         seenCloseSeq = data.closeRequestSeq;
       }
       if (data.liveVoice) {
-        // Fresh page: mic is not open, never fake a live call.
+ // Fresh page: mic is not open, never fake a live call.
         api("/api/voice/live", "POST", { on: false }).catch(() => {});
       }
       const liveOn = data.live === true ||
         (data.live && (data.live.on || data.live.active || data.live.state === "on"));
-      state.live = false; // Live option removed
+ state.live = false; // Live option removed
       setStatus(state.stopped ? "status_stopped" : "status_ready",
         state.stopped ? "paused" : "idle");
-      // Pending approvals: FIFO queue (uiSync keeps it fresh).
+ // Pending approvals: FIFO queue (uiSync keeps it fresh).
       if (Array.isArray(data.approvals)) {
         data.approvals.forEach((item) => queueApproval(item));
       }
       startWakeIfEnabled();
       if (!state.config.learningAgreementDone) {
-        // First-run agreement: short line, toggle default ON,
-        // user may switch OFF then Agree. Nothing collected or
-        // sent before Agree.
+ // First-run agreement: short line, toggle default ON,
+ // user may switch OFF then Agree. Nothing collected or
+ // sent before Agree.
         const card = $("learnAgreeCard");
         if (card) { card.classList.remove("hidden"); setMode(state.platform === "windows" ? "big" : "expanded"); }
       } else if (!state.config.wakeConsent && !state.config.wakeAsked) {

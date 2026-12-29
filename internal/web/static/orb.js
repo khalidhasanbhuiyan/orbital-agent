@@ -12,14 +12,14 @@
       this.raf = null; this.last = 0; this.size = 40;
       this.hover = false; this.pulseKind = ""; this.pulseUntil = 0;
       this.born = performance.now();
-      this.reduced = false; // v7.11 Windows animation-off must not kill cute orb
+ this.reduced = false; // Windows animation-off must not kill cute orb
       const btn = canvas.parentElement;
       if (btn) {
         btn.addEventListener("pointerenter", () => { this.hover = true; this.wake(); });
         btn.addEventListener("pointerleave", () => { this.hover = false; this.wake(); });
       }
-      // WebView2 reports hidden when unfocused/occluded though orb visible:
-      // interval driver keeps 12fps regardless rAF throttling.
+ // WebView2 reports hidden when unfocused/occluded though orb visible:
+ // interval driver keeps 12fps regardless rAF throttling.
       this.lastFrame=0; this.timer=setInterval(()=>{const n=performance.now(); if(n-this.lastFrame>250){this.raf=null; this.tick(n);}},83); document.addEventListener('visibilitychange',()=>this.wake()); window.addEventListener('focus',()=>this.wake());
       this.resize(); this.wake();
     }
@@ -73,29 +73,29 @@
       const idle = this.state === "idle" || this.state === "paused";
       const cyc = idle && !this.reduced ? t % 28 : -1;
       const waving = cyc >= 8 && cyc < 10.5;
-      const spinning = false; // no spin: gentle sway only
+ const spinning = false; // no spin: gentle sway only
       const sleeping = cyc >= 21 && cyc < 26;
       const lookX = this.hover ? 0 :
         cyc >= 2 && cyc < 6 ? Math.sin((cyc - 2) / 4 * Math.PI) * 0.7 :
         this.state === "listening" ? Math.sin(t * 0.9) * 0.4 : Math.sin(t * 0.35) * 0.25;
       const lookY = sleeping ? 0.5 : Math.cos(t * 0.45) * 0.15;
-      const blink = sleeping || (t % 4.6) > 4.44; // slow calm blink
+ const blink = sleeping || (t % 4.6) > 4.44; // slow calm blink
       const target = this.state === "speaking" ? 0.45 + 0.22 * Math.sin(t * 4) :
         this.state === "acting" ? 0.35 : this.level;
       this.smooth += (target - this.smooth) * 0.25;
       ctx.clearRect(0, 0, s, s);
       const cx = s / 2, cy = s / 2;
-      const bounce = idle && !sleeping ? (Math.sin(t * 0.9) + 1) / 2 : 0; // gentle ~7s sway
+ const bounce = idle && !sleeping ? (Math.sin(t * 0.9) + 1) / 2 : 0; // gentle ~7s sway
       const squash = idle ? Math.sin(t * 1.8) * 0.012 : Math.sin(t * 2.4) * 0.008;
       const shake = pulse === "error" ? Math.sin(t * 18) * s * 0.02 : 0;
-      const spin = Math.sin(t * 0.45) * 0.04; // tiny gentle tilt, never a spin
+ const spin = Math.sin(t * 0.45) * 0.04; // tiny gentle tilt, never a spin
       const R = s * (0.335 + this.smooth * 0.035 + (this.hover ? 0.02 : 0));
       const pal = this.palette();
       let g = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, s * 0.5);
       g.addColorStop(0, pal[2].replace(/[\d.]+\)$/, "0.28)"));
       g.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, s * 0.5, 0, 7); ctx.fill();
-      // orbit ring + satellite
+ // orbit ring + satellite
       ctx.save(); ctx.translate(cx + shake, cy - bounce * s * 0.02);
       ctx.rotate(-0.32); ctx.scale(1, 0.38);
       ctx.beginPath(); ctx.arc(0, 0, R * 1.28, 0.3, Math.PI * 1.75);
@@ -104,7 +104,7 @@
       ctx.fillStyle = "#fff"; ctx.beginPath();
       ctx.arc(Math.cos(sa) * R * 1.28, Math.sin(sa) * R * 1.28, Math.max(1.3, s * 0.045), 0, 7); ctx.fill();
       ctx.restore();
-      // sparkles
+ // sparkles
       if (!sleeping) for (let i = 0; i < 3; i++) {
         const a = t * 0.4 + i * 2.1, tw = 0.5 + 0.5 * Math.sin(t * 1.2 + i * 2);
         const x = cx + Math.cos(a) * R * 1.32, y = cy + Math.sin(a) * R * 1.05 - s * 0.04;
@@ -115,9 +115,9 @@
         ctx.lineTo(x + r * 0.7, y + r * 0.7); ctx.lineTo(x, y + r * 2); ctx.lineTo(x - r * 0.7, y + r * 0.7);
         ctx.lineTo(x - r * 2, y); ctx.lineTo(x - r * 0.7, y - r * 0.7); ctx.closePath(); ctx.fill();
       }
-      // body
+ // body
       ctx.save();
-      ctx.translate(cx + shake, cy - bounce * s * 0.012); // ~0.5px soft bob
+ ctx.translate(cx + shake, cy - bounce * s * 0.012); // ~0.5px soft bob
       ctx.rotate(spin); ctx.scale(1 + squash, 1 - squash);
       g = ctx.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.15, 0, 0, R * 1.25);
       g.addColorStop(0, "#f0fffe"); g.addColorStop(0.32, pal[0]);
@@ -126,16 +126,16 @@
       g = ctx.createRadialGradient(-R * 0.38, -R * 0.45, 1, -R * 0.3, -R * 0.35, R * 0.55);
       g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(-R * 0.3, -R * 0.35, R * 0.55, 0, 7); ctx.fill();
-      // waving arm
+ // waving arm
       if (waving || this.hover) {
-        const wa = Math.sin(t * 3.2) * 0.35; // slow friendly wave
+ const wa = Math.sin(t * 3.2) * 0.35; // slow friendly wave
         const hx = R * (1.18 + Math.sin(wa) * 0.18), hy = -R * (0.62 + Math.cos(wa) * 0.12);
         ctx.strokeStyle = pal[1]; ctx.lineWidth = R * 0.24; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(R * 0.82, R * 0.25);
         ctx.quadraticCurveTo(R * 1.25, -R * 0.1, hx, hy); ctx.stroke();
         ctx.fillStyle = pal[0]; ctx.beginPath(); ctx.arc(hx, hy, R * 0.17, 0, 7); ctx.fill();
       }
-      // BIG face, readable at 40px
+ // BIG face, readable at 40px
       const ex = R * 0.36, ey = -R * 0.08, lx = lookX * R * 0.14, ly = lookY * R * 0.1;
       ctx.fillStyle = "rgba(8,32,42,.92)";
       for (const dx of [-ex, ex]) {
@@ -157,7 +157,7 @@
       else if (this.state === "listening" || this.state === "speaking") {
         ctx.fillStyle = "rgba(8,32,42,.85)";
         ctx.ellipse(lx, R * 0.34, R * 0.13, R * (0.1 + this.smooth * 0.14), 0, 0, 7); ctx.fill();
-      } else ctx.arc(lx, R * 0.14, R * ((this.hover ? 0.34 : 0.27) + Math.sin(t * 0.9) * 0.015), Math.PI * 0.18, Math.PI * 0.82); // soft smile
+ } else ctx.arc(lx, R * 0.14, R * ((this.hover ? 0.34 : 0.27) + Math.sin(t * 0.9) * 0.015), Math.PI * 0.18, Math.PI * 0.82); // soft smile
       ctx.stroke();
       ctx.fillStyle = "rgba(251,150,180," + (this.hover ? 0.65 : 0.45) + ")";
       for (const dx of [-R * 0.58, R * 0.58]) {

@@ -2,7 +2,7 @@ package brain
 
 import "testing"
 
-// v7.22 gate-eval fixes (2026-12-27).
+// gate-eval fixes (2026-12-27).
 func TestV722GateFixes(t *testing.T) {
 	// Bare refusal is negation without an open/close verb.
 	for _, s := range []string{"no, don't do it", "na koro na", "thak", "lagbe na"} {

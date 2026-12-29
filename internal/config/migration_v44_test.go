@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Old (v4.3) config fixture: every existing setting must persist
+// Old config fixture: every existing setting must persist
 // unchanged across the v4.4 update; new fields default safely.
 func TestOldConfigMigrationPreservesSettings(t *testing.T) {
 	dir := t.TempDir()
@@ -37,7 +37,7 @@ func TestOldConfigMigrationPreservesSettings(t *testing.T) {
 	if c.WakeWord || c.WakeConsent {
 		t.Fatal("wake word must default off/no-consent")
 	}
-	if Version != "7.28.15" {
+	if Version != "7.28.17" {
 		t.Fatalf("version %s", Version)
 	}
 	// Clone isolation: mutating returned map must not affect store.
@@ -57,7 +57,7 @@ func TestOldConfigMigrationPreservesSettings(t *testing.T) {
 	}
 }
 
-// v6.3: brainSelection-only old config must survive migration
+// brainSelection-only old config must survive migration
 // (aiActiveProvider empty/default must not overwrite manual choice).
 func TestBrainSelectionMigrationV63(t *testing.T) {
 	c := Default()
@@ -83,7 +83,7 @@ func TestBrainSelectionMigrationV63(t *testing.T) {
 	}
 }
 
-// v6.3 voice mode switching persistence/migration.
+// voice mode switching persistence/migration.
 func TestVoiceModeSwitching(t *testing.T) {
 	c := Default()
 	if c.VoiceMode != "manual" {

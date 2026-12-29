@@ -2,9 +2,9 @@ package voice
 
 import "sort"
 
-// v3.6 voice fix (photo 2: "Listening" but "I could not hear anything").
+// voice fix (photo 2: "Listening" but "I could not hear anything").
 //
-// v3.5 used a FIXED speech threshold (RMS > 0.018 or peak > 0.09) with no
+// used a FIXED speech threshold (RMS > 0.018 or peak > 0.09) with no
 // level feedback: a quiet laptop mic, mic gain low, or noise suppression
 // eating the signal meant speech never crossed the line, the 30s cap
 // silently restarted listening, and the user got no diagnosis. v3.6
@@ -99,7 +99,7 @@ func Diagnose(errName string, maxRMS float64, speechSeen bool) string {
 	case "NotAllowedError", "SecurityError", "PermissionDeniedError":
 		return DiagPermission
 	case "":
-		// stream opened; fall through to level diagnosis
+	// stream opened; fall through to level diagnosis
 	default:
 		return DiagPermission
 	}

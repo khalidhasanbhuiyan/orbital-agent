@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-// v3.6 photo-evidence guards (source-level; real Edge/Win32 behaviour is
+// photo-evidence guards (source-level; real Edge/Win32 behaviour is
 // untested off the user's laptop):
-// 1. tiny strip + titlebar  -> expanded startup, PID/class/visible window
+// 1. tiny strip + titlebar -> expanded startup, PID/class/visible window
 // match, verified restyle + enforcement loop, maximize stripped,
 // DPI PerMonitorV2 manifest, profile-dir verification.
-// 2. maximized white page  -> dark bg on html/body/shell (inline too),
+// 2. maximized white page -> dark bg on html/body/shell (inline too),
 // panel max-width anchored top-center, size clamp band.
 // 3. Listening, heard none -> RMS meter, adaptive threshold, Bangla
 // diagnosis, Settings mic test.
@@ -56,7 +56,7 @@ func TestV36PhotoEvidenceGuards(t *testing.T) {
 			// live interim transcript + pause toggle, no auto-restart
 			"mergeTranscript", "sendPartial", "PARTIAL_STEP_MS",
 			"partial: true", "pauseVoice", "voicePaused",
-			"heard_prefix", "NO auto-restart", // v6.9: provider-desc/accordion removed (minimal UI)
+			"heard_prefix", "NO auto-restart", // provider-desc/accordion removed (minimal UI)
 			"provider-config",
 		},
 		"internal/voice/transcript.go": {

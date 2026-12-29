@@ -17,7 +17,7 @@ import (
 	"orbital-agent/internal/tunnel"
 )
 
-// v7.7 connect honesty: permanent relay URL + Ready only after
+// connect honesty: permanent relay URL + Ready only after
 // external ping+observe verification through the public endpoint.
 
 func v77Post(t *testing.T, h http.Handler, cookie, csrf, path, body string) map[string]any {
@@ -147,7 +147,7 @@ func v77Setup(t *testing.T, mode string) (*app, http.Handler, string, string, *v
 }
 
 func TestV77RelayURLPrecedenceAndVersion(t *testing.T) {
-	if config.Version != "7.28.15" {
+	if config.Version != "7.28.17" {
 		t.Fatalf("version %q, want 7.23.3", config.Version)
 	}
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
@@ -186,7 +186,7 @@ func TestV77VerifyTruncatedObserveNotReadyCopyRefused(t *testing.T) {
 	if cp := v77Post(t, h, cookie, csrf, "/api/connect/copy", `{}`); cp["ok"] == true || cp["copyText"] != nil {
 		t.Fatalf("copy before verified must refuse: %v", cp)
 	}
-	// v7.23.3: ping ok + truncated capture = degraded, and
+	// ping ok + truncated capture = degraded, and
 	// degraded is NOT Ready: state stays connecting, verified
 	// false, copy refuses (below).
 	var st map[string]any
@@ -207,7 +207,7 @@ func TestV77VerifyTruncatedObserveNotReadyCopyRefused(t *testing.T) {
 	if stage, _ := st["stage"].(string); !strings.Contains(stage, "slow") {
 		t.Fatalf("degraded stage must be honest about slow: %q", stage)
 	}
-	// v7.23.3: degraded copy refused — READY only when verified.
+	// degraded copy refused — READY only when verified.
 	if cp := v77Post(t, h, cookie, csrf, "/api/connect/copy", `{}`); cp["ok"] == true || cp["copyText"] != nil {
 		t.Fatalf("copy after degraded must refuse: %v", cp)
 	}

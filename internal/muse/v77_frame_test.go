@@ -20,7 +20,7 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v7.7 screenshot integrity: multi-frame store, chunk v2 with raw
+// screenshot integrity: multi-frame store, chunk v2 with raw
 // 4096-byte parts + SHA-256 verification, retry/resume via ack, and
 // observe/capture frames re-fetchable by frameId without recapture.
 

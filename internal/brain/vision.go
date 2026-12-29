@@ -2,7 +2,7 @@ package brain
 
 import "strings"
 
-// v7.19 vision loop + CapCut autonomous edit (deterministic hands).
+// vision loop + CapCut autonomous edit (deterministic hands).
 // Loop: screenshot -> act -> screenshot verify, repeat. Relative
 // click_at targets are fractions of screen (0..1) so any resolution works.
 

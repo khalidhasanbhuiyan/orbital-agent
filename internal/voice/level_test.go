@@ -2,7 +2,7 @@ package voice
 
 import "testing"
 
-// v3.6: adaptive threshold must hear a quiet mic that v3.5's fixed
+// adaptive threshold must hear a quiet mic that v3.5's fixed
 // RMS>0.018 / peak>0.09 line missed ("Listening" but heard nothing).
 
 func TestAdaptiveThresholdLowerThanLegacy(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-// v5.8: observe frame must fit the tunnel byte budget even for a
+// observe frame must fit the tunnel byte budget even for a
 // noisy full-HD-ish screen (IncompleteRead root cause).
 func TestEncodeCompactFitsBudget(t *testing.T) {
 	img := image.NewRGBA(image.Rect(0, 0, 960, 540))
@@ -31,7 +31,7 @@ func TestEncodeCompactFitsBudget(t *testing.T) {
 	}
 }
 
-// v5.9: whole observe JSON (base64 JPEG + text) must stay <16KB (v6.4 live truncation)
+// whole observe JSON (base64 JPEG + text) must stay <16KB (v6.4 live truncation)
 // so trycloudflare does not truncate at ~64KB.
 func TestObserveJSONUnder16KB(t *testing.T) {
 	img := image.NewRGBA(image.Rect(0, 0, 960, 540))

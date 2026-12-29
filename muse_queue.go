@@ -14,7 +14,7 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v6.7 persistent Muse command queue.
+// persistent Muse command queue.
 //
 // Live v6.4 bug: user asked "what can you do Muse?" with Muse
 // Ready, UI showed a final-looking "Sent to Muse brain..." but
@@ -33,7 +33,7 @@ import (
 
 const museQueueCap = 1000
 const museRedeliverAfter = 90 * time.Second
-const museQueueMaxAge = 24 * time.Hour // v7.23.2 stale queue expiry
+const museQueueMaxAge = 24 * time.Hour // stale queue expiry
 
 type museQueuedCommand struct {
 	ID       string `json:"id"`
@@ -147,7 +147,7 @@ func (a *app) queueMuseCommand(text string, voice bool) (id string, pending int,
 	a.museMu.Lock()
 	defer a.museMu.Unlock()
 	a.loadMuseQueueLocked()
-	a.pruneStaleMuseQueueLocked() // v7.23.3: prune per accessor, not only load
+	a.pruneStaleMuseQueueLocked() // prune per accessor, not only load
 	if len(a.museQueue) >= museQueueCap {
 		return "", len(a.museQueue), false
 	}
@@ -249,7 +249,7 @@ func (a *app) pushMuseReply(text string, speak bool, commandID string) {
 		}
 	}
 	if idx == -1 && commandID == "" && len(a.museQueue) > 0 {
-		idx = 0 // unknown non-empty id clears nothing (v7.5)
+		idx = 0 // unknown non-empty id clears nothing
 	}
 	if idx == -1 && system.IsStopped() {
 		return // late reply for a paused/stopped instruction: drop it

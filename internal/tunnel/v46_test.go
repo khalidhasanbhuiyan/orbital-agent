@@ -63,7 +63,7 @@ func Test429SwitchesProvider(t *testing.T) {
 		t.Fatalf("provider %v", st["provider"])
 	}
 	joined := strings.Join(st["diagLog"].([]string), "\n")
-	// v4.8: SSH ladder runs before Cloudflare, so 429 is avoided entirely.
+	// SSH ladder runs before Cloudflare, so 429 is avoided entirely.
 	if !strings.Contains(joined, "provider=pinggy") {
 		t.Fatalf("diag missing ssh-first ladder: %s", joined)
 	}

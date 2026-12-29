@@ -1,4 +1,4 @@
-// Package llm is Orbital's Local LLM brain (v7.6): standard GGUF
+// Package llm is Orbital's Local LLM brain: standard GGUF
 // models run inside Orbital via an embedded llama.cpp engine
 // (sidecar managed by Orbital, no Ollama, no API key, offline).
 // Models live in %LocalAppData%\Orbital\models and the engine

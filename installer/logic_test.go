@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// v7.2 installer manifest: permanent per-user install, shortcuts,
+// installer manifest: permanent per-user install, shortcuts,
 // autostart, uninstaller, update-in-place dir.
 func TestInstallerManifest(t *testing.T) {
 	m := Manifest(`C:\Users\u\AppData\Local`, `C:\Users\u\AppData\Roaming`, `C:\Users\u`)

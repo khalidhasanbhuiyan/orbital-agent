@@ -53,7 +53,7 @@ func TestBuiltinMath(t *testing.T) {
 
 func TestTier3AlwaysPending(t *testing.T) {
 	eng := New()
-	// v7.2 Safe Mode rule: ON restricted (shell asks Allow),
+	// Safe Mode rule: ON restricted (shell asks Allow),
 	// OFF unrestricted Tier1-2; Tier3 shell/admin always asks.
 	resp := eng.Process("run command dir", ProcessOptions{Language: "en", SafeMode: true})
 	if resp.PendingConfirm == nil {

@@ -8,11 +8,11 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v7.22.0: packaged Mac layout comes from a GitHub Actions macOS
+// packaged Mac layout comes from a GitHub Actions macOS
 // runner, so the release zip itself contains the universal helper
 // and shell instead of empty Helpers from a Linux build.
 func TestMacPackagedWorkflow(t *testing.T) {
-	if config.Version != "7.28.15" {
+	if config.Version != "7.28.17" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	b, err := os.ReadFile(".github/workflows/build-mac.yml")

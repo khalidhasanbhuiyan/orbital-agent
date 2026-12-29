@@ -2,7 +2,7 @@ package system
 
 import "math"
 
-// v7.26 animation layer (Freefall-inspired companion motion, MIT —
+// animation layer (Freefall-inspired companion motion, MIT —
 // see NOTICE-freefall.txt; own implementation): eased cursor glide,
 // click pulse, smooth scroll. Pure math here so it is testable on
 // every platform; Windows input code consumes it.

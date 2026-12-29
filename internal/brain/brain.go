@@ -68,7 +68,7 @@ type Response struct {
 	Model          string          `json:"model,omitempty"`       // model that answered, if any
 	SpeakText      string          `json:"speakText"`
 	Timestamp      string          `json:"timestamp"`
-	PendingMuseID  string          `json:"pendingMuseId,omitempty"` // v6.7 queued for Muse, reply replaces placeholder
+	PendingMuseID  string          `json:"pendingMuseId,omitempty"` // queued for Muse, reply replaces placeholder
 	MuseState      string          `json:"museState,omitempty"`     // connected|waiting|stopped
 }
 
@@ -79,7 +79,7 @@ type MemoryItem struct {
 
 type Engine struct {
 	mu         sync.Mutex
-	planMu     sync.Mutex // v7.27 serialize plans: no interleaved steps
+	planMu     sync.Mutex // serialize plans: no interleaved steps
 	history    []MemoryItem
 	stopped    bool
 	lastAction string
@@ -188,10 +188,10 @@ type ProcessOptions struct {
 	Language           string
 	SafeMode           bool
 	GuideMode          bool // show-only: plan is described/highlighted, never executed
-	ReadOnlyMode       bool // v7.27: observe/answer only, mutating steps blocked
-	AskEveryTime       bool // v7.27 safety: approve every mutating step
-	DualCheck          bool // v7.27 second verifier; disagreement -> approval
-	BackgroundMode     bool // v7.27 pointer restored after actions
+	ReadOnlyMode       bool // observe/answer only, mutating steps blocked
+	AskEveryTime       bool // safety: approve every mutating step
+	DualCheck          bool // second verifier; disagreement -> approval
+	BackgroundMode     bool // pointer restored after actions
 	OneActionReobserve bool // re-observe after each mutating action before the next
 	UseLocalLLM        bool
 	LocalLLMEndpoint   string
@@ -204,7 +204,7 @@ type ProcessOptions struct {
 	BrainPlan func(text string) ([]PlanStep, string)
 	// RemoteSelected: another-AI brain (OpenRouter etc.) is the
 	// selected brain. General questions/chat go to the provider;
-	// only explicit imperative laptop commands run locally (v6.4).
+	// only explicit imperative laptop commands run locally.
 	RemoteSelected bool
 	// ExplicitUserCommand: the user themselves said this (local
 	// chat/voice). An explicit close ("close browser") then needs
@@ -288,7 +288,7 @@ func (e *Engine) Process(input string, opts ProcessOptions) Response {
 		e.remember("assistant", msg)
 		return Response{Reply: msg, SpeakText: msg, Language: lang, Engine: "orbital-builtin", Timestamp: now}
 	}
-	// v6.4 deterministic guards BEFORE any planner/provider:
+	// deterministic guards BEFORE any planner/provider:
 	// close verb closes named window (never opens); polite explicit
 	// request executes; question form never executes an action.
 	if steps, ok := FindShowSteps(text); ok {
@@ -297,7 +297,7 @@ func (e *Engine) Process(input string, opts ProcessOptions) Response {
 	if st, ok := CloseCommandStep(text); ok {
 		return e.executePlan([]PlanStep{st}, lang, opts, now)
 	}
-	// v7.2: search (incl. lawful adult + private-window search) is a
+	// search (incl. lawful adult + private-window search) is a
 	// normal full search in Orbital's own brain — no moral refusal,
 	// no partial. Hard boundaries refuse plainly.
 	if steps, refusal, ok := SearchCommand(text); ok {
@@ -308,7 +308,7 @@ func (e *Engine) Process(input string, opts ProcessOptions) Response {
 		}
 		return e.executePlan(steps, lang, opts, now)
 	}
-	// v6.5: browser action intent beats knowledge/settings.
+	// browser action intent beats knowledge/settings.
 	if st, ok := BrowserCommandStep(text); ok {
 		return e.executePlan([]PlanStep{st}, lang, opts, now)
 	}
@@ -700,7 +700,7 @@ func (e *Engine) executePlan(steps []PlanStep, lang string, opts ProcessOptions,
 		if lockTier > tier {
 			tier = lockTier
 		}
-		// v7.21 (Safin design): user explicitly saying "close
+		// (Safin design): user explicitly saying "close
 		// browser" is the confirmation — no extra card. Ask
 		// specifically only when unsaved work may be lost.
 		// Agent-initiated close still confirms via the tier rule.
@@ -1174,7 +1174,7 @@ func Plan(input string) []PlanStep {
 	if isNegated(strings.ToLower(clean)) {
 		return nil
 	}
-	// v6.4: close verb -> close step; question form -> no action plan.
+	// close verb -> close step; question form -> no action plan.
 	if st, ok := CloseCommandStep(clean); ok {
 		return []PlanStep{st}
 	}
@@ -1190,7 +1190,7 @@ func Plan(input string) []PlanStep {
 	if steps, ok := ActionSteps(clean); ok {
 		return steps
 	}
-	// v7.17: any calculation triggers (open+type when calculator
+	// any calculation triggers (open+type when calculator
 	// named, verified reply otherwise), even in question form.
 	if steps, _, ok := CalculationSteps(clean); ok {
 		return steps

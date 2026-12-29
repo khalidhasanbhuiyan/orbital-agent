@@ -13,7 +13,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v7.7 persistence: downloaded once -> survives reinstall, is
+// persistence: downloaded once -> survives reinstall, is
 // auto-detected/auto-selected, never re-downloaded; corrupt files
 // are never adopted; .part downloads resume.
 

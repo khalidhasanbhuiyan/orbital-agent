@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// v7.17 generalized calculation: ANY arithmetic expression, not one
+// generalized calculation: ANY arithmetic expression, not one
 // example. Recursive-descent evaluator (+ - * / % ^, parentheses,
 // unary, postfix %, sqrt(), factorial) over English/Bangla digits
 // and word operators. Deterministic hands for every brain.

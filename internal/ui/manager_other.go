@@ -28,7 +28,7 @@ type Manager struct {
 	screenW   int
 	screenH   int
 	guard     CollapseGuards
-	maximized bool // v7.23.3 manual maximize (big only, parity)
+	maximized bool // manual maximize (big only, parity)
 	minimized bool
 }
 

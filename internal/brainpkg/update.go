@@ -1,6 +1,6 @@
 package brainpkg
 
-// Brain update channel (v5.1): separate from the app update. The brain
+// Brain update channel: separate from the app update. The brain
 // manifest (brain-update.json) ships as a GitHub release asset next to
 // update.json; the package asset downloads to the hidden config dir,
 // SHA-256 verified, previous brain kept for one-tap rollback.
@@ -26,7 +26,7 @@ import (
 )
 
 // BuiltinBrainVersion is the brain embedded in the exe (Brain v3).
-const BuiltinBrainVersion = "5.0.0" // v7.13: Brain v5 embedded/bundled
+const BuiltinBrainVersion = "5.0.0" // Brain v5 embedded/bundled
 
 const maxBrainDownload = 64 << 20
 
@@ -206,7 +206,7 @@ func fetchBrainManifest() (*BrainUpdateManifest, string, error) {
 	if len(slugs) == 0 {
 		return nil, "", errors.New("not_configured")
 	}
-	// v5.5: main account only — orbital-brain first, then the main
+	// main account only — orbital-brain first, then the main
 	// orbital-agent release (brain assets ship there too).
 	var bases []string
 	for _, slug := range slugs {
@@ -244,7 +244,7 @@ func fetchBrainManifest() (*BrainUpdateManifest, string, error) {
 	if resp == nil {
 		return nil, "", errors.New("brain manifest unavailable")
 	}
-	// v7.13: try every base; a 200 with invalid/other-format
+	// try every base; a 200 with invalid/other-format
 	// manifest (brain repo used url not asset) must fall through
 	// to the app release manifest instead of failing Brain Update.
 	try := func(r *http.Response, b string) (*BrainUpdateManifest, bool) {
@@ -354,7 +354,7 @@ func (m *Manager) CheckBrainUpdate() BrainUpdateStatus {
 // ApplyBrainUpdate downloads, verifies hash + package manifest, keeps
 // the previous brain for rollback, installs atomically, registers and
 // selects it. Explicit button click is the consent; no Stop-latch gate.
-// UpdateBrain is the one-click flow (v5.5): check latest, download
+// UpdateBrain is the one-click flow: check latest, download
 // with progress, verify SHA-256, auto-install/select, then confirm
 // latest — or confirm already-latest. Errors are plain and never
 // reported as up to date.

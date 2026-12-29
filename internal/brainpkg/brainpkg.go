@@ -367,7 +367,7 @@ func dirSize(root string) int64 {
 }
 
 // folderDigest hashes manifest + model/weights/knowledge so a
-// swapped model in a folder brain is detected (v7.5).
+// swapped model in a folder brain is detected.
 func folderDigest(root string) string {
 	h := sha256.New()
 	for _, name := range []string{"manifest.json", "model.json", "model_nb.json", "model_neural.json", "weights.bin", "knowledge.json"} {

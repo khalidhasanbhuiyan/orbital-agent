@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v7.21.9: connect verify diagnostics surface helper signing /
+// connect verify diagnostics surface helper signing /
 // packaged-helper-missing distinctly, never as permission.
 func TestVerifyDiagHelperSigning(t *testing.T) {
 	if isSlowCaptureVerify(&verifyError{Stage: "capture", Reason: "helper_signing_failed", PingOK: true}) {

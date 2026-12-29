@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v7.21.4: capture identity is the bundle identifier, helper source
+// capture identity is the bundle identifier, helper source
 // preflights before capture (no prompt loop), and permission state
 // carries capture diagnostics.
 func TestCaptureIdentityStable(t *testing.T) {

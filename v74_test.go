@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v7.4 cute+minimal (user photos/notes 2026-12-25): recording bar
+// cute+minimal (: recording bar
 // animation small + buttons clickable, Action speed one line, Safe
 // Mode label only, Voice/AI minimal, Connect beside Brain selector,
 // no This-laptop stats, small brain-selected toast, cute orb.

@@ -2,7 +2,7 @@ package brain
 
 import "strings"
 
-// v7.20 self-thinking: plan -> reason -> act -> check -> retry -> ask.
+// self-thinking: plan -> reason -> act -> check -> retry -> ask.
 // Deterministic local thinking layer for every brain: before acting it
 // decomposes the goal, estimates confidence, and asks instead of
 // guessing when confused. executePlan retries a failed step once

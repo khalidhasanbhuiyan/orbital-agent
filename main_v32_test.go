@@ -10,7 +10,7 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v3.2 contract regressions: the Connect blink bug was backend
+// contract regressions: the Connect blink bug was backend
 // {connect:{state}} vs JS data.state. Both shapes must now be present.
 func TestConnectContractFlattened(t *testing.T) {
 	a, h := testApp(t)
@@ -51,7 +51,7 @@ func TestConnectContractFlattened(t *testing.T) {
 	if out["voice"] == nil || out["download"] == nil {
 		t.Fatalf("voice flattened shape missing: %v", out)
 	}
-	// v4.2: Safe Mode toggle applies immediately, no Allow card.
+	// Safe Mode toggle applies immediately, no Allow card.
 	out = post("/api/config", `{"safeMode":false}`)
 	if out["needsApproval"] == true {
 		t.Fatalf("safe mode toggle must not need approval: %v", out)
@@ -107,7 +107,7 @@ func TestStopLatch(t *testing.T) {
 		{"/api/control/type", `{"text":"hi"}`},
 		{"/api/connect/start", `{"consentDownload":false}`},
 		{"/api/voice/transcribe", `{"audioBase64":""}`},
-		// v4.3: /api/update/* exempt from stopped latch (recovery path;
+		// /api/update/* exempt from stopped latch (recovery path;
 		// approval callback still refuses install while stopped).
 	} {
 		out := post(tc.path, tc.body)

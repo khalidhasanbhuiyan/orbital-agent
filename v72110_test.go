@@ -8,11 +8,11 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v7.22.0: minimum macOS is honestly 14.0 everywhere —
+// minimum macOS is honestly 14.0 everywhere —
 // Info.plist, build script explicit universal targets, runtime
 // helper+shell compile targets, README. No 12.x claim remains.
 func TestMacMinimum14Honest(t *testing.T) {
-	if config.Version != "7.28.15" {
+	if config.Version != "7.28.17" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	checks := map[string][]string{
@@ -52,7 +52,7 @@ func TestMacMinimum14Honest(t *testing.T) {
 	}
 }
 
-// v7.22.0: no stable-TCC claim, no identifier-only DR weakening,
+// no stable-TCC claim, no identifier-only DR weakening,
 // diagnostics carry identifier/signature/CDHash/DR type.
 func TestNoStableTCCClaimOrWeakenedDR(t *testing.T) {
 	for _, f := range []string{

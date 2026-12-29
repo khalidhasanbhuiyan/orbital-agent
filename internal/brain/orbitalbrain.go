@@ -51,7 +51,7 @@ type nbModel struct {
 	vidx           map[string]int
 	wordSet        map[string]bool
 	riskySet       map[string]bool
-	// v7.3 Brain v4: optional orbital-neural-v1 half of the package.
+	// Brain v4: optional orbital-neural-v1 half of the package.
 	// When present and valid, Predict ensembles 0.65 neural +
 	// 0.35 NB; when absent/corrupt, NB alone (fallback/rollback).
 	neural    *neuralModel
@@ -781,7 +781,7 @@ func deepTokens(s string) map[string]bool {
 func deepMatch(clause string) (kbEntry, bool) { return deepMatchKB(clause, loadKB()) }
 
 func deepMatchKB(clause string, kb []kbEntry) (kbEntry, bool) {
-	// v6.4: a question or a close command NEVER deep-opens a page
+	// a question or a close command NEVER deep-opens a page
 	// ("can you control computer?", "close control panel").
 	if IsQuestionForm(clause) || closeVerbPresent(clause) {
 		return kbEntry{}, false
@@ -805,7 +805,7 @@ func deepMatchKB(clause string, kb []kbEntry) (kbEntry, bool) {
 	clauseToks := deepTokens(clause)
 	best, bestScore, bestRaw := -1, 0.0, 0.0
 	for i, e := range kb {
-		// v6.5: default-apps page ONLY on explicit default change.
+		// default-apps page ONLY on explicit default change.
 		if strings.Contains(e.Target, "defaultapps") && !ExplicitDefaultAppsIntent(clause) {
 			continue
 		}
@@ -861,18 +861,18 @@ func (m *nbModel) PlanExact(text string) ([]PlanStep, string) {
 	if negatedActionCommand(text) {
 		return nil, "ঠিক আছে, করছি না। / Okay, I will not do that."
 	}
-	// v6.4 guards: close closes; questions answer, never open.
+	// guards: close closes; questions answer, never open.
 	if st, ok := CloseCommandStep(text); ok {
 		return []PlanStep{st}, ""
 	}
-	// v7.2: lawful search (adult/private included) before deepMatch.
+	// lawful search (adult/private included) before deepMatch.
 	if steps, refusal, ok := SearchCommand(text); ok {
 		if refusal != "" {
 			return nil, refusal
 		}
 		return steps, ""
 	}
-	// v6.5: browser action intent beats deepMatch/NB/knowledge.
+	// browser action intent beats deepMatch/NB/knowledge.
 	if st, ok := BrowserCommandStep(text); ok {
 		return []PlanStep{st}, ""
 	}
@@ -1164,7 +1164,7 @@ func (m *nbModel) obStep(intent, app, clause string) PlanStep {
 		}
 	case obSettingsPage[intent] != "":
 		if togglePageIntents[intent] {
-			// Honest status (coverage P1-1): this opens the page
+			// (coverage P1-1): this opens the page
 			// where the toggle lives; it does not flip the toggle.
 			st.Label = "Open " + strings.ReplaceAll(intent, "_", " ") + " settings page (toggle is on this page)"
 			st.LabelBN = st.Label

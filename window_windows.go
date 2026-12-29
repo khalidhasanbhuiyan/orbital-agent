@@ -38,7 +38,7 @@ func (a *app) openNativeWindow(url string) windowResult {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
-	// v6.3 RAM: user Task Manager idle 327MB (WebView2 164 + GPU 88 +
+	// RAM: user Task Manager idle 327MB (WebView2 164 + GPU 88 +
 	// Manager 36 + utilities). Orbital is a tiny pill UI: no GPU
 	// process needed (orb is small canvas, CPU raster fine), one
 	// renderer, tiny caches, no background services. Mic

@@ -9,7 +9,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v7.6 Local LLM (GGUF): exclusive routing, honest no-model error,
+// Local LLM (GGUF): exclusive routing, honest no-model error,
 // Safe Mode in prompt, salvage, selector option, UI manager present.
 func TestV76LLMExclusiveAndHonest(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())

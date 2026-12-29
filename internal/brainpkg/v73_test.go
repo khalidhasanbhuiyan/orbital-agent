@@ -55,7 +55,7 @@ func TestV73BrainV4InspectUpdateRollback(t *testing.T) {
 		return httptest.NewServer(mux)
 	}
 	m := New(t.TempDir())
-	// v7.13 builtin is Brain v5; pre-install v3.1 managed brain to
+	// builtin is Brain v5; pre-install v3.1 managed brain to
 	// exercise update-to-v4 + rollback exactly as before.
 	_ = os.MkdirAll(m.brainDir(), 0o700)
 	if err := os.WriteFile(m.managedBrainPath(), makeBrainPkg(t, "3.1.0"), 0o600); err != nil {

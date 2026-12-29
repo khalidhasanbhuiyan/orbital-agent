@@ -20,7 +20,7 @@ func TestSaveKeyDisconnectsAndSetActiveRestricts(t *testing.T) {
 	if err := m.SetActive("openai"); err == nil {
 		t.Fatal("disconnected provider cannot be active")
 	}
-	// v5.8: Muse bridge IS a selectable brain (manual selector);
+	// Muse bridge IS a selectable brain (manual selector);
 	// generic MCP stays non-selectable.
 	if err := m.SetActive("muse"); err != nil {
 		t.Fatal("muse brain must be selectable")

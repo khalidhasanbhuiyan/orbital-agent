@@ -14,7 +14,7 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v7.23.3 ready holes: museConnectedGen is token-generation
+// ready holes: museConnectedGen is token-generation
 // scoped and cleared on rotate/disconnect/stop.
 func TestV7233MuseConnectedGenScopedAndCleared(t *testing.T) {
 	a, h := testApp(t)
@@ -97,7 +97,7 @@ func TestV7233QueuePrunePerAccessor(t *testing.T) {
 // Frontend contract: separate Brain/Settings, sidebar hierarchy,
 // titlebar, close confirm, connect strip row, auto-connect.
 func TestV7233FrontendContract(t *testing.T) {
-	if config.Version != "7.28.15" {
+	if config.Version != "7.28.17" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	html, _ := os.ReadFile("internal/web/static/index.html")
@@ -155,7 +155,7 @@ func TestV7233FrontendContract(t *testing.T) {
 	}
 }
 
-// v7.23.3 learning: no collect/send before agreement;
+// learning: no collect/send before agreement;
 // ON queues anonymized rows; send only when Muse connected.
 func TestV7233LearningConsentGate(t *testing.T) {
 	a, _ := testApp(t)

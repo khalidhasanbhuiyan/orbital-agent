@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Model persistence (v7.7): a downloaded GGUF is downloaded ONCE.
+// Model persistence: a downloaded GGUF is downloaded ONCE.
 //
 // Canonical home is %LocalAppData%\Orbital\models (engine beside it
 // in %LocalAppData%\Orbital\engine) — outside the install dir

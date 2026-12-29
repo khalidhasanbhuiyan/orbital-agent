@@ -2,7 +2,7 @@ package system
 
 import "fmt"
 
-// Capture error codes (v7.21.6): helper compile failure, missing
+// Capture error codes: helper compile failure, missing
 // permission, preflight failure, capture failure and transport
 // failure are distinct. Before this, a swiftc compile error
 // (CGDisplayCreateImage unavailable on macOS 26) surfaced as

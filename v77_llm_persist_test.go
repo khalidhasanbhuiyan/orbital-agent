@@ -10,7 +10,7 @@ import (
 	"orbital-agent/internal/config"
 )
 
-// v7.7: a model already on this PC (previous install) is
+// a model already on this PC (previous install) is
 // auto-detected and shown ready after reinstall — no re-download,
 // no manual re-select, and no weights loaded at startup while
 // another brain is selected (idle RAM).

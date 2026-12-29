@@ -12,7 +12,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v5.8: MCP responses carry Content-Length (no chunked truncation
+// MCP responses carry Content-Length (no chunked truncation
 // through tunnels) and orbital_next_command pops the Muse queue.
 func TestV58ContentLengthAndNextCommand(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())

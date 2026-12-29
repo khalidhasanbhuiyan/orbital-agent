@@ -4,7 +4,7 @@ package whisper
 
 import _ "embed"
 
-// Bundled voice engine (v4.9): only the small engine (~9 MB) rides in
+// Bundled voice engine: only the small engine (~9 MB) rides in
 // the exe. The model is a separate AppData component, downloaded once
 // and preserved across exe updates, so updates stay small.
 //

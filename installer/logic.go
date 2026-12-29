@@ -1,10 +1,10 @@
-// OrbitalSetup: proper per-user Windows installer (v7.2).
+// OrbitalSetup: proper per-user Windows installer.
 // Install once -> permanent: %LOCALAPPDATA%\Programs\OrbitalAgent,
 // Start Menu + Desktop shortcuts, optional autostart, uninstaller,
 // update in place (same dir, in-app updater keeps working).
 // Portable OrbitalAgent.exe remains available unchanged.
 //
-// Data persistence (v7.7): downloaded Local LLM models + engine
+// Data persistence: downloaded Local LLM models + engine
 // (%LOCALAPPDATA%\Orbital\models|engine) and settings
 // (%APPDATA%\OrbitalAgent) live OUTSIDE the install dir. Install,
 // update and uninstall never delete them — a model downloaded

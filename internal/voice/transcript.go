@@ -2,7 +2,7 @@ package voice
 
 import "strings"
 
-// v3.6 live interim transcript: what the user says appears same-to-same
+// live interim transcript: what the user says appears same-to-same
 // in front of them WHILE speaking, then the action runs.
 //
 // Whisper is chunked: every ~1.6s the JS recorder sends an overlapping
@@ -28,8 +28,8 @@ func normalizeWord(w string) string {
 // transcript, deduping the overlapping words the two windows share.
 //
 //	"open windows" + "windows settings please" -> "open windows settings please"
-//	"open windows" + "open windows settings"    -> "open windows settings"
-//	"" + "hello" -> "hello";  "hello" + "" -> "hello"
+//	"open windows" + "open windows settings" -> "open windows settings"
+//	"" + "hello" -> "hello"; "hello" + "" -> "hello"
 //
 // The longest suffix of prev that is a prefix of next (word-wise,
 // normalized) is dropped from next. If next already contains prev as a

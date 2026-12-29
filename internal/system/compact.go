@@ -6,7 +6,7 @@ import (
 )
 
 // CaptureSafeCompact is CaptureSafe bounded for tunnel transport
-// (v5.8): desktop_observe through a quick tunnel died with
+// : desktop_observe through a quick tunnel died with
 // IncompleteRead on large chunked responses. The frame is captured
 // once, then re-encoded at falling quality / width until the JPEG
 // fits maxBytes, so the JSON-RPC response stays small enough to
@@ -30,7 +30,7 @@ func CaptureSafeCompact(maxWidth, maxBytes int) (*ScreenFrame, error) {
 
 func encodeCompact(img *image.RGBA, srcW, srcH int, simulated bool, maxBytes int) (*ScreenFrame, error) {
 	// Quality first (keeps text readable), then width.
-	// v5.9: trycloudflare truncates ~64KB responses even with
+	// trycloudflare truncates ~64KB responses even with
 	// Content-Length (real test: IncompleteRead 65536 + 9377 more).
 	// Budget is for the whole JSON (base64 inflates JPEG by 4/3),
 	// so callers pass ~24KB JPEG => ~32KB base64 + stats/windows

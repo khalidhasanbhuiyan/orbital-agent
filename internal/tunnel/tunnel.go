@@ -70,7 +70,7 @@ var (
 
 // connectTimeout bounds how long Start waits for the tunnel address to
 // appear in cloudflared's output. A var so tests can shorten it.
-var connectTimeout = 25 * time.Second // v5.7: providers race in parallel, per-provider URL wait
+var connectTimeout = 25 * time.Second // providers race in parallel, per-provider URL wait
 
 // downloadStallTimeout: no bytes for this long => watchdog cancels the
 // download instead of hanging forever on a dead connection.
@@ -80,7 +80,7 @@ var downloadStallTimeout = 30 * time.Second
 // DNS/edge propagation routinely exceeds 15s on first connect (user
 // diagnostics: prechecks PASS + Registered tunnel, probe still failed),
 // so allow a full minute with backoff before declaring failure.
-var probeBudget = 25 * time.Second // v5.7: faster probe, parallel race covers slow edge
+var probeBudget = 25 * time.Second // faster probe, parallel race covers slow edge
 
 // verifyReachable confirms the public tunnel URL actually answers before
 // we call it ready (cloudflared prints the URL before DNS/edge is live).
@@ -122,7 +122,7 @@ var verifyReachableDiag = func(ctx context.Context, publicURL string, diag func(
 				last = probeErrClass(err)
 			}
 		}
-		// v5.7: local DNS often cannot resolve a brand-new
+		// local DNS often cannot resolve a brand-new
 		// trycloudflare subdomain (user laptop: registered tunnel,
 		// probe dns not ready x14). Resolve via DNS-over-HTTPS and
 		// dial the edge IP with correct SNI/Host — Ready still only
@@ -299,7 +299,7 @@ type Manager struct {
 	instAt         time.Time
 }
 
-// AttemptDiag is per-method diagnostics (v7.21): which provider
+// AttemptDiag is per-method diagnostics: which provider
 // was tried, how long, its timeout limit, outcome and last error.
 // attempt/provider in Status reflect tries actually made — never
 // reset to 0/- hiding them after a failure.
@@ -592,7 +592,7 @@ func (m *Manager) isCurrent(gen int) bool {
 func (m *Manager) setStateIfCurrent(gen int, state, message string) {
 	m.mu.Lock()
 	if gen == m.generation && m.state == "ready" && (state == "connecting" || state == "failed") {
-		m.mu.Unlock() // v5.7 race loser must not downgrade Ready
+		m.mu.Unlock() // race loser must not downgrade Ready
 		return
 	}
 	if gen != m.generation {
@@ -674,14 +674,14 @@ func (m *Manager) run(ctx context.Context, gen int, bin string, consentDownload 
 	if ctx.Err() != nil || !m.isCurrent(gen) {
 		return
 	}
-	// Provider ladder (v4.6): Cloudflare quick tunnel first; on 429
+	// Provider ladder: Cloudflare quick tunnel first; on 429
 	// rate-limit STOP retrying cloudflared immediately (repeated
 	// provisioning attempts worsen the limit) and switch automatically
 	// to no-account SSH tunnels via the built-in Windows ssh client:
 	// localhost.run -> Pinggy (60-min free) -> Serveo. bore.pub was
 	// rejected (raw TCP, no HTTPS, plaintext) and localtunnel needs
 	// Node + shows visitors an IP reminder page; ngrok needs account.
-	// v4.8 ladder: SSH providers FIRST (no download, no account, port
+	// ladder: SSH providers FIRST (no download, no account, port
 	// 443 for pinggy survives restrictive networks; Cloudflare quick
 	// tunnel is 429-prone so it is one later rung, never hammered).
 	var specs []providerSpec
@@ -699,13 +699,13 @@ func (m *Manager) run(ctx context.Context, gen int, bin string, consentDownload 
 	if sys := findSystemCloudflared(m.dataDir); sys != "" && sys != bin {
 		specs = append(specs, providerSpec{name: "cloudflare", bin: sys, proto: "quic"})
 	}
-	// v5.7: serveo dropped — real laptop diagnostics: Permission
+	// serveo dropped — real laptop diagnostics: Permission
 	// denied (publickey), dead provider wasting race time.
 	if len(specs) == 0 {
 		m.setFailed(gen, "no_transport", "No connection method available. Check internet, then Retry. / সংযোগের কোনো পথ পাওয়া যায়নি।")
 		return
 	}
-	// v5.7 FAST CONNECT: race all providers in parallel (dedupe
+	// FAST CONNECT: race all providers in parallel (dedupe
 	// cloudflare to one provisioning attempt to avoid 429), first
 	// externally-probed Ready wins, losers cancelled immediately.
 	// Serial ladder could take minutes; race target is seconds.
@@ -744,7 +744,7 @@ func (m *Manager) run(ctx context.Context, gen int, bin string, consentDownload 
 				delay = 6 * time.Second // fallback only if http2 not ready; avoids double provisioning/429
 			}
 			if spec.name == "localhostrun" {
-				delay = 3 * time.Second // v6.1 fewer simultaneous helpers (RAM)
+				delay = 3 * time.Second // fewer simultaneous helpers (RAM)
 			}
 			if delay > 0 {
 				select {
@@ -972,7 +972,7 @@ func (m *Manager) tryOnce(ctx context.Context, gen int, spec providerSpec, attem
 	home := filepath.Join(m.toolsDir(), "home")
 	_ = os.RemoveAll(filepath.Join(home, ".cloudflared")) // clear stale config isolation
 	_ = os.MkdirAll(home, 0o755)
-	cmd.Env = append(os.Environ(), "HOME="+home, "USERPROFILE="+home, "GOMEMLIMIT=48MiB", "GOGC=50") // v6.1 cap helper RAM
+	cmd.Env = append(os.Environ(), "HOME="+home, "USERPROFILE="+home, "GOMEMLIMIT=48MiB", "GOGC=50") // cap helper RAM
 	m.mu.Lock()
 	if gen == m.generation {
 		m.detail = "WaitingURL"

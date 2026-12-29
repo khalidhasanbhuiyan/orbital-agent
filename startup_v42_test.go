@@ -12,7 +12,7 @@ import (
 	"orbital-agent/internal/system"
 )
 
-// v4.2: Safe Mode toggle applies immediately and persists across reload.
+// Safe Mode toggle applies immediately and persists across reload.
 func TestV42SafeModeTogglePersist(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	a, h := testApp(t)
@@ -44,7 +44,7 @@ func TestV42SafeModeTogglePersist(t *testing.T) {
 	}
 }
 
-// v4.2: ordinary click/type/open/hotkey never asks Allow, Safe Mode
+// ordinary click/type/open/hotkey never asks Allow, Safe Mode
 // on or off; risky still asks in both.
 func TestV42OrdinaryNoApprovalRiskyStillAsks(t *testing.T) {
 	ordinary := [][2]string{

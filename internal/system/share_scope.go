@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 )
 
-// v7.27 select-area/window share (Valen/Anil idea, own code):
+// select-area/window share (Valen/Anil idea, own code):
 // capture scope applied inside CaptureSafeImage after privacy
 // masking, so every consumer (Muse bridge, provider vision, live
 // feed) sees only the chosen window/area. Fail-closed: a named
@@ -88,7 +88,7 @@ func maxInt(a, b int) int {
 	return b
 }
 
-// v7.27 background mode: pointer position restored after actions so
+// background mode: pointer position restored after actions so
 // the user's cursor ends where it started (Anil background idea).
 var backgroundMode atomic.Bool
 

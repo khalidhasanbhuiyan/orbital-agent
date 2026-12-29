@@ -1,6 +1,6 @@
 package muse
 
-// v7.28.6 any-type upload to Muse: files the user attaches in
+// any-type upload to Muse: files the user attaches in
 // Orbital (photo/video/docs/anything, up to 2 GB) are fetchable by
 // the connected Muse brain in verified chunks — same protocol
 // family as capture_screen_chunk. list_uploads shows metadata;

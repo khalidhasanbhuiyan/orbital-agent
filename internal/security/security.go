@@ -393,7 +393,7 @@ func (a *Approvals) Epoch() int64 {
 	return a.epoch
 }
 
-// Outcome is the structured, distinct approval result (v4.4).
+// Outcome is the structured, distinct approval result.
 type Outcome struct {
 	Outcome string `json:"outcome"` // executed|denied|expired|cancelled|not_found|failed
 	Message string `json:"message"`
@@ -492,7 +492,7 @@ func (a *Approvals) Pending() []map[string]any {
 func (a *Approvals) CancelAll() { a.BumpEpoch() }
 
 // ---------- action tiers ----------
-// v4.2 autonomy policy (user request): ordinary click/type/open/hotkey
+// autonomy policy (user request): ordinary click/type/open/hotkey
 // NEVER asks Allow. Tier 1: run immediately, Safe Mode on or off.
 // Tier 2: extra caution, asks only while Safe Mode is ON
 // (close window, clipboard, unknown plain app name, Alt+F4).
@@ -514,7 +514,7 @@ var hardFloorRe = regexp.MustCompile(`(?i)\b(pay|payment|checkout|buy now|transf
 func HardFloorApproval(action, target string) bool {
 	// Only genuinely credential/payment content floors. Ordinary
 	// words ("sign in" button, file named "secret notes.txt",
-	// typing the word token) must not ask (v7.28.3).
+	// typing the word token) must not ask.
 	if LooksLikeCard(target) || credentialRe.MatchString(target) {
 		return true
 	}

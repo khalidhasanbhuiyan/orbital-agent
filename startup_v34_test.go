@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// v3.4 startup regression guards (source-level, Windows behaviour untested):
+// startup regression guards (source-level, Windows behaviour untested):
 // dedicated browser profile, heartbeat ladder, visible dialog, log file,
 // visible expanded start (not tiny orb/strip, v3.6).
 func TestStartupV34Guards(t *testing.T) {

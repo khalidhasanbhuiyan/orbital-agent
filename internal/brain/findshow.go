@@ -65,7 +65,7 @@ func FindShowSteps(text string) ([]PlanStep, bool) {
 	if item == "" {
 		return nil, false
 	}
-	// GUI workflow, visible like a human (v7.28.12): open the
+	// GUI workflow, visible like a human: open the
 	// folder/browser the user named (Downloads default), move the
 	// cursor visibly to the search box and click it, type the
 	// item, Enter, wait, scroll results into view, screenshot to

@@ -1,10 +1,10 @@
 // Package relay: Orbital outbound WSS relay client + deployable relay
-// server (v4.8). Orbital dials OUT to a stable
+// server. Orbital dials OUT to a stable
 // relay URL; Muse POSTs MCP JSON-RPC to the relay; relay forwards over
 // the WebSocket; Orbital executes locally and replies. No inbound
 // tunnel, no quick-tunnel 429, no SSH provider roulette.
 // Minimal RFC6455 text+binary frame implementation, stdlib only.
-// v7.7: WriteBinary/ReadMessage, fragmented-message reassembly with a
+// WriteBinary/ReadMessage, fragmented-message reassembly with a
 // total cap, ping answered with pong (pong consumed), control frames
 // may interleave inside a fragmented message.
 package relay

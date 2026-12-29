@@ -11,7 +11,7 @@ import (
 	"orbital-agent/internal/security"
 )
 
-// v7.3 chat history delete: small button beside -/square toggle,
+// chat history delete: small button beside -/square toggle,
 // confirm in UI, POST /api/chat/clear wipes stored engine history
 // + undelivered replies; pending Muse commands (live work) stay.
 func TestV73ChatHistoryClear(t *testing.T) {

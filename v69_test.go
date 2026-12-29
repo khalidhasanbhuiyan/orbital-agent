@@ -17,7 +17,7 @@ func TestV69MinimalUIEveryButtonWired(t *testing.T) {
 	cssB, _ := os.ReadFile("internal/web/static/style.css")
 	html, js, css := string(htmlB), string(jsB), string(cssB)
 
-	// v7.15: 4 essential big buttons (Live screen, Voice, Live call,
+	// 4 essential big buttons (Live screen, Voice, Live call,
 	// Stop; Connect beside Brain selector, Ask box replaces Chat).
 	if n := strings.Count(html, `class="action-btn`); n != 3 {
 		t.Fatalf("action buttons = %d, want 3 (Live removed v7.28.3)", n)
@@ -42,7 +42,7 @@ func TestV69MinimalUIEveryButtonWired(t *testing.T) {
 	if strings.Count(html, `id="chatForm"`) != 1 || strings.Count(html, "<details") != 3 {
 		t.Fatal("want exactly one Ask box and separate collapsed Brain + Updates + Settings panels")
 	}
-	// v7.23 big mode: expanded panel + big chatStream + big settings
+	// big mode: expanded panel + big chatStream + big settings
 	// = 3 panel rules, but only ONE panel scroller visible at a time
 	// (settings open replaces chat via :has). Palette list + sidebar
 	// Recents are separate surfaces that scroll instead of clipping.

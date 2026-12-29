@@ -59,7 +59,7 @@ type app struct {
 	ai            *aiconnect.Manager
 	brains        *brainpkg.Manager
 	port          int
-	liveVoiceOn   atomic.Bool // v7.15 Live Voice call session (mic owned by UI)
+	liveVoiceOn   atomic.Bool // Live Voice call session (mic owned by UI)
 	stopSeq       atomic.Int64
 	settingsSeq   atomic.Int64 // bumped on every stopAll; web UI polls it to kill the mic
 	perfLabel     string
@@ -116,17 +116,17 @@ type app struct {
 	brainCached     any
 	wake            *wake.Machine
 	museMu          sync.Mutex
-	museQueue       []museQueuedCommand // v6.7 persistent, unanswered Muse commands
+	museQueue       []museQueuedCommand // persistent, unanswered Muse commands
 	museQueueLoaded bool
 	museQueuePath   string       // tests override; default config dir
-	museReplies     []museReply  // v6.1 Muse answers shown as Orbital
+	museReplies     []museReply  // Muse answers shown as Orbital
 	museLastCall    atomic.Int64 // unix nano of last authenticated MCP call
-	// v7.23.3: token generation of that last real Muse call.
+	// token generation of that last real Muse call.
 	// Connected only when it equals the current tokenGen; cleared
 	// (sentinel) on rotate/disconnect/stop so a stale pairing can
 	// never keep showing Connected / hiding the connect strip.
 	museConnectedGen atomic.Uint64
-	// v7.7 connect honesty: transport-ready is not Ready until an
+	// connect honesty: transport-ready is not Ready until an
 	// external desktop_ping + desktop_observe through the public
 	// endpoint verifies (see verifyBridge). Cache is per
 	// endpoint+token generation; verifyGen invalidates in-flight
@@ -146,7 +146,7 @@ type app struct {
 	// nil in production (relay endpoint / tunnel PublicURL used).
 	bridgeEndpointFn func() (endpoint, provider string, ready bool)
 	llmMu            sync.Mutex
-	llmMgr           *llm.Manager // v7.6 Local LLM (GGUF) brain
+	llmMgr           *llm.Manager // Local LLM (GGUF) brain
 	ramTotalMB       uint64
 }
 
@@ -221,7 +221,7 @@ func showDialog(enTitle, enMsg, bnTitle, bnMsg string) {
 }
 
 func main() {
-	// v6.1 RAM: soft heap cap + tighter GC (user env wins).
+	// RAM: soft heap cap + tighter GC (user env wins).
 	if os.Getenv("GOMEMLIMIT") == "" {
 		debug.SetMemoryLimit(256 << 20)
 	}
@@ -229,7 +229,7 @@ func main() {
 		debug.SetGCPercent(50)
 	}
 	// GUI exe has no console: every startup failure must land in a log
-	// file AND a visible Bangla dialog, never silent (v3.4).
+	// file AND a visible Bangla dialog, never silent.
 	logPath := filepath.Join(config.ConfigDir(), "startup.log")
 	_ = os.MkdirAll(config.ConfigDir(), 0o700)
 	if lf, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600); err == nil {
@@ -317,7 +317,7 @@ locked:
 		brains:  brainpkg.New(config.ConfigDir()),
 		learn:   learning.New(config.ConfigDir()), ramTotalMB: stats.MemoryTotalMB,
 	}
-	go func() { _ = a.whisper.EnsureBundled() }() // v4.9 bundled voice, first-run extract
+	go func() { _ = a.whisper.EnsureBundled() }() // bundled voice, first-run extract
 	if !*noWindow {                               // headless never writes instance.json
 		a.instanceTok = newInstanceToken()
 		writeInstanceFile(actualPort, a.instanceTok)
@@ -327,7 +327,7 @@ locked:
 	// MuseEnabled follows tunnel OR relay state (v7.0 B1).
 	a.installBridgeCallbacks()
 	_, _ = store.Update(func(c *config.Config) { c.MuseEnabled = false })
-	{ // v7.27 persisted share scope + background mode
+	{ // persisted share scope + background mode
 		cfg0 := a.store.Get()
 		system.SetShareScope(cfg0.ShareScope, cfg0.ShareWindow, cfg0.ShareArea)
 		system.SetBackgroundMode(cfg0.ControlMode == "background")
@@ -434,7 +434,7 @@ locked:
 	if store.Get().AutoCheckUpdates {
 		go a.autoCheckUpdates()
 	}
-	go a.autoReconnectMuse() // v7.25 permanent pairing survives restart/update
+	go a.autoReconnectMuse() // permanent pairing survives restart/update
 	if !*noWindow {
 		go a.launchWindow()
 	}
@@ -642,7 +642,7 @@ func (a *app) installBridgeCallbacks() {
 	a.relayClient().SetStateCallback(func(string) { a.onBridgeState() })
 }
 
-// relayURL precedence (v7.7): env override > user setting >
+// relayURL precedence: env override > user setting >
 // build-time default (config.DefaultRelayURL, -ldflags -X).
 // A dead relay never clears any of these (see relayFallback), so a
 // permanent endpoint survives one failure and is retried on the
@@ -657,12 +657,12 @@ func (a *app) relayURL() string {
 	return strings.TrimSuffix(strings.TrimSpace(config.DefaultRelayURL), "/")
 }
 
-// setMusePaired persists the permanent-pairing intent (v7.25).
+// setMusePaired persists the permanent-pairing intent.
 func (a *app) setMusePaired(v bool) {
 	_, _ = a.store.Update(func(c *config.Config) { c.MusePaired = v })
 }
 
-// autoReconnectMuse (v7.25): paired users reconnect on startup with
+// autoReconnectMuse: paired users reconnect on startup with
 // the SAME token/room — no copy-paste, survives close/update/restart.
 // Relay loop backs off with jitter forever; tunnel fallback may join
 // but never stops the relay (see relayFallback).
@@ -735,7 +735,7 @@ func (a *app) currentBridgeEndpoint() (endpoint, provider string, ready bool) {
 const (
 	bridgeVerifyAttempts = 5
 	bridgeVerifyTimeout  = 20 * time.Second
-	// v7.23.3: a verified bridge is re-verified after this TTL —
+	// a verified bridge is re-verified after this TTL —
 	// Ready is live, never a forever-cached claim.
 	bridgeVerifyTTL = 5 * time.Minute
 )
@@ -891,7 +891,7 @@ func (a *app) relayVerifyFallback(failedKey string) {
 	a.relaySkip.Store(true)
 	a.clearVerification()
 	if !a.store.Get().MusePaired {
-		a.relayClient().Stop() // paired: same room keeps retrying (v7.25)
+		a.relayClient().Stop() // paired: same room keeps retrying
 	}
 	if ts, _ := a.bridgeStates(); ts != "ready" && ts != "connecting" &&
 		ts != "needs_download" && a.tunnel != nil {
@@ -939,7 +939,7 @@ func (a *app) verifyBridgeOnce(endpoint, token string) error {
 	if !strings.Contains(verifyContentText(ping), "orbital-ok") {
 		return &verifyError{Stage: "ping", Reason: "bad_ping", Detail: "ping did not answer orbital-ok"}
 	}
-	// v7.11: full observe JPEG truncates on quick tunnels (verify_failed
+	// full observe JPEG truncates on quick tunnels (verify_failed
 	// on laptop despite ping ok). Chunk part 0 (~6KB) proves capture+
 	// frame integrity through same endpoint reliably.
 	// Smaller capture (160px) + adaptive timeout + capture-only
@@ -1255,7 +1255,7 @@ func (a *app) connectStatus() map[string]any {
 			}
 			st["message"], st["messageBn"] = st["stage"], st["stageBn"]
 		case "degraded":
-			// v7.23.3 degraded != Ready: ping passed, screen check
+			// degraded != Ready: ping passed, screen check
 			// has not. State stays connecting, copy refuses, and
 			// the auto-retry keeps trying capture.
 			st["state"], st["stateDetail"] = "connecting", "Degraded"
@@ -1299,7 +1299,7 @@ func (a *app) connectStatus() map[string]any {
 		st["stage"] = "Relay connection failed — press Retry."
 		st["stageBn"] = "রিলে সংযোগ হয়নি — Retry চাপুন।"
 		st["message"] = st["stage"]
-	} else if rs["relayState"] == "connecting" && !a.relaySkip.Load() && st["state"] != "needs_download" { // v7.25 paired relay retries in background; tunnel stage shows
+	} else if rs["relayState"] == "connecting" && !a.relaySkip.Load() && st["state"] != "needs_download" { // paired relay retries in background; tunnel stage shows
 		st["state"], st["stateDetail"] = "connecting", "Relay"
 		st["stage"] = "Connecting to the relay..."
 		st["stageBn"] = "রিলেতে যুক্ত হচ্ছে…"
@@ -1365,7 +1365,7 @@ func (a *app) relayFallback(consent bool, gen uint64, after time.Duration) {
 	a.relaySkip.Store(true)
 	a.clearVerification()
 	if !a.store.Get().MusePaired {
-		a.relayClient().Stop() // paired: relay keeps retrying same room (v7.25)
+		a.relayClient().Stop() // paired: relay keeps retrying same room
 	}
 	if a.tunnel != nil {
 		_ = a.tunnel.Start(consent)
@@ -1452,7 +1452,7 @@ func (a *app) launchWindow() {
 			os.Exit(1)
 		}
 	case windowAlreadyOpen:
-		// v4.1 regression fix: re-show must NOT stopAll (second
+		// regression fix: re-show must NOT stopAll (second
 		// double-click used to latch-stop mic/agent/capture).
 		log.Printf("native window already open; re-shown")
 	case windowClosed:
@@ -1643,7 +1643,7 @@ func (a *app) stoppedReply(w http.ResponseWriter) bool {
 	return true
 }
 
-// approveOrRun (v4.2): ordinary actions run now with no Allow card,
+// approveOrRun: ordinary actions run now with no Allow card,
 // Safe Mode on or off. Tier 2 asks only with Safe Mode on; Tier 3
 // (payment/credentials/delete/send/install/shell) always asks.
 // directControlNeedsApproval: the direct control API obeys the same
@@ -1966,7 +1966,7 @@ func (a *app) runSelectedBrain(ctx context.Context, text, origText string, cfg c
 	case sel != "" && sel != "orbital":
 		resp = a.providerBrainReply(ctx, text, cfg, voice)
 	default:
-		// v7.24.0 fast local commands (Opensky-inspired): exact
+		// fast local commands (Opensky-inspired): exact
 		// commands run instantly, no model call. Orbital brain only.
 		handled := false
 		if !hasAttachments {
@@ -2169,7 +2169,7 @@ func (a *app) routes(mux *http.ServeMux) {
 				c.VoiceEnabled = v
 			}
 			if v, ok := patch["safeMode"].(bool); ok {
-				// v4.2: toggle applies immediately and persists.
+				// toggle applies immediately and persists.
 				// (Before, turning it off created an Allow card and
 				// echoed safeMode=true, so the switch snapped back
 				// on — the user could never turn Safe Mode off.)
@@ -2329,7 +2329,7 @@ func (a *app) routes(mux *http.ServeMux) {
 				req.Text = lesson
 			}
 		}
-		// v6.8 EXCLUSIVE brain routing: exactly one brain acts.
+		// EXCLUSIVE brain routing: exactly one brain acts.
 		// Muse -> queue only. Provider (OpenRouter etc.) -> provider
 		// answers/plans only, no local planning, no silent fallback.
 		// Orbital -> local only (processOpts sends no remote chat).
@@ -2562,7 +2562,7 @@ func (a *app) routes(mux *http.ServeMux) {
 			system.MarkAgentCursor(x, y)
 			res := system.ClickAt(x, y, req.Button, req.DoubleClick)
 			if res.OK {
-				// Click pulse (v7.26): ring at the exact spot.
+				// Click pulse: ring at the exact spot.
 				_ = a.uiMgr.Overlay(ui.OverlayCmd{Kind: ui.OverlayCircle, X: x, Y: y, Radius: 28, DurationMS: 900})
 			}
 			return res
@@ -2704,7 +2704,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		log.Printf("wake-check hit=%v reason=%s conf=%.2f words=%d", hit, a.wake.LastReason(), conf, len(strings.Fields(text)))
 		cmd := ""
 		if hit {
-			// v5.4: calling "Orbital" immediately shows + expands;
+			// calling "Orbital" immediately shows + expands;
 			// words after the name ride along as the command.
 			_ = a.uiMgr.ShowPill()
 			_ = a.uiMgr.ResizePill(ui.PillExpanded)
@@ -2774,7 +2774,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		var req struct {
 			AudioBase64 string `json:"audioBase64"`
 			Lang        string `json:"lang"`
-			Partial     bool   `json:"partial"` // live interim chunk (v3.6)
+			Partial     bool   `json:"partial"` // live interim chunk
 		}
 		if !decode(w, r, &req) {
 			return
@@ -2875,7 +2875,7 @@ func (a *app) routes(mux *http.ServeMux) {
 			"entries": a.learnStore().List()})
 	})
 	a.registerLearningShareRoutes(mux)
-	// Relay URL setup (v4.8): stable WSS relay, one-time.
+	// Relay URL setup: stable WSS relay, one-time.
 	mux.HandleFunc("/api/connect/relay", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			writeJSON(w, map[string]any{"ok": true, "relayUrl": a.relayURL(), "relay": a.relayClient().Status(true)})
@@ -2943,7 +2943,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		gen := a.connectGen.Add(1)
 		a.connectConsent.Store(req.ConsentDownload)
 		if a.relayURL() != "" && !a.relaySkip.Load() {
-			// v7.25 permanent pairing: NEVER rotate on Connect —
+			// permanent pairing: NEVER rotate on Connect —
 			// same token/room forever until explicit Disconnect,
 			// so Muse never needs new details.
 			a.setMusePaired(true)
@@ -2957,7 +2957,7 @@ func (a *app) routes(mux *http.ServeMux) {
 			return
 		}
 		// needs_download consent gate BEFORE rotating: declining
-		// must not kill the previous pairing (v7.5).
+		// must not kill the previous pairing.
 		if !req.ConsentDownload {
 			if err := a.tunnel.Start(false); err != nil {
 				st := a.connectStatus()
@@ -2979,7 +2979,7 @@ func (a *app) routes(mux *http.ServeMux) {
 				"message": st["message"], "installed": st["installed"]})
 			return
 		}
-		a.setMusePaired(true) // v7.25: pairing intent persists; token stable
+		a.setMusePaired(true) // pairing intent persists; token stable
 		err := a.tunnel.Start(true)
 		a.refreshMuseEnabled()
 		st := a.connectStatus()
@@ -3002,7 +3002,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		if !postOnly(w, r) {
 			return
 		}
-		// v7.23.3: hold connectMu across the whole check+issue so a
+		// hold connectMu across the whole check+issue so a
 		// concurrent disconnect/rotate cannot slip a stale pairing
 		// out; generation is rechecked right before issuing.
 		a.connectMu.Lock()
@@ -3015,7 +3015,7 @@ func (a *app) routes(mux *http.ServeMux) {
 			return
 		}
 		// Copy only the exact endpoint that passed ping+observe
-		// verification (v7.7); transport-ready alone refuses.
+		// verification; transport-ready alone refuses.
 		endpoint, provider, ready := a.currentBridgeEndpoint()
 		if vs := a.ensureVerification(endpoint, provider); !ready || vs != "verified" {
 			writeJSON(w, map[string]any{"ok": false, "error": "Not ready yet. Wait for Ready, then copy.",
@@ -3073,7 +3073,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		err := a.uiMgr.HidePill() // X: fully hide window+orb+overlay; tray remains
 		writeJSON(w, map[string]any{"ok": err == nil, "hidden": true})
 	})
-	// v7.23.3 big-window titlebar: real minimize (taskbar) and
+	// big-window titlebar: real minimize (taskbar) and
 	// manual work-area maximize toggle. Windows normal-window
 	// behaviour; the stub records state off Windows (Mac untouched:
 	// JS only calls these on Windows big).
@@ -3262,7 +3262,7 @@ func (a *app) routes(mux *http.ServeMux) {
 			desc = "Install Orbital v" + st.LatestVersion + " now? Orbital will close and reopen itself."
 		}
 		id := a.approvals.Create(desc, 3, func() (string, error) {
-			// v5.1 root fix: explicit Allow-once for the update IS the
+			// root fix: explicit Allow-once for the update IS the
 			// consent; the Stop latch must not refuse it ("Stopped:
 			// update not installed" bug). Update is the recovery path.
 			wasStopped := system.IsStopped()
@@ -3317,7 +3317,7 @@ func (a *app) routes(mux *http.ServeMux) {
 }
 
 func writeJSON(w http.ResponseWriter, v any) {
-	// Marshal first + Content-Length (v5.8): chunked responses
+	// Marshal first + Content-Length: chunked responses
 	// through tunnels can arrive truncated (IncompleteRead).
 	data, err := json.Marshal(v)
 	if err != nil {

@@ -94,7 +94,7 @@ func TestMacCrossFullyQuits(t *testing.T) {
 		t.Fatal("btnMinimize handler missing")
 	}
 	h := js[k : k+500]
-	// v7.23.3: Windows X asks Allow/Cancel first; Mac X quits
+	// Windows X asks Allow/Cancel first; Mac X quits
 	// directly as before. Neither hides.
 	if !strings.Contains(h, "showCloseConfirm") || !strings.Contains(h, `"/api/quit"`) {
 		t.Fatal("X handler must confirm on Windows and quit on Mac")

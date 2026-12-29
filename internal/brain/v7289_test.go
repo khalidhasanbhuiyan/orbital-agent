@@ -2,7 +2,7 @@ package brain
 
 import "testing"
 
-// v7.28.12 Opensky batch safety + manual GUI.
+// Opensky batch safety + manual GUI.
 func TestV7289BatchTruncateAndRepeat(t *testing.T) {
 	done := func(a, target string) PlanStep {
 		return PlanStep{Action: a, Target: target, Status: "done"}
