@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Segoe UI, Noto Sans, sans-serif">
+
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0b1e3a"/><stop offset=".55" stop-color="#0a2e35"/><stop offset="1" stop-color="#1b1440"/>
+</linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".10"/><stop offset="1" stop-color="#ffffff" stop-opacity=".06"/>
+</linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#8b7cf6"/>
+</linearGradient>
+<radialGradient id="orb" cx=".35" cy=".3" r=".9">
+<stop offset="0" stop-color="#a5f3fc"/><stop offset=".55" stop-color="#22d3ee"/><stop offset="1" stop-color="#0369a1"/>
+</radialGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+<feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity=".45"/>
+</filter>
+</defs>
+
+<rect width="1200" height="800" fill="url(#bg)"/>
+<circle cx="1050" cy="90" r="260" fill="#2dd4bf" opacity=".14"/>
+<circle cx="90" cy="720" r="300" fill="#8b7cf6" opacity=".16"/>
+<circle cx="180" cy="120" r="2.5" fill="#cffafe" opacity=".8"/><circle cx="980" cy="620" r="2.5" fill="#cffafe" opacity=".7"/>
+<circle cx="760" cy="80" r="2" fill="#ddd6fe" opacity=".8"/><circle cx="420" cy="700" r="2" fill="#cffafe" opacity=".6"/>
+
+<g filter="url(#shadow)">
+<rect x="210" y="170" width="780" height="430" rx="34" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".42"/>
+<g>
+<ellipse cx="285" cy="245" rx="46.5" ry="14.399999999999999" fill="none" stroke="#67e8f9" stroke-width="3.5999999999999996" opacity=".85" transform="rotate(-18 285 245)"/>
+<circle cx="285" cy="245" r="30" fill="url(#orb)"/>
+<circle cx="274.8" cy="242.0" r="3.3" fill="#082f49"/>
+<circle cx="295.2" cy="242.0" r="3.3" fill="#082f49"/>
+<path d="M 275.4 255.2 Q 285 262.4 294.6 255.2" fill="none" stroke="#082f49" stroke-width="3" stroke-linecap="round"/>
+</g>
+<text x="335" y="238" font-size="29" font-weight="700" fill="#ffffff">Orbital Brain</text>
+<text x="335" y="272" font-size="20" fill="#a5f3fc">Offline · ready</text>
+<rect x="760" y="208" width="180" height="52" rx="26" fill="#ffffff" fill-opacity=".13"/>
+<text x="850" y="242" font-size="21" text-anchor="middle" fill="#ffffff">Brain ⌄</text>
+<rect x="260" y="320" width="680" height="104" rx="24" fill="#0f172a" fill-opacity=".55" stroke="#2dd4bf" stroke-opacity=".65"/>
+<text x="292" y="382" font-size="29" fill="#ffffff">Notepad kholo, tarpor “Hello” lekho</text>
+<rect x="852" y="452" width="88" height="56" rx="18" fill="url(#accent)"/>
+<text x="896" y="490" font-size="28" text-anchor="middle" fill="#ffffff">⏎</text>
+</g>
+<g><rect x="260" y="520" width="190" height="46" rx="23" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".28"/>
+<text x="355.0" y="550" font-size="21" text-anchor="middle" fill="#e0f2fe">Smart mode</text></g><g><rect x="470" y="520" width="205" height="46" rx="23" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".28"/>
+<text x="572.5" y="550" font-size="21" text-anchor="middle" fill="#e0f2fe">Privacy Lens</text></g><g><rect x="695" y="520" width="215" height="46" rx="23" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".28"/>
+<text x="802.5" y="550" font-size="21" text-anchor="middle" fill="#e0f2fe">Undo / Replay</text></g>
+<text x="600" y="700" font-size="27" text-anchor="middle" fill="#dbeafe">Type in English, বাংলা or roman Bangla</text>
+
+</svg>
