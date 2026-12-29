@@ -121,3 +121,13 @@ func TestWaitCommandWakesInstantly(t *testing.T) {
 		t.Fatalf("empty wait returned %q", got)
 	}
 }
+
+func TestPairedConnectingVoiceQueues(t *testing.T) {
+	dir := t.TempDir()
+	a := &app{store: config.NewStoreAt(filepath.Join(dir, "cfg")), museQueuePath: filepath.Join(dir, "q.json")}
+	_, _ = a.store.Update(func(c *config.Config) { c.MusePaired = true })
+	resp := a.museBrainReply("hello", "en", true)
+	if resp.PendingMuseID == "" {
+		t.Fatalf("paired connecting must queue: %+v", resp)
+	}
+}

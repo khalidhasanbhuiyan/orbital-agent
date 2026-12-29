@@ -59,6 +59,7 @@ func (w *wsConn) writeFrame(op byte, payload []byte) error {
 // writeFrameFin writes one frame; fin=false starts/continues a
 // fragmented message (data op first, opContinuation after).
 func (w *wsConn) writeFrameFin(op byte, payload []byte, fin bool) error {
+	_ = w.c.SetWriteDeadline(time.Now().Add(15 * time.Second))
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	var hdr []byte
@@ -124,6 +125,7 @@ func (w *wsConn) ReadMessage() (byte, []byte, error) {
 	var msgOp byte
 	fragmented := false
 	for {
+		_ = w.c.SetReadDeadline(time.Now().Add(90 * time.Second))
 		h := make([]byte, 2)
 		if _, err := io.ReadFull(w.r, h); err != nil {
 			return 0, nil, err

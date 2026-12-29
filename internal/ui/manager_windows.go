@@ -957,6 +957,15 @@ func keyboardHookProc(nCode int32, wParam, lParam uintptr) uintptr {
 	return r
 }
 
+func overlayFontFace(text string) string {
+	for _, r := range text {
+		if r >= 0x0980 && r <= 0x09FF {
+			return "Nirmala UI"
+		}
+	}
+	return "Segoe UI"
+}
+
 // Overlay validates and draws cmd on the click-through overlay. Coordinates
 // are absolute screen coordinates (primary-monitor origin; monitors left of
 // or above the primary are clamped in this version). The drawing auto-clears
@@ -1046,7 +1055,7 @@ func (m *Manager) paintOverlay(hwnd uintptr) {
 			loldPen, _, _ := procSelectObject.Call(hdc, lpen)
 			procRoundRect.Call(hdc, uintptr(int64(lx)), uintptr(int64(ly)),
 				uintptr(int64(lx+lw)), uintptr(int64(ly+lh)), 12, 12)
-			face, _ := syscall.UTF16PtrFromString("Segoe UI")
+			face, _ := syscall.UTF16PtrFromString(overlayFontFace(cmd.Text))
 			font, _, _ := procCreateFontW.Call(^uintptr(15), 0, 0, 0, 600, 0, 0, 0,
 				0, 0, 0, 0, 0, uintptr(unsafe.Pointer(face)))
 			loldFont, _, _ := procSelectObject.Call(hdc, font)
@@ -1110,7 +1119,11 @@ func (m *Manager) paintOverlay(hwnd uintptr) {
 		pen, _, _ := procCreatePen.Call(0, 2, colorWhite)
 		labelBrush, _, _ := procCreateSolidBrush.Call(colorNoteBG)
 		labelPen, _, _ := procCreatePen.Call(0, 1, colorPointer)
-		face, _ := syscall.UTF16PtrFromString("Segoe UI")
+		labelTextAll := ""
+		for _, it := range cmd.Items {
+			labelTextAll += it.Label
+		}
+		face, _ := syscall.UTF16PtrFromString(overlayFontFace(labelTextAll))
 		font, _, _ := procCreateFontW.Call(^uintptr(14), 0, 0, 0, 600, 0, 0, 0,
 			0, 0, 0, 0, 0, uintptr(unsafe.Pointer(face))) // height -15
 		oldBrush, _, _ := procSelectObject.Call(hdc, brush)
@@ -1180,7 +1193,7 @@ func (m *Manager) paintOverlay(hwnd uintptr) {
 		oldPen, _, _ := procSelectObject.Call(hdc, pen)
 		procRoundRect.Call(hdc, uintptr(int64(nx)), uintptr(int64(ny)),
 			uintptr(int64(nx+w)), uintptr(int64(ny+h)), 12, 12)
-		face, _ := syscall.UTF16PtrFromString("Segoe UI")
+		face, _ := syscall.UTF16PtrFromString(overlayFontFace(cmd.Text))
 		font, _, _ := procCreateFontW.Call(^uintptr(15), 0, 0, 0, 600, 0, 0, 0,
 			0, 0, 0, 0, 0, uintptr(unsafe.Pointer(face))) // height -16
 		oldFont, _, _ := procSelectObject.Call(hdc, font)
@@ -1221,7 +1234,7 @@ func (m *Manager) paintOverlay(hwnd uintptr) {
 		oldPen, _, _ := procSelectObject.Call(hdc, pen)
 		procRoundRect.Call(hdc, uintptr(int64(nx)), uintptr(int64(ny)),
 			uintptr(int64(nx+w)), uintptr(int64(ny+h)), 16, 16)
-		face, _ := syscall.UTF16PtrFromString("Segoe UI")
+		face, _ := syscall.UTF16PtrFromString(overlayFontFace(cmd.Text))
 		font, _, _ := procCreateFontW.Call(^uintptr(17), 0, 0, 0, 600, 0, 0, 0,
 			0, 0, 0, 0, 0, uintptr(unsafe.Pointer(face))) // height -18
 		oldFont, _, _ := procSelectObject.Call(hdc, font)

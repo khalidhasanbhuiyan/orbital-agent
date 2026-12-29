@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 type ShareEntry struct {
@@ -55,6 +56,9 @@ func Redact(text string) string {
 	s = strings.Join(strings.Fields(s), " ")
 	if len(s) > 240 {
 		s = s[:240]
+		for len(s) > 0 && !utf8.ValidString(s) {
+			s = s[:len(s)-1]
+		}
 	}
 	return s
 }

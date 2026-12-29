@@ -322,7 +322,7 @@ func (a *app) museBrainReply(text, uiLang string, voice bool) brain.Response {
 	// ready, and the queue could never wake it. Refuse only when
 	// unpaired or the transport itself is not ready.
 	paired := a.store != nil && a.store.Get().MusePaired
-	if !connected && !(paired && state == "waiting") {
+	if !connected && !paired {
 		msg := "Muse is not connected, so no reply will come. Connect Muse first, then send again."
 		if lang == "bn" {
 			msg = "Muse সংযুক্ত নয়, তাই উত্তর আসবে না। আগে Muse কানেক্ট করে আবার পাঠান।"

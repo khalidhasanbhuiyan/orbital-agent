@@ -111,13 +111,13 @@ func (s *Server) Handler() http.Handler {
 
 func (s *Server) handleOrbitalWS(w http.ResponseWriter, r *http.Request) {
 	room := r.URL.Query().Get("room")
-	if room == "" || r.Header.Get("X-Orbital-Room") != room || !s.authOrbital(r, room, true) {
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
-		return
-	}
 	key := r.Header.Get("Sec-WebSocket-Key")
 	if key == "" {
 		http.Error(w, "websocket required", http.StatusBadRequest)
+		return
+	}
+	if room == "" || r.Header.Get("X-Orbital-Room") != room || !s.authOrbital(r, room, true) {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 	hj, ok := w.(http.Hijacker)
@@ -135,7 +135,21 @@ func (s *Server) handleOrbitalWS(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	old := s.rooms[room]
 	s.rooms[room] = ws
+	queued := s.queued[room]
+	delete(s.queued, room)
 	s.mu.Unlock()
+	for _, env := range queued {
+		s.mu.Lock()
+		_, pending := s.pending[env.ID]
+		s.mu.Unlock()
+		if !pending {
+			continue
+		}
+		b, _ := json.Marshal(env)
+		if err := ws.WriteText(b); err != nil {
+			break
+		}
+	}
 	if old != nil {
 		old.Close() // outside mu: a blocked close must not freeze the relay
 	}
@@ -478,11 +492,24 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 	case <-r.Context().Done():
 		s.mu.Lock()
 		s.dropPendingLocked(env.ID)
+		if q := s.queued[room]; len(q) > 0 {
+			kept := q[:0]
+			for _, e := range q {
+				if e.ID != env.ID {
+					kept = append(kept, e)
+				}
+			}
+			s.queued[room] = kept
+		}
 		s.mu.Unlock()
 	}
 }
 
 func (s *Server) handlePoll(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "GET only", http.StatusMethodNotAllowed)
+		return
+	}
 	room := r.URL.Query().Get("room")
 	if !s.authOrbital(r, room, true) {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)

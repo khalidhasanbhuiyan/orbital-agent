@@ -42,6 +42,7 @@ func TestShortLink(t *testing.T) {
 		{"http://x.example/mcp", tok},
 		{"https://x.example/mcp", "zz"},
 		{"https://x.example/mcp", hex.EncodeToString(make([]byte, 8))},
+		{"https://x.example/mcp", "orb_" + strings.ToUpper(hex.EncodeToString(raw))},
 	} {
 		if got := ShortLink(bad[0], bad[1]); got != "" {
 			t.Fatalf("ShortLink(%q,%q)=%q want empty", bad[0], bad[1], got)

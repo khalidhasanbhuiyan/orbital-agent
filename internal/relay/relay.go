@@ -145,7 +145,7 @@ func (c *Client) Status(localOK bool) map[string]any {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	muse := "waiting"
-	if !c.lastMuse.IsZero() && time.Since(c.lastMuse) < 10*time.Minute {
+	if !c.lastMuse.IsZero() && time.Since(c.lastMuse) <= 15*time.Minute {
 		muse = "connected"
 	}
 	relayLight := "off"
@@ -220,6 +220,24 @@ func (c *Client) Start(relayURL, token string, handler http.Handler) {
 	go c.loop(ctx, gen, relayURL, token, handler)
 }
 
+// fastLane: non-mutating / queue tools must not wait behind a 25s
+// orbital_wait_command (or a long mutating tool): ping, reply and
+// stop stay instant on the persistent connection.
+func fastLane(body string) bool {
+	var req struct {
+		Params struct {
+			Name string `json:"name"`
+		} `json:"params"`
+	}
+	if json.Unmarshal([]byte(body), &req) != nil {
+		return false
+	}
+	switch req.Params.Name {
+	case "desktop_ping", "desktop_status", "orbital_verify", "orbital_wait_command", "orbital_next_command", "orbital_reply", "approval_status", "session_stop":
+		return true
+	}
+	return false
+}
 func (c *Client) execute(handler http.Handler, env Envelope) Envelope {
 	req := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(env.Body))
 	req.Header.Set("Authorization", env.Auth)
@@ -288,6 +306,11 @@ func (c *Client) loop(ctx context.Context, gen int, relayURL, token string, hand
 				wsFails++
 				c.set("connecting", "Relay reconnecting…")
 			}
+		}
+		if ctx.Err() == nil {
+			// Hijack-first heal: a mismatched binding 401s dial/poll
+			// forever; one token-valid /mcp probe clears it.
+			_, _, _ = c.verifyOnce(ctx, relayURL, token, newFrameID(), 0, 10*time.Second)
 		}
 		// Reset backoff (and the WS-failure count) after a
 		// connection that reached ready: it proved the path, so
@@ -455,8 +478,10 @@ func (c *Client) wsLoop(ctx context.Context, gen int, relayURL, token string, ha
 				continue
 			}
 			go func(env Envelope) {
-				execMu.Lock()
-				defer execMu.Unlock()
+				if !fastLane(env.Body) {
+					execMu.Lock()
+					defer execMu.Unlock()
+				}
 				select {
 				case <-done:
 					return // stale request from a dead connection
@@ -567,6 +592,7 @@ func (c *Client) pollLoop(ctx context.Context, gen int, relayURL, token string, 
 	room = c.room
 	c.mu.Unlock()
 	ready := false // ready only after first successful poll
+	var execMu sync.Mutex
 	for ctx.Err() == nil {
 		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, relayURL+"/poll?room="+room, nil)
 		req.Header.Set("X-Orbital-Relay-Secret", RelaySecret(token))
@@ -605,10 +631,14 @@ func (c *Client) pollLoop(ctx context.Context, gen int, relayURL, token string, 
 		if json.Unmarshal(b, &env) != nil || env.Kind == envelopeKindAck {
 			continue
 		}
-		out := c.execute(handler, env)
-		if err := c.sendPollResponse(ctx, client, relayURL, room, token, out); err != nil {
-			return err
-		}
+		go func(env Envelope) {
+			if !fastLane(env.Body) {
+				execMu.Lock()
+				defer execMu.Unlock()
+			}
+			out := c.execute(handler, env)
+			_ = c.sendPollResponse(ctx, client, relayURL, room, token, out)
+		}(env)
 	}
 	return ctx.Err()
 }

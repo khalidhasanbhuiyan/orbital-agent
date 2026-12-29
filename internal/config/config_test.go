@@ -34,7 +34,7 @@ func TestAtomicSaveAndCorruptQuarantine(t *testing.T) {
 	if !found {
 		t.Fatal("corrupt config must be quarantined")
 	}
-	if Version != "7.28.22" {
+	if Version != "7.28.24" {
 		t.Fatalf("version %s", Version)
 	}
 }

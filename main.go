@@ -132,18 +132,19 @@ type app struct {
 	// endpoint verifies (see verifyBridge). Cache is per
 	// endpoint+token generation; verifyGen invalidates in-flight
 	// results on disconnect/stop/token rotation.
-	tokenGen       atomic.Uint64 // bumped on every pairing-token rotation
-	connectGen     atomic.Uint64 // bumped per fresh Connect attempt/disconnect/stop
-	connectConsent atomic.Bool
-	pairingFresh   atomic.Bool // Connect pressed this run: first token mint allowed   // download consent of the current attempt
-	relaySkip      atomic.Bool // relay already failed this attempt: tunnel phase, keep URL for next Connect
-	verifyMu       sync.Mutex
-	verifyKey      string         // endpoint + token generation
-	verifyState    string         // verifying|verified|failed|degraded (for verifyKey)
-	verifyAt       time.Time      // when verifyState was reached (TTL re-verify)
-	verifyDiag     map[string]any // sub-stage diagnostics, no endpoint/token
-	verifyGen      uint64
-	museCallMu     sync.Mutex // held during self-verify MCP calls so OnCall cannot mark Muse connected
+	tokenGen        atomic.Uint64 // bumped on every pairing-token rotation
+	connectGen      atomic.Uint64 // bumped per fresh Connect attempt/disconnect/stop
+	connectConsent  atomic.Bool
+	pairingFresh    atomic.Bool // Connect pressed this run: first token mint allowed   // download consent of the current attempt
+	relaySkip       atomic.Bool
+	relayVerifySkip atomic.Bool // relay already failed this attempt: tunnel phase, keep URL for next Connect
+	verifyMu        sync.Mutex
+	verifyKey       string         // endpoint + token generation
+	verifyState     string         // verifying|verified|failed|degraded (for verifyKey)
+	verifyAt        time.Time      // when verifyState was reached (TTL re-verify)
+	verifyDiag      map[string]any // sub-stage diagnostics, no endpoint/token
+	verifyGen       uint64
+	museCallMu      sync.Mutex // held during self-verify MCP calls so OnCall cannot mark Muse connected
 	// bridgeEndpointFn is a test seam for a fake public endpoint;
 	// nil in production (relay endpoint / tunnel PublicURL used).
 	bridgeEndpointFn func() (endpoint, provider string, ready bool)
@@ -625,9 +626,7 @@ func (a *app) onBridgeState() {
 	a.refreshMuseEnabled()
 	if ts, rs := a.bridgeStates(); ts != "ready" && rs != "ready" {
 		a.clearVerification() // Ready is live, not cached
-	} else if rs == "ready" {
-		// Relay recovered: the tunnel-fallback skip from an earlier
-		// failure must not keep hiding the stable relay endpoint.
+	} else if rs == "ready" && !a.relayVerifySkip.Load() {
 		a.relaySkip.Store(false)
 	}
 	a.kickVerificationIfReady()
@@ -714,6 +713,7 @@ func (a *app) autoReconnectMuse() {
 		return
 	}
 	a.relaySkip.Store(false)
+	a.relayVerifySkip.Store(false)
 	gen := a.connectGen.Add(1)
 	if a.relayURL() != "" {
 		a.relayClient().Start(a.relayURL(), a.museToken(), a.mcpHandler())
@@ -748,8 +748,8 @@ func (a *app) currentBridgeEndpoint() (endpoint, provider string, ready bool) {
 		return a.bridgeEndpointFn()
 	}
 	tunnelState, relayState := a.bridgeStates()
-	if relayState == "ready" {
-		a.relaySkip.Store(false) // recovered relay wins over stale skip
+	if relayState == "ready" && !a.relayVerifySkip.Load() {
+		a.relaySkip.Store(false)
 	}
 	if a.relaySkip.Load() && tunnelState == "ready" && a.tunnel != nil {
 		if u := a.tunnel.PublicURL(); u != "" && strings.HasPrefix(u, "https://") &&
@@ -947,6 +947,7 @@ func (a *app) relayVerifyFallback(failedKey string) {
 		return
 	}
 	a.relaySkip.Store(true)
+	a.relayVerifySkip.Store(true)
 	a.clearVerification()
 	if !a.store.Get().MusePaired {
 		a.relayClient().Stop() // paired: same room keeps retrying
@@ -1135,7 +1136,9 @@ func postVerifyToolTimeout(endpoint, token, tool string, args map[string]any, ti
 	if err != nil {
 		return nil, fmt.Errorf("verify: bad endpoint")
 	}
-	req.Header.Set("Authorization", "Bearer "+token)
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Connection", "close") // no keep-alive reuse across tunnels
@@ -1390,7 +1393,7 @@ func (a *app) rotateMuseTokenLocked() string {
 	if _, err := rand.Read(b); err != nil {
 		return a.tokenCache
 	}
-	tok := hex.EncodeToString(b)
+	tok := "orb_" + hex.EncodeToString(b)
 	if err := a.creds.Set("muse:pairing-token", tok); err != nil {
 		log.Printf("pairing token save failed")
 	}
@@ -1425,7 +1428,8 @@ func (a *app) relayFallback(consent bool, gen uint64, after time.Duration) {
 	}
 	ts, rs := a.bridgeStates()
 	if rs == "ready" {
-		a.relaySkip.Store(false) // relay recovered within this attempt
+		a.relaySkip.Store(false)
+		a.relayVerifySkip.Store(false) // relay recovered within this attempt
 		return
 	}
 	if ts == "ready" || ts == "connecting" {
@@ -2901,7 +2905,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		// Synchronous on purpose: the reply only returns after speech ends,
 		// so the web UI cannot re-open the mic while Orbital is still
 		// talking and hear itself.
-		if err := voice.Speak(req.Text, req.Lang); err != nil {
+		if err := voice.Speak(req.Text, brain.DetectLanguage(req.Text, req.Lang)); err != nil {
 			if err == voice.ErrNoBanglaVoice {
 				writeJSON(w, map[string]any{"ok": false, "spoken": false, "error": "no_bangla_voice",
 					"message":   "No Bangla voice is installed in Windows. Add one in Settings, Time and language, Speech.",
@@ -2994,6 +2998,7 @@ func (a *app) routes(mux *http.ServeMux) {
 				a.relayClient().Stop()
 				a.clearVerification()
 				a.relaySkip.Store(false)
+				a.relayVerifySkip.Store(false)
 				ts, rs = a.bridgeStates()
 			} else {
 				a.setMusePaired(true) // pressing Connect = pairing intent
@@ -3010,6 +3015,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		// attempt's tunnel fallback, so relaySkip survives it.
 		if ts != "needs_download" {
 			a.relaySkip.Store(false)
+			a.relayVerifySkip.Store(false)
 		}
 		gen := a.connectGen.Add(1)
 		a.connectConsent.Store(req.ConsentDownload)
@@ -3103,8 +3109,13 @@ func (a *app) routes(mux *http.ServeMux) {
 			return
 		}
 		copyText := muse.SetupPrompt(endpoint, tok)
-		if link := muse.ShortLink(endpoint, tok); link != "" {
-			copyText = "Orbital bridge: " + link
+		if link := muse.ShortLink(endpoint, tok); provider == "relay" && link != "" {
+			// Probe the exact short link (no Authorization: token is
+			// in the link); any failure falls back to the old paste
+			// instead of handing out a link that 401s.
+			if ping, err := postVerifyToolTimeout(link, "", "desktop_ping", map[string]any{"orbital_verify": true}, 15*time.Second); err == nil && strings.Contains(verifyContentText(ping), "orbital-ok") {
+				copyText = "Orbital bridge: " + link
+			}
 		}
 		writeJSON(w, map[string]any{"ok": true, "copyText": copyText})
 	})
@@ -3116,6 +3127,7 @@ func (a *app) routes(mux *http.ServeMux) {
 		defer a.connectMu.Unlock()
 		a.connectGen.Add(1) // pending relay-fallback timers are stale now
 		a.relaySkip.Store(false)
+		a.relayVerifySkip.Store(false)
 		a.clearMuseConnected()
 		a.clearMuseQueue()
 		a.clearVerification()

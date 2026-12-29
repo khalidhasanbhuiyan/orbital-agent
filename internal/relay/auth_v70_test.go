@@ -70,6 +70,7 @@ func TestRelayOrbitalEndpointsRequireSecret(t *testing.T) {
 	for _, s := range []string{"", wrong} {
 		req, _ := http.NewRequest("GET", srv.URL+"/orbital?room="+room, nil)
 		req.Header.Set("X-Orbital-Room", room)
+		req.Header.Set("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ==")
 		if s != "" {
 			req.Header.Set("X-Orbital-Relay-Secret", s)
 		}

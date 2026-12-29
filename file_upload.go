@@ -277,7 +277,7 @@ func (a *app) fileBrainReply(text string, ms []uploads.Meta, cfg config.Config) 
 			if m.Preview != "" {
 				p := m.Preview
 				if len(p) > 2000 {
-					p = p[:2000] + "…"
+					p = system.TruncateUTF8(p, 2000) + "…"
 				}
 				b.WriteString(p + "\n")
 			} else if len(m.Archive) > 0 {

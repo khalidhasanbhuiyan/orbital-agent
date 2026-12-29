@@ -221,13 +221,20 @@ export class OrbitalRoom {
       return new Response("not found", {status: 404});
     }
     if (url.pathname === "/orbital") {
-      if (!await this.authOrbital(req, true)) return new Response("unauthorized", {status: 401});
       if (req.headers.get("Upgrade") !== "websocket") return new Response("ws required", {status: 400});
+      if (!await this.authOrbital(req, true)) return new Response("unauthorized", {status: 401});
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
       server.accept();
       if (this.ws) try { this.ws.close(); } catch {}
       this.ws = server;
+      // Drain envelopes queued while Orbital was offline/reconnecting.
+      const queued = this.queue; this.queue = [];
+      for (const env of queued) {
+        if (!this.pending.has(env.id)) continue;
+        try { server.send(JSON.stringify(env)); }
+        catch { const p=this.pending.get(env.id); this.pending.delete(env.id); if(p) p.resolve({id:env.id,status:502,body:"orbital offline"}); }
+      }
       server.addEventListener("message", async (ev) => {
         try {
           // Envelope JSON may arrive as a text or binary frame.
@@ -246,6 +253,7 @@ export class OrbitalRoom {
       return new Response(null, {status: 101, webSocket: client});
     }
     if (url.pathname === "/mcp" && req.method === "POST") {
+      if (Number(req.headers.get("Content-Length")||0) > (2<<20)) return new Response("request too large",{status:413});
       // X-Orbital-Verifier is set by the outer handler from the
       // verified pairing token (client-supplied values are overwritten).
       if (!this.env.ORBITAL_RELAY_SECRET) {
@@ -295,7 +303,7 @@ export class OrbitalRoom {
       const status = (resp.status >= 200 && resp.status <= 599) ? resp.status : 200;
       return new Response(resp.body, {status, headers: {"Content-Type": "application/json"}});
     }
-    if (url.pathname === "/poll") {
+    if (url.pathname === "/poll" && req.method === "GET") {
       if (!await this.authOrbital(req, true)) return new Response("unauthorized", {status: 401});
       const deadline = Date.now() + 25000;
       while (Date.now() < deadline) {
@@ -340,7 +348,7 @@ function rateLimited(ip, limit) {
   if (rateBuckets.size > 10000) rateBuckets.clear();
   return ++b.n > limit;
 }
-function tokenFromLink(seg) {
+function tokenFromLink(seg, bare) {
   if (!/^[A-Za-z0-9_-]{32}$/.test(seg)) return "";
   try {
     const bin = atob(seg.replace(/-/g, "+").replace(/_/g, "/"));
@@ -348,13 +356,13 @@ function tokenFromLink(seg) {
     // Pairing tokens are orb_ + hex, and the room, relay secret and
     // Orbital's Bearer check all derive from that full string, so
     // the prefix must come back here or every link 401s.
-    return "orb_" + [...bin].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+    return (bare ? "" : "orb_") + [...bin].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
   } catch { return ""; }
 }
-async function linkFetch(req, env, seg) {
+async function linkFetch(req, env, seg, bare) {
   const ip = req.headers.get("CF-Connecting-IP") || "unknown";
   if (req.method !== "POST") return new Response("POST only", {status: 405});
-  const token = tokenFromLink(seg);
+  const token = tokenFromLink(seg, bare);
   if (!token) {
     if (rateLimited("bad:" + ip, 30)) return new Response("slow down", {status: 429});
     return new Response("unauthorized", {status: 401});
@@ -375,8 +383,10 @@ export default {
     if (url.pathname === "/healthz") return new Response("orbital-relay-ok");
     if (url.pathname === "/learning" || url.pathname === "/learning/ack")
       return learningFetch(req, env);
+    if (url.pathname.startsWith("/cb/"))
+      return linkFetch(req, env, url.pathname.slice(4), true);
     if (url.pathname.startsWith("/c/"))
-      return linkFetch(req, env, url.pathname.slice(3));
+      return linkFetch(req, env, url.pathname.slice(3), false);
     const room = url.searchParams.get("room") || "";
     if (!room) return new Response("unauthorized", {status: 401});
     const headers = new Headers(req.headers);

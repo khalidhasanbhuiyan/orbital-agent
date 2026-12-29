@@ -1522,7 +1522,7 @@
       const txt = String(text == null ? "" : text);
       setInterim(txt.length > 140 ? txt.slice(0, 140) + "\u2026" : txt);
     }
- while (stream.children.length > 30) stream.removeChild(stream.firstChild); // slim DOM
+ while (stream.children.length > 60) stream.removeChild(stream.firstChild); // slim DOM
  // chat has no own scrollbar — the panel is the one scroll
  // area. Follow new messages only if chat is already in view, so
  // reading Settings below is never yanked away.
@@ -1829,7 +1829,7 @@
         const el = streamEl || appendMessage(reply, "orbital");
         if (streamEl) {
           el.classList.remove("thinking");
- el.textContent = reply; // final answer replaces streamed text
+ { const sp=el.querySelector(".msg-text"); if(sp) sp.textContent=reply; else el.textContent=reply; }
           if (state.mode !== "expanded" && state.mode !== "big") {
             setInterim(reply.length > 140 ? reply.slice(0, 140) + "…" : reply);
           }
@@ -1845,8 +1845,7 @@
         }
       } else if (streamEl && !streamed) streamEl.remove();
       const drewCircle = overlayTarget(data, reply);
-      if (!drewCircle && data && Array.isArray(data.steps) &&
-          data.steps.some((st) => st && st.status === "guide")) {
+      if (false && !drewCircle && data && Array.isArray(data.steps)) {
  // Note only when there is no circle: the overlay holds one
  // command, so a note after a circle would replace it.
         overlay("note", { x: 0.5, y: 0.12, text: reply });

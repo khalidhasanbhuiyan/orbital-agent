@@ -430,7 +430,14 @@ func ShortLink(endpoint, token string) string {
 	if err != nil || len(raw) != 24 {
 		return ""
 	}
-	return "https://" + u.Host + "/c/" + base64.RawURLEncoding.EncodeToString(raw)
+	seg := base64.RawURLEncoding.EncodeToString(raw)
+	if token == "orb_"+hex.EncodeToString(raw) {
+		return "https://" + u.Host + "/c/" + seg
+	}
+	if token == hex.EncodeToString(raw) { // legacy bare-hex pairing
+		return "https://" + u.Host + "/cb/" + seg
+	}
+	return ""
 }
 
 // rpcWriter guards against double writes: exactly one status line and
