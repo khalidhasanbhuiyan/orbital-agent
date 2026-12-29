@@ -37,7 +37,7 @@ func TestOldConfigMigrationPreservesSettings(t *testing.T) {
 	if c.WakeWord || c.WakeConsent {
 		t.Fatal("wake word must default off/no-consent")
 	}
-	if Version != "7.28.18" {
+	if Version != "7.28.19" {
 		t.Fatalf("version %s", Version)
 	}
 	// Clone isolation: mutating returned map must not affect store.
