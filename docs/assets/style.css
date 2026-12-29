@@ -526,3 +526,8 @@ transition:background-color var(--motion-panel) var(--ease-out),color var(--moti
 /* Menu open: background scroll lock */
 body.menu-open{overflow:hidden}
 .main-nav.open{max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain}
+/* Header water-drop hide on scroll down, show on scroll up (Khalid approved demo v4) */
+.site-header{transform-origin:50% 50%;transition:transform 1.15s cubic-bezier(.45,.05,.25,1),opacity .9s ease,border-radius 1.15s cubic-bezier(.45,.05,.25,1),background-color var(--motion-panel) var(--ease-out),color var(--motion-panel) var(--ease-out)}
+.site-header.header-hide{transform:translateY(-150%) scaleX(.12) scaleY(.58);opacity:0;border-radius:50%;pointer-events:none}
+body.menu-open .site-header{transform:none;opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.site-header{transition:none}.site-header.header-hide{transform:none;opacity:1;pointer-events:auto}}

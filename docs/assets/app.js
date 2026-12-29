@@ -53,3 +53,14 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)stop(
 start();})();
 
 requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('anim-ready');});});
+// Header hide on scroll down (slow scroll too), show on scroll up
+(function(){var header=document.querySelector('.site-header');if(!header)return;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var anchor=window.scrollY,tick=false;
+window.addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){
+var y=window.scrollY,d=y-anchor;
+if(document.body.classList.contains('menu-open')){header.classList.remove('header-hide');anchor=y;}
+else if(y<=80){header.classList.remove('header-hide');anchor=y;}
+else if(d>24){header.classList.add('header-hide');anchor=y;}
+else if(d<-24){header.classList.remove('header-hide');anchor=y;}
+tick=false;});},{passive:true});})();
