@@ -405,7 +405,11 @@
       });
       side.addEventListener("pointerleave", () => renderNav());
     }
-    if (!el || !el.offsetWidth) { thumb.style.opacity = "0"; return; }
+    if (!el || !el.offsetWidth || el.id === "btnUpdateIcon" ||
+        el.classList.contains("nav-recent")) { thumb.style.opacity = "0"; return; }
+    const key = el.id + ":" + el.offsetTop + ":" + el.offsetWidth;
+    if (thumb.dataset.key === key && thumb.style.opacity === "1") return;
+    thumb.dataset.key = key;
     const sr = side.getBoundingClientRect(), r = el.getBoundingClientRect();
     const scale = side.offsetWidth ? sr.width / side.offsetWidth : 1;
     thumb.style.width = (r.width / scale) + "px";

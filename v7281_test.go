@@ -11,7 +11,7 @@ import (
 // v7.28.12: touchpad two-finger scroll must work on every panel
 // (user device: Brain panel only scrolled via scrollbar drag).
 func TestV7281WheelScroll(t *testing.T) {
-	if config.Version != "7.28.14" {
+	if config.Version != "7.28.15" {
 		t.Fatalf("version %s", config.Version)
 	}
 	js, _ := os.ReadFile("internal/web/static/app.js")

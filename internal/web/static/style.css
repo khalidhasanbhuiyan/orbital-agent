@@ -1405,7 +1405,7 @@ html[data-theme="normal"][data-color="light"] .pill {
    Water-drop/gel motion: transform, opacity, radius only.
    No blur-radius animation, no idle loop, no layout animation. */
 :root{--mo-morph:380ms;--ease-gel:cubic-bezier(.22,1.28,.36,1);--ease-water:cubic-bezier(.22,1,.36,1)}
-body.morphing .shell{animation:water-drop var(--mo-morph) var(--ease-water)}
+body.morphing:not([data-mode="big"]) .shell{animation:water-drop var(--mo-morph) var(--ease-water)}
 body.morphing .pill,body.morphing .expanded{animation:glass-morph var(--mo-morph) var(--ease-water)}
 body.morphing .big-sidebar{animation:menu-morph var(--mo-morph) var(--ease-water);transform-origin:left center}
 body.morphing .text-row{animation:composer-morph var(--mo-morph) var(--ease-gel);transform-origin:center bottom}
@@ -1436,3 +1436,6 @@ button:active:not(:disabled),.suggest-chip:active,.palette-item:active,.notify-i
 @media(prefers-reduced-motion:reduce){body.morphing .shell,body.morphing .pill,body.morphing .expanded,body.morphing .big-sidebar,body.morphing .text-row,body.morphing .waveform,body.morphing .status-row,body.morphing .interim,.nav-thumb{animation:none!important;transition:none!important}}
 body[data-reduced-motion="true"] .nav-thumb{transition:none!important}
 @media(forced-colors:active){.nav-thumb{background:Highlight;box-shadow:none}}
+
+.seg-btn,.btn,.action-btn{transition:transform var(--mo-base) var(--ease-gel),background-color var(--mo-fast) var(--ease-out),color var(--mo-fast) var(--ease-out)}
+.btn:active:not(:disabled),.action-btn:active,.seg-btn:active{transform:scale(.955,1.025)}

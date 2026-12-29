@@ -371,6 +371,7 @@ type Manager struct {
 	minimized       bool    // SW_MINIMIZE in effect (taskbar restore)
 	origWndProc     uintptr // subclass: WebView2's own wndproc
 	subclassed      bool
+	animating       atomic.Bool  // eased morph in flight: enforce loop must not snap intermediates
 	allowClose      atomic.Bool  // WM_CLOSE gate: only quit teardown passes
 	closeReqSeq     atomic.Int64 // Alt+F4 requests, JS polls + confirms
 }
@@ -1484,13 +1485,15 @@ func (m *Manager) placeWindow(hwnd uintptr, state PillState, keepCentre bool) bo
 				int(r.Right)-w, int(r.Top))
 		}
 	}
-	// v7.28.14 eased window morph: interpolate the native rect in
+	// v7.28.15 eased window morph: interpolate the native rect in
 	// ~160ms (10 steps) instead of a jump. Aborts if state moved on;
 	// final exact placement + band verify below still owns truth.
 	if r0, ok := m.pillRect(); ok {
 		sx, sy := int(r0.Left), int(r0.Top)
 		sw0, sh0 := int(r0.Right-r0.Left), int(r0.Bottom-r0.Top)
 		if sw0 > 0 && (absInt(x-sx)+absInt(y-sy)+absInt(w-sw0)+absInt(h-sh0) > 24) {
+			m.animating.Store(true)
+			defer m.animating.Store(false)
 			for i := 1; i < 10; i++ {
 				if m.pill.State() != state {
 					break
@@ -1642,8 +1645,8 @@ func (m *Manager) enforceWindow() {
 	m.mu.Lock()
 	hwnd, closed, hidden, fallback := m.pillHwnd, m.closed, m.hidden, m.fallback
 	m.mu.Unlock()
-	if closed || hidden || hwnd == 0 {
-		return
+	if closed || hidden || hwnd == 0 || m.animating.Load() {
+		return // eased morph intermediates are out-of-band on purpose
 	}
 	if alive, _, _ := procIsWindow.Call(hwnd); alive == 0 {
 		m.mu.Lock()

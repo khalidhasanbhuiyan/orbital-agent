@@ -8,7 +8,7 @@ import (
 )
 
 func TestV72812LiquidGlassSafeOff(t *testing.T) {
-	if config.Version != "7.28.14" {
+	if config.Version != "7.28.15" {
 		t.Fatal(config.Version)
 	}
 	css, _ := os.ReadFile("internal/web/static/style.css")

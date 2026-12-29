@@ -12,7 +12,7 @@ import (
 // runner, so the release zip itself contains the universal helper
 // and shell instead of empty Helpers from a Linux build.
 func TestMacPackagedWorkflow(t *testing.T) {
-	if config.Version != "7.28.14" {
+	if config.Version != "7.28.15" {
 		t.Fatalf("version %q, want 7.28.12", config.Version)
 	}
 	b, err := os.ReadFile(".github/workflows/build-mac.yml")

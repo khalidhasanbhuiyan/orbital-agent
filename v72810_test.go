@@ -12,7 +12,7 @@ import (
 // v7.28.12 noted list: toggles, Safe OFF no permission, fullscreen,
 // talk popup fit, Live RAM, pause keeps connection, one Update.
 func TestV72810Notes(t *testing.T) {
-	if config.Version != "7.28.14" {
+	if config.Version != "7.28.15" {
 		t.Fatalf("version %q", config.Version)
 	}
 	htmlB, _ := os.ReadFile("internal/web/static/index.html")
