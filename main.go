@@ -391,7 +391,7 @@ locked:
 				"brainSelection": a.ai.Selection(), "pendingUserCommands": a.museQueueLen()}
 		},
 		OnCall:      a.onMuseCall,
-		NextCommand: a.nextMuseCommand, Reply: a.pushMuseReply}
+		NextCommand: a.nextMuseCommand, Reply: a.pushMuseReply, SendFileChunk: a.receiveReplyFileChunk}
 
 	a.mcpSrv = mcpSrv
 	a.installBridgeCallbacks()
@@ -3101,7 +3101,11 @@ func (a *app) routes(mux *http.ServeMux) {
 				"message": "Not ready yet. Wait for Ready, then copy.", "messageBn": "এখনো প্রস্তুত নয়। Ready হলে কপি করুন।"})
 			return
 		}
-		writeJSON(w, map[string]any{"ok": true, "copyText": muse.SetupPrompt(endpoint, tok)})
+		copyText := muse.SetupPrompt(endpoint, tok)
+		if link := muse.ShortLink(endpoint, tok); link != "" {
+			copyText = "Orbital bridge: " + link
+		}
+		writeJSON(w, map[string]any{"ok": true, "copyText": copyText})
 	})
 	mux.HandleFunc("/api/connect/disconnect", func(w http.ResponseWriter, r *http.Request) {
 		if !postOnly(w, r) {
