@@ -510,3 +510,12 @@ footer a:hover{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){.orb-stage .speak-mouth{animation:none!important}}
 
 html:not(.anim-ready) *,html:not(.anim-ready) *::before,html:not(.anim-ready) *::after{transition:none!important}
+/* Shared motion tokens app+website P0 */
+:root{--motion-fast:120ms;--motion-base:180ms;--motion-panel:260ms;--motion-pop:300ms;
+--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.55,0,1,.45);--ease-pop:cubic-bezier(.34,1.35,.64,1)}
+body,.site-header,.card,.stat,.dl-opt,.shot-card,.faq,.main-nav.open,footer{
+transition:background-color var(--motion-panel) var(--ease-out),color var(--motion-panel) var(--ease-out),border-color var(--motion-panel) var(--ease-out),transform var(--motion-base) var(--ease-out)}
+.btn,.menu-btn,.main-nav a{transition:background-color var(--motion-base) var(--ease-out),color var(--motion-base) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.theme-btn{transition:transform var(--motion-pop) var(--ease-pop),background-color var(--motion-base) var(--ease-out),color var(--motion-base) var(--ease-out)}
+.brand-orb-img{transition:transform var(--motion-pop) var(--ease-pop)}
+.expr{transition:opacity var(--motion-base) var(--ease-out)}
