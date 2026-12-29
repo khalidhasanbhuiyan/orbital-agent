@@ -10,7 +10,7 @@ import (
 )
 
 // manual brain selector: the user chooses which brain answers
-// chat/voice — Orbital Brain (default, offline), Muse AI (bridge),
+// chat/voice — Orbital Brain (default, offline), Muse AI,
 // or a connected other AI from AI Connect. Manual brain-file add
 // stays removed; this only selects among existing brains.
 
@@ -28,15 +28,24 @@ type brainOption struct {
 	HintBN     string `json:"hintBn,omitempty"`
 }
 
-// museProofCurrent: Muse made an authenticated MCP call under the
-// current token generation. No idle expiry: a paired bridge stays
-// connected while its transport is ready (connectStatus used this
-// rule, the selector's extra 15-minute expiry made the dropdown
-// drop to waiting/not-connected while Ready+museConnected held).
-// Disconnect/rotate/stop clear the proof (clearMuseConnected).
+// museProofCurrent: Muse made an authenticated MCP call recently
+// under the current token generation. Pairing is permanent until
+// Disconnect, but "connected" is live truth: after a reboot, or if
+// Muse's listener dies, no call means not connected yet. The queue
+// listener polls, so a live Muse keeps refreshing this proof.
+const museProofMaxAge = 15 * time.Minute
+
 func (a *app) museProofCurrent() bool {
-	return a.museLastCall.Load() > 0 &&
-		a.museConnectedGen.Load() == a.tokenGen.Load()
+	last := a.museLastCall.Load()
+	return last > 0 && a.museConnectedGen.Load() == a.tokenGen.Load() &&
+		time.Since(time.Unix(0, last)) <= museProofMaxAge
+}
+
+// museLiveConnected is the one predicate for top status, selector
+// and queueing: transport ready plus a recent real Muse call.
+func (a *app) museLiveConnected() bool {
+	_, connected := a.museBridgeState()
+	return connected
 }
 
 // museBridgeState: ready tunnel OR ready WSS relay (v7.0 B1 —
@@ -44,6 +53,14 @@ func (a *app) museProofCurrent() bool {
 // connected proof means Muse is actually connected; ready alone
 // is waiting.
 func (a *app) museBridgeState() (state string, connected bool) {
+	if a.bridgeEndpointFn != nil {
+		if _, _, ready := a.bridgeEndpointFn(); ready {
+			if a.museProofCurrent() {
+				return "connected", true
+			}
+			return "waiting", false
+		}
+	}
 	tunnelState, relayState := a.bridgeStates()
 	if tunnelState == "ready" || relayState == "ready" {
 		if a.museProofCurrent() {
@@ -97,11 +114,11 @@ func (a *app) brainSelector() map[string]any {
 					opt.HintBN = "Muse ব্রিজ দিয়ে সংযুক্ত আছে।"
 				case "waiting":
 					if a.store != nil && a.store.Get().MusePaired {
-						// permanent pairing: bridge ready, Muse
-						// reconnects by itself — never "not connected".
-						opt.Status, opt.StatusBN = "ready", "প্রস্তুত"
-						opt.Hint = "Paired. Muse reconnects automatically."
-						opt.HintBN = "যুক্ত আছে। Muse নিজে নিজে আবার যুক্ত হবে।"
+						// Pairing survives, live connection does not
+						// until Muse calls again after reboot.
+						opt.Status, opt.StatusBN = "not_connected", "সংযুক্ত নয়"
+						opt.Hint = "Paired. Waiting for Muse to reconnect."
+						opt.HintBN = "যুক্ত আছে। Muse আবার সংযুক্ত হওয়ার অপেক্ষা।"
 					} else {
 						opt.Status, opt.StatusBN = "waiting", "অপেক্ষা করছে"
 						opt.Hint = "Bridge is ready. Paste the connect details to Muse once."
@@ -297,58 +314,33 @@ func (e *brainSelectError) Error() string { return e.msg }
 func (a *app) museBrainReply(text, uiLang string, voice bool) brain.Response {
 	lang := brain.DetectLanguage(text, uiLang)
 	state, connected := a.museBridgeState()
+	now := time.Now().Format(time.RFC3339)
+	if !connected {
+		msg := "Muse is not connected, so no reply will come. Connect Muse first, then send again."
+		if lang == "bn" {
+			msg = "Muse সংযুক্ত নয়, তাই উত্তর আসবে না। আগে Muse কানেক্ট করে আবার পাঠান।"
+		}
+		return brain.Response{Reply: msg, SpeakText: msg, Language: lang,
+			Engine: "muse-bridge", Timestamp: now, MuseState: state}
+	}
 	queueText := text
 	if brain.IsManualGUITask(text) {
 		queueText = text + brain.ManualGUIInstruction
 	}
 	id, _, queuedOK := a.queueMuseCommand(queueText, voice)
-	now := time.Now().Format(time.RFC3339)
-	// Reply is ONE short line; count/state/age detail lives
-	// in the UI queue line, not a paragraph bubble per command.
-	var msg string
-	switch {
-	case connected:
-		if lang == "bn" {
-			msg = "Muse ভাবছে…"
-		} else {
-			msg = "Muse is thinking…"
-		}
-	case state == "connecting":
-		if lang == "bn" {
-			msg = "Muse-এর জন্য রাখা হয়েছে, যুক্ত হচ্ছে…"
-		} else {
-			msg = "Queued for Muse, connecting…"
-		}
-	case state == "waiting":
-		if lang == "bn" {
-			msg = "Muse-এর অপেক্ষায় রাখা হয়েছে।"
-		} else {
-			msg = "Queued for Muse."
-		}
-	default:
-		if lang == "bn" {
-			msg = "Muse সংযুক্ত নয় — আগে কানেক্ট করুন।"
-		} else {
-			msg = "Muse is not connected — press Connect first."
-		}
+	msg := "Muse is thinking…"
+	speak := "Waiting for Muse."
+	if lang == "bn" {
+		msg = "Muse ভাবছে…"
+		speak = "Muse-এর অপেক্ষা করছি।"
 	}
 	if !queuedOK {
+		msg = "The Muse waiting list is full, so this could not be queued."
 		if lang == "bn" {
 			msg = "Muse-এর অপেক্ষার তালিকা ভরে গেছে, তাই এটা রাখা যায়নি।"
-		} else {
-			msg = "The Muse waiting list is full, so this could not be queued."
 		}
-		id = ""
+		speak, id = msg, ""
 	}
-	speak := msg
-	if lang == "bn" {
-		speak = "Muse-এর অপেক্ষা করছি।"
-	} else {
-		speak = "Waiting for Muse."
-	}
-	return brain.Response{
-		Reply: msg, SpeakText: speak, Language: lang,
-		Engine: "muse-bridge", Timestamp: now,
-		PendingMuseID: id, MuseState: state,
-	}
+	return brain.Response{Reply: msg, SpeakText: speak, Language: lang,
+		Engine: "muse-bridge", Timestamp: now, PendingMuseID: id, MuseState: state}
 }
