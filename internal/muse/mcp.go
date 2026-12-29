@@ -3,11 +3,13 @@ package muse
 import (
 	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -40,6 +42,9 @@ type Server struct {
 	// Reply delivers Muse's answer into Orbital chat as
 	// Orbital's own personality (+ optional speech).
 	Reply func(text string, speak bool, commandID string)
+	// SendFileChunk receives one chunk of a file sent back into
+	// Orbital chat; returns a status line for the caller.
+	SendFileChunk func(c FileChunk) (string, error)
 	// multi-frame screenshot store (frame_store.go): up to 4
 	// captured frames, 5m TTL, cleared on Stop. desktop_observe,
 	// capture_screen and capture_screen_chunk all cache here so a
@@ -313,6 +318,15 @@ var mcpTools = []toolDef{
 			"text": map[string]any{"type": "string"}, "speak": map[string]any{"type": "boolean"}, "commandId": map[string]any{"type": "string", "description": "orbital-command-id from orbital_next_command"}}},
 	},
 	{
+		Name:        "orbital_send_file",
+		Description: "Send a generated file (song/audio, image, video, document, any file up to 100 MB) INTO Orbital chat so the user can play/view/download it there. Send raw bytes base64 in 256 KB chunks: part=0..parts-1, parts=ceil(size/262144), every chunk with name, size, sha256 of the whole file. The last chunk assembles, verifies sha256 and shows the file with your caption. Use this whenever the user asks you to make/generate a song, image, video or document: a text-only reply is NOT the file. Then orbital_reply with your text.",
+		InputSchema: map[string]any{"type": "object", "required": []string{"name", "size", "sha256", "part", "parts", "data"}, "properties": map[string]any{
+			"name": map[string]any{"type": "string"}, "size": map[string]any{"type": "integer"},
+			"sha256": map[string]any{"type": "string"}, "part": map[string]any{"type": "integer"},
+			"parts": map[string]any{"type": "integer"}, "data": map[string]any{"type": "string", "description": "base64 of this chunk's raw bytes"},
+			"caption": map[string]any{"type": "string"}, "commandId": map[string]any{"type": "string"}}},
+	},
+	{
 		Name:        "list_uploads",
 		Description: "List files the user attached in Orbital (photo/video/docs/any type): id, name, size, type, kind, sha256, parts. Fetch bytes with fetch_upload_chunk and act on the file exactly as the user instructed.",
 		InputSchema: map[string]any{"type": "object", "properties": map[string]any{}},
@@ -363,21 +377,49 @@ var mcpTools = []toolDef{
 	},
 }
 
-// SetupPrompt is the exact paste-to-Muse pairing payload: plain
-// instructions any AI agent can act on immediately over HTTPS JSON-RPC,
-// no custom-connector setup step required.
+// BridgeInstructions is what a connected agent needs to know. It
+// travels in the MCP initialize result, so a short link alone is
+// enough to connect: POST initialize to the link, read this, work.
+func BridgeInstructions() string {
+	lines := []string{
+		"You are connected to my laptop through Orbital (your hands, eyes and voice).",
+		"First call tools/call desktop_ping, then desktop_observe to see my screen. If I selected the Muse brain in Orbital, my questions/commands queue there: poll desktop_status / orbital_next_command, do the task or answer AS Orbital (Orbital personality, my language), and send the answer back with orbital_reply (speak=true if I asked by voice).",
+		"Tools: desktop_ping, desktop_status, desktop_observe, desktop_act (click|type|open|hotkey|media|scroll), capture_screen, capture_screen_chunk, capture_frame_ack, list_windows, open_app, type_text, click_screen, press_hotkey, media_control, desktop_speak, overlay_annotate, approval_status, session_stop, run_command, orbital_next_command, orbital_reply, orbital_send_file, list_uploads, fetch_upload_chunk (attached photo/video/docs/any file: fetch chunks, verify sha256, act per instruction).",
+		"Screenshot integrity: desktop_observe/capture_screen text carries frameId, frameSha256, parts, totalBytes for the exact image sent. If either arrives truncated, do NOT recapture: fetch that same frame with capture_screen_chunk part=0..parts-1, passing that frameId every time (any order; retry any failed part with the same frameId+part; part=0 without frameId captures a NEW frame up to 120KB, and frameId is required for part>0). Each part response has header lines frameId/part/parts/partBytes/totalBytes/partSha256/frameSha256 then data=<base64 of the raw 4096-byte part>: verify partSha256 over the decoded raw bytes, concatenate raw bytes in part order (not base64 text), and verify totalBytes and frameSha256. Then call capture_frame_ack {frameId, have:[parts you hold]}; if complete=false fetch only the missing parts and ack again, complete=true releases the frame. Frames are cached max 4 for 5 minutes and cleared on Stop; a stale frameId / unknown frameId reply means expired/evicted/released, so restart at part=0 without frameId and never mix parts from different frameIds.",
+		"Generated files: when I ask you to make a song, image, video or document, the file itself must come back into Orbital chat with orbital_send_file (256 KB base64 chunks, sha256 of the whole file, caption on any chunk). Lyrics/text alone are not the song. Send the file first, then orbital_reply.",
+		"Ordinary click/type/open/hotkey execute immediately. Payment/credentials/delete/send/install/shell need my local approval in Orbital; poll approval_status.",
+		"Do exactly what I ask, nothing extra. Keep the link and token private: whoever has them can control my laptop.",
+	}
+	return strings.Join(lines, "\n")
+}
+
+// SetupPrompt is the long paste-to-Muse pairing payload. It still
+// works for agents that cannot use the short link.
 func SetupPrompt(endpoint, token string) string {
 	lines := []string{
 		"Orbital Agent bridge is READY. You are now connected to my laptop through Orbital (your hands, eyes and voice).",
 		"MCP endpoint (POST JSON-RPC 2.0): " + endpoint,
 		"Authorization: Bearer " + token,
-		"First call tools/call desktop_ping, then desktop_observe to see my screen. If I selected the Muse brain in Orbital, my questions/commands queue there: poll desktop_status / orbital_next_command, do the task or answer AS Orbital (Orbital personality, my language), and send the answer back with orbital_reply (speak=true if I asked by voice).",
-		"Tools: desktop_ping, desktop_status, desktop_observe, desktop_act (click|type|open|hotkey|media|scroll), capture_screen, capture_screen_chunk, capture_frame_ack, list_windows, open_app, type_text, click_screen, press_hotkey, media_control, desktop_speak, overlay_annotate, approval_status, session_stop, run_command, orbital_next_command, orbital_reply, list_uploads, fetch_upload_chunk (attached photo/video/docs/any file: fetch chunks, verify sha256, act per instruction).",
-		"Screenshot integrity: desktop_observe/capture_screen text carries frameId, frameSha256, parts, totalBytes for the exact image sent. If either arrives truncated, do NOT recapture: fetch that same frame with capture_screen_chunk part=0..parts-1, passing that frameId every time (any order; retry any failed part with the same frameId+part; part=0 without frameId captures a NEW frame up to 120KB, and frameId is required for part>0). Each part response has header lines frameId/part/parts/partBytes/totalBytes/partSha256/frameSha256 then data=<base64 of the raw 4096-byte part>: verify partSha256 over the decoded raw bytes, concatenate raw bytes in part order (not base64 text), and verify totalBytes and frameSha256. Then call capture_frame_ack {frameId, have:[parts you hold]}; if complete=false fetch only the missing parts and ack again, complete=true releases the frame. Frames are cached max 4 for 5 minutes and cleared on Stop; a stale frameId / unknown frameId reply means expired/evicted/released, so restart at part=0 without frameId and never mix parts from different frameIds.",
-		"Ordinary click/type/open/hotkey execute immediately. Payment/credentials/delete/send/install/shell need my local approval in Orbital; poll approval_status.",
-		"Do exactly what I ask, nothing extra. Keep the token private.",
+		BridgeInstructions(),
 	}
 	return strings.Join(lines, "\n")
+}
+
+// ShortLink folds the pairing token into one link on the relay
+// origin: <origin>/c/<base64url token>. The relay derives the room
+// from the token, so nothing else has to travel with it. Returns ""
+// when the endpoint is not a relay /mcp URL or the token is not the
+// usual 24-byte hex; callers fall back to SetupPrompt then.
+func ShortLink(endpoint, token string) string {
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.Path != "/mcp" {
+		return ""
+	}
+	raw, err := hex.DecodeString(token)
+	if err != nil || len(raw) != 24 {
+		return ""
+	}
+	return "https://" + u.Host + "/c/" + base64.RawURLEncoding.EncodeToString(raw)
 }
 
 // rpcWriter guards against double writes: exactly one status line and
@@ -541,6 +583,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				"protocolVersion": "2025-03-26",
 				"capabilities":    map[string]any{"tools": map[string]any{}},
 				"serverInfo":      map[string]any{"name": "orbital-agent", "version": config.Version},
+				"instructions":    BridgeInstructions(),
 			},
 		})
 	case "notifications/initialized":
@@ -562,7 +605,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.Unmarshal(req.Params, &peek)
 		toolName = peek.Name
 		pausedOK := toolName == "desktop_ping" || toolName == "desktop_status" ||
-			toolName == "orbital_next_command" || toolName == "orbital_reply" ||
+			toolName == "orbital_next_command" || toolName == "orbital_reply" || toolName == "orbital_send_file" ||
 			toolName == "approval_status" || toolName == "orbital_verify"
 		if s.IsStopped != nil && s.IsStopped() && !pausedOK {
 			s.clearFrames() // Stop clears cached screenshots, however it was pressed
@@ -633,6 +676,24 @@ func (s *Server) callTool(raw json.RawMessage, safeMode bool) (any, *rpcError) {
 		s.OnCall(p.Name) // self-verify is not Muse connected
 	}
 	switch p.Name {
+	case "orbital_send_file":
+		if s.SendFileChunk == nil {
+			return textContent("File return channel unavailable."), nil
+		}
+		raw, err := base64.StdEncoding.DecodeString(argStr("data"))
+		if err != nil {
+			return textContent("data must be base64 of the raw chunk bytes."), nil
+		}
+		size, _ := p.Arguments["size"].(float64)
+		msg, err := s.SendFileChunk(FileChunk{
+			Name: argStr("name"), Size: int64(size), SHA256: argStr("sha256"),
+			Part: argInt("part", -1), Parts: argInt("parts", 0), Data: raw,
+			Caption: argStr("caption"), CommandID: argStr("commandId"),
+		})
+		if err != nil {
+			return textContent("orbital_send_file: " + err.Error()), nil
+		}
+		return textContent(msg), nil
 	case "list_uploads":
 		return textContent(s.listUploadsText()), nil
 	case "fetch_upload_chunk":
