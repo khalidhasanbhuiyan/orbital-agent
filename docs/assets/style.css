@@ -476,3 +476,25 @@ li{margin:6px 0}
 .orb-stage[data-expr="wink"] .orb-eyes ellipse:first-child,.orb-stage[data-expr="wink"] .orb-eyes circle:first-of-type{opacity:0}
 .orb-stage[data-expr="cute"] .orb-blush{opacity:1}
 @media(prefers-reduced-motion:reduce){.orb-stage .orb-svg,.orb-stage .tdot{animation:none!important}}
+/* Cute minimal animations + smooth theme change */
+body,.site-header,.card,.stat,.dl-opt,.shot-card,.faq,.table-wrap tr,.main-nav.open,footer,.btn,.theme-btn,.menu-btn{
+transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease,transform .25s ease}
+.theme-btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .45s ease,color .45s ease}
+.theme-btn.spin{animation:themeSpin .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes themeSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.18)}100%{transform:rotate(360deg) scale(1)}}
+.brand-orb-img{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.brand:hover .brand-orb-img{transform:rotate(-8deg) scale(1.1)}
+.card:hover,.stat:hover{transform:translateY(-4px)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.main-nav a{transition:background-color .3s ease,color .3s ease,transform .25s ease}
+.menu-btn{transition:transform .3s ease,background-color .45s ease,color .45s ease}
+.menu-btn:active{transform:scale(.92)}
+.shot-card{overflow:hidden}.shot-card img{transition:transform .45s ease}
+.shot-card:hover img{transform:scale(1.02)}
+.faq summary{transition:color .25s ease;cursor:pointer}
+.faq[open] summary{color:var(--accent)}
+footer a,.card b{transition:color .25s ease,transform .25s ease;display:inline-block}
+footer a:hover{transform:translateY(-1px)}
+.dl-opt{transition:transform .25s ease,background-color .45s ease,border-color .45s ease}
+.dl-opt:hover{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

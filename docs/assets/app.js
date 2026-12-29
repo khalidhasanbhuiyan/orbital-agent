@@ -9,7 +9,7 @@ var b=document.getElementById('themeBtn');if(b){b.textContent=labels[saved];b.ti
 var header=document.querySelector('.site-header');
 if(header){var btn=document.createElement('button');btn.id='themeBtn';btn.className='theme-btn';
 btn.setAttribute('aria-label','Theme: auto, light or dark');btn.textContent=labels[saved];
-btn.addEventListener('click',function(){saved=modes[(modes.indexOf(saved)+1)%3];
+btn.addEventListener('click',function(){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin');saved=modes[(modes.indexOf(saved)+1)%3];
 try{localStorage.setItem('orbital-theme',saved);}catch(e){}apply();});
 header.appendChild(btn);}
 if(mq.addEventListener)mq.addEventListener('change',apply);
