@@ -10,7 +10,7 @@ import (
 
 // Muse Configure flow, light theme, compact sidebar.
 func TestV72811Audit(t *testing.T) {
-	if config.Version != "7.28.18" {
+	if config.Version != "7.28.19" {
 		t.Fatalf("version %q", config.Version)
 	}
 	htmlB, _ := os.ReadFile("internal/web/static/index.html")
