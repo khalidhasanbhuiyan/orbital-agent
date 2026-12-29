@@ -80,11 +80,11 @@ func TestV70RelayBridgeStateAndReconnect(t *testing.T) {
 	if !a.store.Get().MuseEnabled {
 		t.Fatal("relay ready must enable Muse bridge")
 	}
-	// Selector must not claim not_connected for a ready relay.
+	// Ready relay alone is not Muse connected.
 	sel := a.brainSelector()
 	for _, o := range sel["options"].([]brainOption) {
-		if o.ID == "muse" && o.Status == "not_connected" {
-			t.Fatalf("selector ignores relay: %+v", o)
+		if o.ID == "muse" && o.Connected && o.Status != "connected" {
+			t.Fatalf("selector connected/status mismatch: %+v", o)
 		}
 	}
 	// Re-click Connect while ready: no-op, token unchanged.
